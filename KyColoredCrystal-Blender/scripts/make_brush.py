@@ -1,5 +1,5 @@
 # make_brush.py - builds the KY Brush model: a wide flat house-painting brush (user reference, 2026-12-21:
-# flat green handle widening to the band, copper band with rivets, wide dark bristle block).
+# flat handle widening to the band, band with rivets, wide bristle block; colours from the KY icon palette: handle brown #73542B, band gold #DAA520, bristles #EBDEC4).
 # Run: exec(open(r"<this file>").read()) in Blender's Python, or blender -b <file>.blend --python make_brush.py
 # Contract: 1 unit = 1 m, origin = middle of the grip, the bristles point along -Y, the flat face looks along Z,
 # transforms applied, one mesh object "ky_brush" with materials ky_brush_handle, ky_brush_metal, ky_brush_bristle.
@@ -15,6 +15,12 @@ def clear():
         bpy.data.objects.remove(obj, do_unlink=True)
     for m in [m for m in bpy.data.meshes if m.name.startswith("ky_brush") and m.users == 0]:
         bpy.data.meshes.remove(m)
+
+
+def hexcolor(h):
+    # sRGB hex of the KydlCore UI palette (_agent/ICON_STYLE.md) -> Blender's linear colour
+    c = [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    return tuple(((v + 0.055) / 1.055) ** 2.4 if v > 0.04045 else v / 12.92 for v in c)
 
 
 def material(name, rgb, rough, metal):
@@ -66,9 +72,9 @@ def build():
     bm.free()
     obj = bpy.data.objects.new("ky_brush", mesh)
     (bpy.data.collections.get("Model") or bpy.context.scene.collection).objects.link(obj)
-    obj.data.materials.append(material("ky_brush_handle", (0.04, 0.28, 0.14), 0.55, 0.0))
-    obj.data.materials.append(material("ky_brush_metal", (0.76, 0.42, 0.30), 0.35, 1.0))
-    obj.data.materials.append(material("ky_brush_bristle", (0.05, 0.045, 0.04), 0.95, 0.0))
+    obj.data.materials.append(material("ky_brush_handle", hexcolor("#73542B"), 0.55, 0.0))
+    obj.data.materials.append(material("ky_brush_metal", hexcolor("#DAA520"), 0.35, 1.0))
+    obj.data.materials.append(material("ky_brush_bristle", hexcolor("#EBDEC4"), 0.95, 0.0))
     for p in mesh.polygons:
         p.use_smooth = False
     return obj
