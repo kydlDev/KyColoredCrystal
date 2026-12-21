@@ -94,6 +94,46 @@ public class CrystalLookRulesTests
         Assert.That(CrystalLookRules.Text(r.Value), Is.EqualTo("1;0;0.5;4;0.5;0.5"));
     }
 
+    [TestCase("crystal_wall_1x1", true)]
+    [TestCase("crystal_wall_1x1(Clone)", true)]
+    [TestCase("stone_wall_4x2", false)]
+    [TestCase("crystal_wall", false)]
+    [TestCase("", false)]
+    [TestCase(null, false)]
+    public void AppliesTo_OnlyTheCrystalWall(string pieceName, bool expected)
+    {
+        Assert.That(CrystalLookRules.AppliesTo(pieceName), Is.EqualTo(expected));
+    }
+
+    [TestCase("crystal_window", "Glass")]
+    [TestCase("crystal_window (Instance)", "Glass")]
+    [TestCase("crystal_window_lod", "Far")]
+    [TestCase("crystal_window_lod (Instance)", "Far")]
+    [TestCase("snow_flat", "None")]
+    [TestCase("", "None")]
+    [TestCase(null, "None")]
+    public void RoleOf_FarMaterialIsNotMistakenForTheGlass(string materialName, string expected)
+    {
+        Assert.That(CrystalLookRules.RoleOf(materialName).ToString(), Is.EqualTo(expected));
+    }
+
+    [TestCase(null)]
+    [TestCase("")]
+    public void ForRepaint_EmptyText_PutsTheVanillaLookBack(string text)
+    {
+        OperationResponse<CrystalLook> r = CrystalLookRules.ForRepaint(text);
+        Assert.That(r.Status, Is.EqualTo(ResponseStatus.Success));
+        Assert.That(r.Reason, Is.EqualTo(CrystalLookRules.VanillaBack));
+        Assert.That(CrystalLookRules.Text(r.Value), Is.EqualTo(CrystalLookRules.Text(CrystalLookRules.Vanilla)));
+    }
+
+    [Test]
+    public void ForRepaint_Text_IsReadLikeAStoredLook()
+    {
+        Assert.That(CrystalLookRules.ForRepaint("0;0;0;1;1;1").Reason, Is.EqualTo(CrystalLookRules.Stored));
+        Assert.That(CrystalLookRules.ForRepaint("nonsense").Status, Is.EqualTo(ResponseStatus.Rejected));
+    }
+
     [Test]
     public void Read_StoredNaN_IsRejectedAsNotANumber()
     {

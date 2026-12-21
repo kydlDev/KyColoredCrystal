@@ -3,6 +3,7 @@
 using BepInEx.Configuration;
 using KyColoredCrystal.Core;
 using KyColoredCrystal.Features.Example.Infrastructure;
+using KyColoredCrystal.Features.Look.Infrastructure;
 using KyColoredCrystal.Presentation.Hub.Registration;
 using KydlCore.Common;
 using KydlCore.Core;
@@ -46,6 +47,7 @@ internal sealed class ModInstaller
         Current = this;
         bool page = HubTabs.RegisterModPage(_config);
         Add(new ExampleFeature(Deps));
+        Add(new LookFeature());
         bool started = Refresh();
         ModLog.Verbose("ModInstaller: installed " + Features.Count + " feature(s), hub page " + page + ", " +
                        "started " + started);

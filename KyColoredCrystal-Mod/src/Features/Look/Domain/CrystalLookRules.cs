@@ -16,6 +16,10 @@ internal static class CrystalLookRules
     internal const float MaxGlow = 4f;
     internal const string NotANumber = "not a number", Clamped = "clamped into range", InRange = "in range";
     internal const string BadText = "stored text is not a crystal look", Stored = "stored text read";
+    internal const string VanillaBack = "vanilla look put back";
+
+    internal const string VanillaWall = "crystal_wall_1x1";
+    internal const string GlassMaterial = "crystal_window", FarMaterial = "crystal_window_lod";
 
     private const char Separator = ';';
     private const int FieldCount = 6;
@@ -23,8 +27,8 @@ internal static class CrystalLookRules
     /// <summary>The vanilla crystal_wall_1x1: white, 38 % opaque, vanilla glow, smooth (rip, game 1.0.30).</summary>
     internal static readonly CrystalLook Vanilla = new(1f, 1f, 1f, 1f, 0.376f, 0.9f);
 
-    /// Expected outcome: Success with every value inside its range (reason says whether one was clamped); Rejected
-    /// when any value is NaN or infinite.
+    /// Expected outcome: Success with every value inside its range (reason says whether one was clamped); Rejected when
+    /// any value is NaN or infinite.
     internal static OperationResponse<CrystalLook> Decide(CrystalLook requested)
     {
         if (RuleLog.IsOn())
@@ -62,7 +66,8 @@ internal static class CrystalLookRules
     }
 
     /// Expected outcome: the look as text "r;g;b;glow;opacity;reflection" with invariant culture, the form the piece's
-    /// ZDO stores. Reading it back with <see cref="Read" /> gives the same look.
+    /// ZDO stores. Reading it back with <see cref="Read" />
+    /// gives the same look.
     internal static string Text(CrystalLook look)
     {
         string text = string.Join(Separator.ToString(), Number(look.Red), Number(look.Green), Number(look.Blue),
@@ -90,7 +95,7 @@ internal static class CrystalLookRules
             parts = text.Split(Separator);
         }
 
-        var values = new float[FieldCount];
+        float[] values = new float[FieldCount];
         bool valid = parts.Length == FieldCount;
         for (int i = 0; valid && i < FieldCount; i++)
         {
@@ -124,9 +129,99 @@ internal static class CrystalLookRules
         return readResponse;
     }
 
-    private static bool IsNumber(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
+    /// Expected outcome: the look a repaint message asks for: an empty text puts the vanilla look back (Success with
+    /// reason VanillaBack), any other text is read like a stored one (Success, or Rejected when unreadable).
+    internal static OperationResponse<CrystalLook> ForRepaint(string text)
+    {
+        var response = OperationResponse<CrystalLook>.Success(Vanilla, VanillaBack);
+        if (!string.IsNullOrEmpty(text))
+        {
+            response = Read(text);
+        }
 
-    private static float Limit(float value, float max) => Math.Max(0f, Math.Min(max, value));
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"CrystalLookRules.ForRepaint(text={RuleLog.Shown(text)}): " +
+                            $"returns {RuleLog.Shown(response)} (line 137)");
+        }
 
-    private static string Number(float value) => value.ToString("R", CultureInfo.InvariantCulture);
+        return response;
+    }
+
+    /// Expected outcome: true when the piece (prefab or clone name) is one the brush can paint: the vanilla wall for
+    /// now; the mod's own pieces join here when they exist.
+    internal static bool AppliesTo(string pieceName)
+    {
+        bool applies = !string.IsNullOrEmpty(pieceName) &&
+                       pieceName.StartsWith(VanillaWall, StringComparison.Ordinal);
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"CrystalLookRules.AppliesTo(pieceName={RuleLog.Shown(pieceName)}): " +
+                            $"returns {applies} (line 146)");
+        }
+
+        return applies;
+    }
+
+    /// Expected outcome: which part of the look a material takes. The near glass is translucent and takes colour,
+    /// opacity and reflection; the far (LOD) material is opaque and takes colour only; any other material (snow, fx) is
+    /// left alone. A runtime copy of a material has " (Instance)" after its name.
+    internal static MaterialRole RoleOf(string materialName)
+    {
+        MaterialRole role = MaterialRole.None;
+        if (!string.IsNullOrEmpty(materialName) && materialName.StartsWith(FarMaterial, StringComparison.Ordinal))
+        {
+            role = MaterialRole.Far;
+        }
+        else if (!string.IsNullOrEmpty(materialName) &&
+                 materialName.StartsWith(GlassMaterial, StringComparison.Ordinal))
+        {
+            role = MaterialRole.Glass;
+        }
+        else
+        {
+            // not a crystal material: no role
+        }
+
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"CrystalLookRules.RoleOf(materialName={RuleLog.Shown(materialName)}): " +
+                            $"returns {role} (line 172)");
+        }
+
+        return role;
+    }
+
+    private static bool IsNumber(float value)
+    {
+        bool number = !float.IsNaN(value) && !float.IsInfinity(value);
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"CrystalLookRules.IsNumber(value={value}): returns {number} (line 198)");
+        }
+
+        return number;
+    }
+
+    private static float Limit(float value, float max)
+    {
+        float limited = Math.Max(0f, Math.Min(max, value));
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"CrystalLookRules.Limit(value={value}, max={max}): returns {limited} (line 209)");
+        }
+
+        return limited;
+    }
+
+    private static string Number(float value)
+    {
+        string text = value.ToString("R", CultureInfo.InvariantCulture);
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"CrystalLookRules.Number(value={value}): returns {text} (line 220)");
+        }
+
+        return text;
+    }
 }
