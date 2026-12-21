@@ -28,6 +28,7 @@ internal static class CrystalPieceBuilder
             Refit(prefab, variant);
             Rename(prefab, variant);
             Cost(prefab, variant);
+            Icon(prefab, variant);
         }
 
         if (RuleLog.IsOn())
@@ -110,6 +111,25 @@ internal static class CrystalPieceBuilder
         if (RuleLog.IsOn())
         {
             ModLog.Verbose($"CrystalPieceBuilder.Rename: {prefab.name} is shown as {shown}, piece {piece != null}");
+        }
+    }
+
+    // The icon of the build menu and of the F6 lists: drawn in Unity, in the mod's bundle under the lower-case name.
+    private static void Icon(GameObject prefab, PieceVariant variant)
+    {
+        Piece piece = prefab.GetComponent<Piece>();
+        string name = CrystalPieceRules.PrefabName(variant.Size, variant.Thickness).ToLowerInvariant();
+        AssetBundle bundle = Plugin.Bundle;
+        Sprite icon = bundle != null ? bundle.LoadAsset<Sprite>(name) : null;
+        if (piece != null && icon != null)
+        {
+            piece.m_icon = icon;
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"CrystalPieceBuilder.Icon: {name} bundle {bundle != null}, sprite {icon != null}, " +
+                           $"piece {piece != null}, returns (line 135)");
         }
     }
 

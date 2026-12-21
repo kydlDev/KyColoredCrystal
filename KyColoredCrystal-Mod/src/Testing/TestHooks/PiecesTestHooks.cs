@@ -61,6 +61,25 @@ internal static class PiecesTestHooks
         return answer;
     }
 
+    /// "icons N of M": own walls whose build-menu icon is the sprite drawn in Unity (named like the prefab).
+    [TestHook("KyColoredCrystal.pieces.icons")]
+    private static string Icons()
+    {
+        int own = 0;
+        IReadOnlyList<PieceVariant> all = CrystalPieceRules.All();
+        foreach (PieceVariant variant in all)
+        {
+            string name = CrystalPieceRules.PrefabName(variant.Size, variant.Thickness);
+            GameObject prefab = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(name) : null;
+            Piece piece = prefab != null ? prefab.GetComponent<Piece>() : null;
+            own += piece != null && piece.m_icon != null && piece.m_icon.name == name.ToLowerInvariant() ? 1 : 0;
+        }
+
+        string answer = $"icons {own} of {all.Count}";
+        ModLog.Verbose($"PiecesTestHooks.Icons: {answer}, returns (line 60)");
+        return answer;
+    }
+
     /// "size X x Y x Z": the box of the prefab's colliders in metres (two decimals), for a wall name.
     [TestHook("KyColoredCrystal.pieces.size")]
     private static string Size(string name)
