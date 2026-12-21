@@ -9,8 +9,8 @@
 - 24 crystal fillers, one for each vanilla stone and wood arch piece in three thicknesses, fitted to the arch opening.
 - Admin options: crystal walls bear weight like stone walls (on by default, applies to newly built pieces and after a world reload), and players can change designs of built pieces (off: only admins repaint).
 - Crystal pieces are optional on clients: players without the mod see the vanilla wall.
-- Unit tests: 119
-- Integration tests: 94
-- TestLab tests: 12
+- Unit tests: 112
+- Integration tests: 91
+- TestLab tests: 11
 - Visual tests: 2
-- Tested in game with the full TestLab suite (12 tests, run g16b 2026-12-21: all green, 3 consecutive full runs).
+- Tested in game with the full TestLab suite (11 tests, run g16c 2026-12-21: all green, 3 consecutive full runs).
