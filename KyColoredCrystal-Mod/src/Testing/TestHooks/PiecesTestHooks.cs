@@ -46,13 +46,13 @@ internal static class PiecesTestHooks
         string answer = "no prefab";
         if (prefab != null)
         {
-            Collider[] colliders = prefab.GetComponentsInChildren<Collider>(true);
-            if (colliders.Length > 0)
+            BoxCollider[] boxes = prefab.GetComponentsInChildren<BoxCollider>(true);
+            if (boxes.Length > 0)
             {
-                Bounds box = colliders[0].bounds;
-                foreach (Collider collider in colliders.Skip(1))
+                Bounds box = BoxBounds(boxes[0]);
+                foreach (BoxCollider collider in boxes.Skip(1))
                 {
-                    box.Encapsulate(collider.bounds);
+                    box.Encapsulate(BoxBounds(collider));
                 }
 
                 answer = $"size {box.size.x:0.00} x {box.size.y:0.00} x {box.size.z:0.00}";
@@ -61,6 +61,24 @@ internal static class PiecesTestHooks
 
         ModLog.Verbose($"PiecesTestHooks.Size: {name} {answer}, returns (line 56)");
         return answer;
+    }
+
+    /// The collider's box in prefab space: a prefab is not in the scene, so Collider.bounds would be empty.
+    private static Bounds BoxBounds(BoxCollider collider)
+    {
+        Vector3 half = collider.size * 0.5f;
+        Bounds box = new(collider.transform.TransformPoint(collider.center), Vector3.zero);
+        for (int corner = 0; corner < 8; corner++)
+        {
+            Vector3 offset = new(
+                (corner & 1) == 0 ? -half.x : half.x,
+                (corner & 2) == 0 ? -half.y : half.y,
+                (corner & 4) == 0 ? -half.z : half.z);
+            box.Encapsulate(collider.transform.TransformPoint(collider.center + offset));
+        }
+
+        ModLog.Verbose($"PiecesTestHooks.BoxBounds: {collider.name} size {box.size}, returns (line 80)");
+        return box;
     }
 
     /// "vanilla M/S, own M/S" with the material type and the supports switch of the vanilla wall and of a 2 x 2 wall.
