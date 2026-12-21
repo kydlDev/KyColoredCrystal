@@ -74,6 +74,9 @@ internal static class ModSettings
     // [General]: the server's say over who may paint (admin-only entry, decided by the server)
     internal static ConfigEntry<bool> AllowPlayerPaint { get; private set; }
 
+    /// On: crystal walls carry weight like stone_wall_4x2 (R8). Off: vanilla, no support.
+    internal static ConfigEntry<bool> CrystalSupport { get; private set; }
+
     /// The gate of one feature (IFeature.IsEnabled): Enable Mod AND its own [General] Enable {Feature} (null = a mod
     /// with one feature: Enable Mod only). Read at call time, never cached, so a config change applies at once.
     internal static bool FeatureOn(ConfigEntry<bool> ownEnable)
@@ -159,6 +162,12 @@ internal static class ModSettings
                 "On a server: when off, only admins can change the design (colour, opacity, reflection) of built " +
                 "pieces with the KY Brush. Players still see every design. Decided by the server.", null,
                 new KyAttributes { IsAdminOnly = true }));
+        CrystalSupport = c.Bind("General", "Crystal walls bear weight", true,
+            new ConfigDescription(
+                "Crystal walls (the vanilla one and this mod's own) hold up a building like stone walls do. Off: " +
+                "they " +
+                "carry nothing, as in vanilla. Pieces already placed change after the world is reloaded. Decided by " +
+                "the server.", null, new KyAttributes { IsAdminOnly = true }));
         BindBrush(c);
         DebugLog = c.Bind("DebugLog", "Enable", false,
             "Writes detailed lines about everything the mod does to the BepInEx log (for bug reports). Leave off " +

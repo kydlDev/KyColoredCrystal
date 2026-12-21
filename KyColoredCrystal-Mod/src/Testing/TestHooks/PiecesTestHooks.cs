@@ -1,0 +1,94 @@
+// PiecesTestHooks.cs - the DrakesTestLab hooks of the own crystal walls: are they in the game, how big are they, do
+// the walls carry weight.
+
+using System.Collections.Generic;
+using System.Linq;
+using KyColoredCrystal.Features.Pieces.Domain;
+using KydlCore.Common;
+using UnityEngine;
+
+namespace KyColoredCrystal.Testing.TestHooks;
+
+/// <summary>
+///     Hooks that read the game's own state for the pieces: the prefabs in the ZNetScene, the hammer's table and the
+///     structure settings. Reads only; a hook that cannot answer says why in its text.
+/// </summary>
+internal static class PiecesTestHooks
+{
+    /// "walls N of M, in hammer H": how many own walls the game knows, and how many the hammer lists.
+    [TestHook("KyColoredCrystal.pieces.count")]
+    private static string Count()
+    {
+        int known = 0;
+        int inHammer = 0;
+        IReadOnlyList<PieceVariant> all = CrystalPieceRules.All();
+        PieceTable table = Hammer();
+        foreach (PieceVariant variant in all)
+        {
+            string name = CrystalPieceRules.PrefabName(variant.Size, variant.Thickness);
+            GameObject prefab = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(name) : null;
+            known += prefab != null ? 1 : 0;
+            inHammer += table != null && prefab != null && table.m_pieces.Contains(prefab) ? 1 : 0;
+        }
+
+        string answer = $"walls {known} of {all.Count}, in hammer {inHammer}";
+        ModLog.Verbose($"PiecesTestHooks.Count: {answer}, returns (line 30)");
+        return answer;
+    }
+
+    /// "size X x Y x Z": the box of the prefab's colliders in metres (two decimals), for a wall name.
+    [TestHook("KyColoredCrystal.pieces.size")]
+    private static string Size(string name)
+    {
+        GameObject prefab = ZNetScene.instance != null && !string.IsNullOrEmpty(name)
+            ? ZNetScene.instance.GetPrefab(name)
+            : null;
+        string answer = "no prefab";
+        if (prefab != null)
+        {
+            Collider[] colliders = prefab.GetComponentsInChildren<Collider>(true);
+            if (colliders.Length > 0)
+            {
+                Bounds box = colliders[0].bounds;
+                foreach (Collider collider in colliders.Skip(1))
+                {
+                    box.Encapsulate(collider.bounds);
+                }
+
+                answer = $"size {box.size.x:0.00} x {box.size.y:0.00} x {box.size.z:0.00}";
+            }
+        }
+
+        ModLog.Verbose($"PiecesTestHooks.Size: {name} {answer}, returns (line 56)");
+        return answer;
+    }
+
+    /// "vanilla M/S, own M/S" with the material type and the supports switch of the vanilla wall and of a 2 x 2 wall.
+    [TestHook("KyColoredCrystal.pieces.support")]
+    private static string Support()
+    {
+        string vanilla = Structure(CrystalPieceRules.VanillaName);
+        string own = Structure(CrystalPieceRules.PrefabName(2f, 100));
+        string answer = $"vanilla {vanilla}, own {own}";
+        ModLog.Verbose($"PiecesTestHooks.Support: {answer}, returns (line 66)");
+        return answer;
+    }
+
+    private static string Structure(string name)
+    {
+        GameObject prefab = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(name) : null;
+        WearNTear wear = prefab != null ? prefab.GetComponent<WearNTear>() : null;
+        string text = wear != null ? $"{wear.m_materialType}/{wear.m_supports}" : "none";
+        ModLog.Verbose($"PiecesTestHooks.Structure: {name} {text}, returns (line 75)");
+        return text;
+    }
+
+    private static PieceTable Hammer()
+    {
+        GameObject hammer = ObjectDB.instance != null ? ObjectDB.instance.GetItemPrefab("Hammer") : null;
+        ItemDrop drop = hammer != null ? hammer.GetComponent<ItemDrop>() : null;
+        PieceTable table = drop != null ? drop.m_itemData.m_shared.m_buildPieces : null;
+        ModLog.Verbose($"PiecesTestHooks.Hammer: table {table != null}, returns (line 85)");
+        return table;
+    }
+}

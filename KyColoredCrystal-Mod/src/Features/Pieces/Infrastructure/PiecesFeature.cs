@@ -1,6 +1,7 @@
 // PiecesFeature.cs - the pieces feature: adds the mod's own crystal walls (sizes and thicknesses) to the hammer.
 // kydl:read-only-observer - it only adds new prefabs; no player or creature is touched.
 
+using System;
 using System.Collections.Generic;
 using KyColoredCrystal.Configuration;
 using KyColoredCrystal.Core;
@@ -20,6 +21,7 @@ namespace KyColoredCrystal.Features.Pieces.Infrastructure;
 internal sealed class PiecesFeature : IFeature
 {
     internal const string FeatureId = "pieces";
+    private static readonly List<GameObject> Walls = new();
     private static bool _registered;
 
     internal static bool Active { get; private set; }
@@ -41,6 +43,8 @@ internal sealed class PiecesFeature : IFeature
     public bool Start()
     {
         Active = true;
+        ModSettings.CrystalSupport.SettingChanged -= OnSupportChanged;
+        ModSettings.CrystalSupport.SettingChanged += OnSupportChanged;
         KyPrefabs.WhenVanillaAvailable(Register);
         ModLog.State("pieces feature", "stopped", "started", "the own walls are added when the game is ready");
         return Active;
@@ -49,6 +53,8 @@ internal sealed class PiecesFeature : IFeature
     public bool Stop()
     {
         Active = false;
+        ModSettings.CrystalSupport.SettingChanged -= OnSupportChanged;
+        ApplySupport();
         ModLog.State("pieces feature", "started", "stopped", "the own walls stay registered until the game restarts");
         return !Active;
     }
@@ -70,6 +76,7 @@ internal sealed class PiecesFeature : IFeature
                     continue;
                 }
 
+                Walls.Add(prefab);
                 KyResult result = KyItems.Contribute(CrystalPieceBuilder.Contribution(prefab, variant));
                 if (result.Accepted)
                 {
@@ -81,6 +88,13 @@ internal sealed class PiecesFeature : IFeature
                 }
             }
 
+            GameObject vanilla = KyPrefabs.Get(CrystalPieceRules.VanillaName);
+            if (vanilla != null)
+            {
+                Walls.Add(vanilla);
+            }
+
+            ApplySupport();
             _registered = failed.Count == 0;
             if (failed.Count > 0)
             {
@@ -92,5 +106,27 @@ internal sealed class PiecesFeature : IFeature
         {
             ModLog.Verbose($"PiecesFeature.Register: {accepted} of {total} wall(s) accepted, registered {_registered}");
         }
+    }
+
+    private static void OnSupportChanged(object sender, EventArgs e)
+    {
+        int changed = ApplySupport();
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"PiecesFeature.OnSupportChanged: {changed} wall(s) follow the setting, returns {changed}");
+        }
+    }
+
+    // Stone-like support while the feature runs and the setting is on; the vanilla values otherwise.
+    private static int ApplySupport()
+    {
+        bool on = Active && ModSettings.CrystalSupport.Value;
+        int changed = SupportApplier.Apply(Walls, on);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"PiecesFeature.ApplySupport: on={on}, returns {changed}");
+        }
+
+        return changed;
     }
 }
