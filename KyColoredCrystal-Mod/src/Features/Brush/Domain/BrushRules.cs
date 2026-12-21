@@ -25,6 +25,7 @@ internal static class BrushRules
     internal const int WoodCount = 2;
     internal const string RecipeSection = "Recipe - KY Brush";
     internal const string PaintHint = "Paint the piece you look at";
+    internal const string CopyHint = "Copy the colour of the piece you look at";
     internal const string BadHex = "colour is not #RRGGBB";
     internal const string Made = "look made from the brush settings";
 

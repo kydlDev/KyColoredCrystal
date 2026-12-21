@@ -23,7 +23,16 @@ internal static class UiText
             "This is the starting tab of the mod in the KY hub (F6). Replace its " +
             "content in ExampleTabView."
         },
-        { "kycoloredcrystal_tab_example_slider", "Example value" }
+        { "kycoloredcrystal_tab_example_slider", "Example value" },
+        { "kycoloredcrystal_tab_brush", "Brush" },
+        { "kycoloredcrystal_tab_brush_colour", "Colour" },
+        { "kycoloredcrystal_tab_brush_glass", "Glass" },
+        { "kycoloredcrystal_tab_brush_opacity", "Opacity" },
+        { "kycoloredcrystal_tab_brush_reflection", "Reflection" },
+        {
+            "kycoloredcrystal_tab_brush_note",
+            "The KY Brush paints the crystal piece you look at with this colour. White keeps the vanilla colour."
+        }
     };
 
 

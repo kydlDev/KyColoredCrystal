@@ -20,7 +20,10 @@ namespace KyColoredCrystal.Presentation.Hub.Registration;
 /// </summary>
 internal static class HubTabs
 {
-    internal const string ExampleId = "example", SettingsId = "settings";
+    internal const string ExampleId = "example", SettingsId = "settings", BrushId = "brush";
+
+    // the brush tab sits after the example tab and before the settings tab
+    private const int BrushOrder = 10;
 
     // the example tab takes the default order 0 (first); the settings tab goes last
     private const int SettingsOrder = 100;
@@ -30,7 +33,7 @@ internal static class HubTabs
     internal static bool RegisterModPage(ConfigFile config)
     {
         KyHub.SetModTitle(Plugin.ModGuid, Plugin.ModName);
-        KyConfigText.RegisterTabs("Settings"); // the tab title is translatable through English.json (1.3.0)
+        KyConfigText.RegisterTabs("Settings", "Brush"); // the tab title is translatable through English.json (1.3.0)
         KyTab settings = KyHub.AddTab(Plugin.ModGuid, SettingsId, Loc.T("kycoloredcrystal_tab_settings"),
             () => KyHub.ConfigEntries(config),
             SettingsOrder);
@@ -46,6 +49,23 @@ internal static class HubTabs
             () => ExampleTabView.Build(k => Loc.T(k), page()));
         ModLog.Verbose("HubTabs: example tab " + (tab != null ? "registered" : "FAILED"));
         return tab != null;
+    }
+
+    /// The brush feature's tab (its Start): colour wheel, opacity, reflection. Expected outcome: the tab is registered.
+    internal static bool AddBrushTab(Func<BrushPage> page)
+    {
+        KyTab tab = KyHub.AddTab(Plugin.ModGuid, BrushId, Loc.T("kycoloredcrystal_tab_brush"),
+            () => BrushTabView.Build(k => Loc.T(k), page()), BrushOrder);
+        ModLog.Verbose("HubTabs: brush tab " + (tab != null ? "registered" : "FAILED"));
+        return tab != null;
+    }
+
+    /// The brush feature's Stop. Expected outcome: the tab is gone (true also when it was never there).
+    internal static bool RemoveBrushTab()
+    {
+        bool removed = RemoveTab(BrushId);
+        ModLog.Verbose($"HubTabs.RemoveBrushTab: returns {removed} - tab={BrushId}");
+        return removed;
     }
 
     /// The example feature's Stop. Expected outcome: the tab is gone (true also when it was never there).

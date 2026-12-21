@@ -27,6 +27,19 @@ internal static class BrushTestHooks
         return count;
     }
 
+    /// Does the brush item have its own icon (drawn by KyIcons, named KY_Brush_icon), not the Club's?
+    [TestHook("KyColoredCrystal.brush.ownIcon")]
+    private static bool OwnIcon()
+    {
+        GameObject prefab = ObjectDB.instance != null ? ObjectDB.instance.GetItemPrefab(BrushRules.ItemPrefab) : null;
+        ItemDrop drop = prefab != null ? prefab.GetComponent<ItemDrop>() : null;
+        Sprite[] icons = drop != null ? drop.m_itemData.m_shared.m_icons : null;
+        bool own = icons != null && icons.Length > 0 && icons[0] != null && icons[0].name == "KY_Brush_icon";
+        string first = icons != null && icons.Length > 0 && icons[0] != null ? icons[0].name : "<none>";
+        ModLog.Verbose($"BrushTestHooks.OwnIcon: returns {own} (first icon {first})");
+        return own;
+    }
+
     /// The look text stored in the ZDO of the piece (a tag or prefab of the lab), "" when it was never painted.
     [TestHook("KyColoredCrystal.look.stored")]
     private static string Stored(GameObject piece)

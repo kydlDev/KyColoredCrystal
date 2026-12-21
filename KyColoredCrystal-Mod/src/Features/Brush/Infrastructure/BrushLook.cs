@@ -18,6 +18,9 @@ internal static class BrushLook
 {
     private const string MeshAsset = "KyBrush";
     private const string AtlasAsset = "ky_brush_atlas";
+    private const float IconTilt = 45f;
+    private const int IconSize = 128;
+    private const float IconDistance = 1.15f;
 
     /// Applies the model to the prefab. Expected outcome: true when the model was applied, false when the bundle has
     /// none (the placeholder look stays, which is a normal state while Unity has built no bundle).
@@ -51,6 +54,34 @@ internal static class BrushLook
         }
 
         return applied;
+    }
+
+    /// KydlCore's KyIcons draws the brush model into the item's own inventory icon (the placeholder had the Club's).
+    /// Expected outcome: true when the item now has its own icon (the sprite is named "KY_Brush_icon").
+    internal static bool SetIcon(ItemDrop drop)
+    {
+        bool done = false;
+        if (drop != null)
+        {
+            var request = new KyIconRequest(drop.gameObject)
+            {
+                Rotation = Quaternion.Euler(0f, 0f, IconTilt), Width = IconSize, Height = IconSize,
+                DistanceMultiplier = IconDistance
+            };
+            Sprite icon = KyIcons.Render(request);
+            if (icon != null)
+            {
+                drop.m_itemData.m_shared.m_icons = new[] { icon };
+                done = true;
+            }
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"BrushLook.SetIcon: returns {done} (line 74)");
+        }
+
+        return done;
     }
 
     // The mesh sits as a sub-asset of the FBX; the bundle can hold it under the file name or the mesh name.

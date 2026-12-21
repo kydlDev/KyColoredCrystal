@@ -6,6 +6,8 @@ using KyColoredCrystal.Bootstrap;
 using KyColoredCrystal.Configuration;
 using KyColoredCrystal.Core;
 using KyColoredCrystal.Features.Brush.Domain;
+using KyColoredCrystal.Presentation.Hub.Registration;
+using KyColoredCrystal.Presentation.Hub.ViewModels;
 using KydlCore.Common;
 using KydlCore.Core;
 using KydlCore.Features.Items.Contracts;
@@ -43,17 +45,20 @@ internal sealed class BrushFeature : IFeature
     public bool Start()
     {
         Active = true;
+        bool tab = HubTabs.AddBrushTab(BrushPageModel.Build);
         KyPrefabs.WhenVanillaAvailable(Register);
         ModLog.State("brush feature", "stopped", "started",
-            "the brush paints and the item is added when the game is ready");
-        return Active;
+            $"the brush paints, its hub tab added {tab}, the item is added when the game is ready");
+        return Active && tab;
     }
 
     public bool Stop()
     {
         Active = false;
-        ModLog.State("brush feature", "started", "stopped", "the brush item stays registered but does nothing");
-        return !Active;
+        bool gone = HubTabs.RemoveBrushTab();
+        ModLog.State("brush feature", "started", "stopped",
+            $"the brush item stays registered but does nothing, hub tab removed {gone}");
+        return !Active && gone;
     }
 
     /// Called from the attack patch. Expected outcome: false when the attack was taken over (the brush painted), true
@@ -105,6 +110,8 @@ internal sealed class BrushFeature : IFeature
                 drop.m_itemData.m_shared.m_name = BrushRules.DisplayName;
                 drop.m_itemData.m_shared.m_description = "Paints crystal pieces. Attack paints the piece you look at.";
                 BrushLook.Apply(prefab);
+                bool ownIcon = BrushLook.SetIcon(drop);
+                ModLog.Verbose($"BrushFeature.Register: own inventory icon {ownIcon}");
                 KyContribution contribution = Contribution(prefab);
                 // KydlCore 1.3.0: station, level, amount and ingredients are settings (the brush is a mod item, G27)
                 bool recipeBound = KyRecipeConfig.Bind(Plugin.Instance.Config, ModSync.Sync, contribution,
@@ -132,7 +139,8 @@ internal sealed class BrushFeature : IFeature
     private static bool AddKeyHints()
     {
         bool added = KyKeyHints.Add(BrushRules.ItemPrefab,
-            new KyKeyHint { Button = "Attack", GamepadButton = "Attack", Hint = BrushRules.PaintHint });
+            new KyKeyHint { Button = "Attack", GamepadButton = "Attack", Hint = BrushRules.PaintHint },
+            new KyKeyHint { Shortcut = ModSettings.CopyColorKey, Hint = BrushRules.CopyHint });
         if (RuleLog.IsOn())
         {
             ModLog.Verbose($"BrushFeature.AddKeyHints: returns {added} (line 150)");
