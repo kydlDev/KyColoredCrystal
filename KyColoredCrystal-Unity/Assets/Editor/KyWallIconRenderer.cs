@@ -14,6 +14,8 @@ namespace KyColoredCrystal.EditorTools
         private const string BundleName = "kycoloredcrystal";
         private const string Folder = "Assets/KyWalls";
         private const int Pixels = 128;
+        private const string GlassMesh = "Assets/KyWalls/Source/crystal_wall_glass.asset";
+        private const string GlassNormal = "Assets/KyWalls/Source/crystal_window_n.png";
         private const float VanillaDepth = 0.3f; // the vanilla wall is 1 x 1 x 0.3 m
 
         private static readonly float[] Sizes = { 4f, 3f, 2f, 1f, 0.5f, 0.25f };
@@ -85,14 +87,15 @@ namespace KyColoredCrystal.EditorTools
                 float depth = VanillaDepth * thickness / 100f;
                 Vector3 center = new Vector3(0f, size * 0.5f, 0f);
 
-                GameObject glass = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                // the game's own glass mesh (from the vanilla crystal_wall_1x1, node "High": scale 1 x 1 x 0.3)
+                var glass = new GameObject("Glass");
                 glass.transform.SetParent(root.transform, false);
                 glass.transform.localPosition = center;
                 glass.transform.localScale = new Vector3(size, size, depth);
-                glass.GetComponent<Renderer>().sharedMaterial = Glass(new Color(0.35f, 0.65f, 0.95f, 0.5f));
-
+                glass.AddComponent<MeshFilter>().sharedMesh = AssetDatabase.LoadAssetAtPath<Mesh>(GlassMesh);
+                glass.AddComponent<MeshRenderer>().sharedMaterial = GameGlass();
                 // metre grid on the front face (and the border), so a 4 m wall reads bigger than a 2 m one
-                float line = 0.035f * Mathf.Max(size, 1f);
+                float line = 0.02f * Mathf.Max(size, 1f);
                 float step = Mathf.Min(1f, size);
                 for (float at = 0f; at <= size + 0.001f; at += step)
                 {
@@ -148,7 +151,7 @@ namespace KyColoredCrystal.EditorTools
             line.transform.localScale = scale;
             // opaque, so no depth sorting hides a line behind the glass
             var material = new Material(Shader.Find("Standard"));
-            material.color = new Color(0.1f, 0.3f, 0.6f, 1f);
+            material.color = new Color(0.55f, 0.75f, 0.95f, 1f);
             line.GetComponent<Renderer>().sharedMaterial = material;
         }
         // 4 x 4 box filter, premultiplied so the transparent border does not leave a dark halo.
@@ -182,6 +185,28 @@ namespace KyColoredCrystal.EditorTools
             return small;
         }
 
+        // The values of the game's crystal_window material (alpha blended, blue-white emission, normal map x 1.2,
+        // tiling 6); the game's own shader is not in this project, so Unity's Standard shader stands in for it.
+        private static Material GameGlass()
+        {
+            var importer = (TextureImporter)AssetImporter.GetAtPath(GlassNormal);
+            if (importer.textureType != TextureImporterType.NormalMap)
+            {
+                importer.textureType = TextureImporterType.NormalMap;
+                importer.SaveAndReimport();
+            }
+
+            Material material = Glass(new Color(0.55f, 0.75f, 1f, 0.5f));
+            material.EnableKeyword("_EMISSION");
+            material.SetColor("_EmissionColor", new Color(0.6687626f, 0.79607844f, 1f) * 0.4f);
+            material.EnableKeyword("_NORMALMAP");
+            material.SetTexture("_BumpMap", AssetDatabase.LoadAssetAtPath<Texture2D>(GlassNormal));
+            material.SetTextureScale("_BumpMap", new Vector2(6f, 6f));
+            material.SetFloat("_BumpScale", 1.2f);
+            material.SetFloat("_Metallic", 0.5f);
+            material.SetFloat("_Glossiness", 0.9f);
+            return material;
+        }
         private static Material Glass(Color colour)
         {
             var material = new Material(Shader.Find("Standard"));
