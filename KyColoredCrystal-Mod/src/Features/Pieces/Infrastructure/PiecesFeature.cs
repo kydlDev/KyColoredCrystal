@@ -88,6 +88,9 @@ internal sealed class PiecesFeature : IFeature
                 }
             }
 
+            (int armed, int tried) = RegisterArches(failed);
+            accepted += armed;
+            total += tried;
             GameObject vanilla = KyPrefabs.Get(CrystalPieceRules.VanillaName);
             if (vanilla != null)
             {
@@ -106,6 +109,42 @@ internal sealed class PiecesFeature : IFeature
         {
             ModLog.Verbose($"PiecesFeature.Register: {accepted} of {total} wall(s) accepted, registered {_registered}");
         }
+    }
+
+    // One filler per vanilla arch piece and thickness; the same hand-over to KydlCore as the walls.
+    private static (int Accepted, int Total) RegisterArches(List<string> failed)
+    {
+        int accepted = 0;
+        int total = 0;
+        foreach (ArchSpec spec in ArchFillerRules.Specs())
+        {
+            foreach (int thickness in ArchFillerRules.Thicknesses)
+            {
+                total++;
+                GameObject prefab = ArchFillerBuilder.Build(spec, thickness);
+                if (prefab == null)
+                {
+                    failed.Add(ArchFillerRules.PrefabName(spec.Id, thickness));
+                    continue;
+                }
+
+                Walls.Add(prefab);
+                KyResult result = KyItems.Contribute(ArchFillerBuilder.Contribution(prefab, spec, thickness));
+                accepted += result.Accepted ? 1 : 0;
+                if (!result.Accepted)
+                {
+                    failed.Add($"{prefab.name}: {result.Reason}");
+                }
+            }
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose(
+                $"PiecesFeature.RegisterArches: {accepted} of {total} filler(s) accepted, returns (line 140)");
+        }
+
+        return (accepted, total);
     }
 
     private static void OnSupportChanged(object sender, EventArgs e)

@@ -43,7 +43,7 @@ internal static class CrystalPieceRules
     internal const string Station = "piece_workbench";
     internal const string NameKey = "kycoloredcrystal_piece_wall";
 
-    private const int FullThickness = 100;
+    internal const int FullThickness = 100;
     private const int BaseAmount = 2;
     private const float AmountTolerance = 0.0001f;
     private const float Whole = 1f;

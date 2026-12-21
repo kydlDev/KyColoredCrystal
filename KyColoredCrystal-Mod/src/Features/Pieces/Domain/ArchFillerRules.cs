@@ -1,0 +1,240 @@
+// ArchFillerRules.cs - pure rules of the crystal arch fillers: the opening of each vanilla arch piece as a polygon, how
+// a filler is named, what it costs, and how the polygon is cut into triangles.
+
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using KyColoredCrystal.Core;
+
+namespace KyColoredCrystal.Features.Pieces.Domain;
+
+/// <summary>
+///     One vanilla arch piece the mod fills: a short id, the shown name, the outline of its opening in the arch's own
+///     coordinates (metres, counter-clockwise, measured from the game's mesh, docs/ArchOpenings.md), half the arch's
+///     thickness, and the arch's snap points (the filler gets the same ones, so it snaps where the arch does).
+/// </summary>
+internal sealed class ArchSpec
+{
+    internal ArchSpec(string id, string label, float halfDepth, float[] outline, float[] snapPoints)
+    {
+        Id = id;
+        Label = label;
+        HalfDepth = halfDepth;
+        Outline = outline;
+        SnapPoints = snapPoints;
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"ArchSpec: {id} {label}, {outline.Length / 2} outline point(s), returns (line 29)");
+        }
+    }
+
+    internal string Id { get; }
+
+    internal string Label { get; }
+
+    /// Half of the arch's thickness: the filler at 100 % spans -HalfDepth..+HalfDepth.
+    internal float HalfDepth { get; }
+
+    /// x, y pairs of the opening outline, counter-clockwise.
+    internal float[] Outline { get; }
+
+    /// x, y pairs of the snap points (z is 0).
+    internal float[] SnapPoints { get; }
+}
+
+/// <summary>The arch fillers: which exist, what they are called and cost, and the triangles of their outline.</summary>
+internal static class ArchFillerRules
+{
+    internal const string Prefix = "KY_arch";
+    internal const string IdPrefix = "kycoloredcrystal:arch_";
+    internal const string NameKey = "kycoloredcrystal_piece_arch";
+
+    internal static readonly int[] Thicknesses = { 100, 50, 25 };
+
+    /// Expected outcome: the fillers of the vanilla arch pieces measured so far.
+    internal static IReadOnlyList<ArchSpec> Specs()
+    {
+        var list = new List<ArchSpec>
+        {
+            // Piece_grausten_wall_arch: the opening is the empty corner under the curve (left edge, floor, curve).
+            new("grausten_wall", "Grausten wall arch", 0.17f,
+                new[] { -1.04f, 0f, 0.52f, 0f, 0.35f, 0.49f, -0.05f, 0.96f, -0.51f, 1.36f, -1.04f, 1.72f },
+                new[] { 1f, 2f, -1f, 2f, 1f, 1f, 1f, 0f })
+        };
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"ArchFillerRules.Specs: returns {list.Count} spec(s) (line 64)");
+        }
+
+        return list;
+    }
+
+    /// Expected outcome: "KY_arch_grausten_wall" at 100 %, "KY_arch_grausten_wall_t50" otherwise.
+    internal static string PrefabName(string id, int thickness)
+    {
+        string name = $"{Prefix}_{id}";
+        if (thickness != CrystalPieceRules.FullThickness)
+        {
+            name += $"_t{thickness}";
+        }
+
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"ArchFillerRules.PrefabName(id={id}, thickness={thickness}): returns {name} (line 82)");
+        }
+
+        return name;
+    }
+
+    /// Expected outcome: the namespaced KY-Items id, e.g. "kycoloredcrystal:arch_grausten_wall_t50".
+    internal static string ItemId(string id, int thickness)
+    {
+        string text = IdPrefix + PrefabName(id, thickness).Substring(Prefix.Length + 1);
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"ArchFillerRules.ItemId(id={id}, thickness={thickness}): returns {text} (line 95)");
+        }
+
+        return text;
+    }
+
+    /// Expected outcome: "Grausten wall arch 50%" (the thickness is left out at 100 %).
+    internal static string Label(ArchSpec spec, int thickness)
+    {
+        string text = thickness == CrystalPieceRules.FullThickness
+            ? spec.Label
+            : $"{spec.Label} {thickness.ToString(CultureInfo.InvariantCulture)}%";
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"ArchFillerRules.Label(id={spec.Id}, thickness={thickness}): returns {text} (line 107)");
+        }
+
+        return text;
+    }
+
+    /// Expected outcome: the area of the polygon in square metres (positive for counter-clockwise points).
+    internal static float Area(float[] outline)
+    {
+        float twice = 0f;
+        int count = outline.Length / 2;
+        for (int i = 0; i < count; i++)
+        {
+            int next = (i + 1) % count;
+            twice += outline[i * 2] * outline[next * 2 + 1] - outline[next * 2] * outline[i * 2 + 1];
+        }
+
+        float area = twice * 0.5f;
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"ArchFillerRules.Area: {count} point(s), returns {area:0.###} (line 124)");
+        }
+
+        return area;
+    }
+
+    /// Expected outcome: the crystal needed: 2 per square metre at the vanilla thickness, scaled by the thickness
+    /// percentage, rounded up, at least 1 (the same rate as the own walls).
+    internal static int Amount(float area, int thickness)
+    {
+        int amount = Math.Max(1, (int)Math.Ceiling(2.0 * area * thickness / 100.0 - 1e-6));
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"ArchFillerRules.Amount(area={area:0.##}, thickness={thickness}): returns {amount} " +
+                            "(line 138)");
+        }
+
+        return amount;
+    }
+
+    /// Expected outcome: triangle corner indices (three per triangle) of the counter-clockwise polygon, by ear
+    /// clipping;
+    /// an empty array when the outline is not a simple polygon.
+    internal static int[] Triangulate(float[] outline)
+    {
+        int count = outline.Length / 2;
+        var remaining = new List<int>();
+        for (int i = 0; i < count; i++)
+        {
+            remaining.Add(i);
+        }
+
+        var triangles = new List<int>();
+        int guard = count * count;
+        while (remaining.Count > 3 && guard-- > 0)
+        {
+            ClipOneEar(outline, remaining, triangles);
+        }
+
+        if (remaining.Count == 3)
+        {
+            triangles.AddRange(remaining);
+        }
+
+        int[] result = remaining.Count == 3 ? triangles.ToArray() : Array.Empty<int>();
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"ArchFillerRules.Triangulate: {count} point(s), returns {result.Length / 3} triangle(s) " +
+                            "(line 166)");
+        }
+
+        return result;
+    }
+
+    private static void ClipOneEar(float[] p, List<int> remaining, List<int> triangles)
+    {
+        int n = remaining.Count;
+        for (int i = 0; i < n; i++)
+        {
+            int a = remaining[(i + n - 1) % n];
+            int b = remaining[i];
+            int c = remaining[(i + 1) % n];
+            if (!IsEar(p, remaining, a, b, c))
+            {
+                continue;
+            }
+
+            triangles.Add(a);
+            triangles.Add(b);
+            triangles.Add(c);
+            remaining.RemoveAt(i);
+            return;
+        }
+
+        remaining.Add(remaining[0]); // not a simple polygon: stops the loop through the guard
+        remaining.RemoveAt(0);
+    }
+
+    private static bool IsEar(float[] p, List<int> remaining, int a, int b, int c)
+    {
+        float cross = (p[b * 2] - p[a * 2]) * (p[c * 2 + 1] - p[a * 2 + 1]) -
+                      (p[b * 2 + 1] - p[a * 2 + 1]) * (p[c * 2] - p[a * 2]);
+        if (cross <= 0f)
+        {
+            return false;
+        }
+
+        foreach (int other in remaining)
+        {
+            if (other != a && other != b && other != c && Inside(p, other, a, b, c))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static bool Inside(float[] p, int point, int a, int b, int c)
+    {
+        float d1 = Side(p, point, a, b);
+        float d2 = Side(p, point, b, c);
+        float d3 = Side(p, point, c, a);
+        return d1 >= 0f && d2 >= 0f && d3 >= 0f;
+    }
+
+    private static float Side(float[] p, int point, int from, int to)
+    {
+        return (p[to * 2] - p[from * 2]) * (p[point * 2 + 1] - p[from * 2 + 1]) -
+               (p[to * 2 + 1] - p[from * 2 + 1]) * (p[point * 2] - p[from * 2]);
+    }
+}

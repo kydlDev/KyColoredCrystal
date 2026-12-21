@@ -20,6 +20,7 @@ internal static class CrystalLookRules
 
     internal const string VanillaWall = "crystal_wall_1x1";
     internal const string OwnWallPrefix = "KY_crystal_wall"; // the mod's own walls (Pieces feature)
+    internal const string OwnArchPrefix = "KY_arch"; // the mod's arch fillers
     internal const string GlassMaterial = "crystal_window", FarMaterial = "crystal_window_lod";
 
     private const char Separator = ';';
@@ -155,7 +156,8 @@ internal static class CrystalLookRules
     {
         bool applies = !string.IsNullOrEmpty(pieceName) &&
                        (pieceName.StartsWith(VanillaWall, StringComparison.Ordinal) ||
-                        pieceName.StartsWith(OwnWallPrefix, StringComparison.Ordinal));
+                        pieceName.StartsWith(OwnWallPrefix, StringComparison.Ordinal) ||
+                        pieceName.StartsWith(OwnArchPrefix, StringComparison.Ordinal));
         if (RuleLog.IsOn())
         {
             RuleLog.Verbose($"CrystalLookRules.AppliesTo(pieceName={RuleLog.Shown(pieceName)}): " +

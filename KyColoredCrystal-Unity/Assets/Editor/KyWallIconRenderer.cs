@@ -41,7 +41,13 @@ namespace KyColoredCrystal.EditorTools
                 }
             }
 
+            RenderArches();
             AssetDatabase.Refresh();
+            foreach (string path in ImportLater)
+            {
+                Import(path);
+            }
+
             foreach (float size in Sizes)
             {
                 foreach (int thickness in Thicknesses)
@@ -103,44 +109,111 @@ namespace KyColoredCrystal.EditorTools
                         new Vector3(line, size, line));
                     AddLine(root, new Vector3(0f, at, -depth * 0.5f - 0.002f), new Vector3(size, line, line));
                 }
-                var lightObject = new GameObject("Light");
-                lightObject.transform.SetParent(root.transform, false);
-                lightObject.transform.rotation = Quaternion.Euler(40f, -30f, 0f);
-                Light light = lightObject.AddComponent<Light>();
-                light.type = LightType.Directional;
-                light.intensity = 1.1f;
-
-                var cameraObject = new GameObject("Camera");
-                cameraObject.transform.SetParent(root.transform, false);
-                Camera camera = cameraObject.AddComponent<Camera>();
-                camera.orthographic = true;
-                camera.orthographicSize = Mathf.Max(size, 1f) * 0.8f; // walls under 1 m look smaller than 1 m ones
-                camera.clearFlags = CameraClearFlags.SolidColor;
-                camera.backgroundColor = new Color(0f, 0f, 0f, 0f);
-                camera.nearClipPlane = 0.01f;
-                camera.farClipPlane = 60f;
-                Quaternion view = Quaternion.Euler(20f, -40f, 0f);
-                cameraObject.transform.rotation = view;
-                cameraObject.transform.position = center - view * Vector3.forward * 20f;
-
-                RenderTexture target = RenderTexture.GetTemporary(Pixels * 4, Pixels * 4, 24, RenderTextureFormat.ARGB32);
-                camera.targetTexture = target;
-                camera.Render();
-                RenderTexture.active = target;
-                var big = new Texture2D(target.width, target.height, TextureFormat.RGBA32, false);
-                big.ReadPixels(new Rect(0, 0, target.width, target.height), 0, 0);
-                big.Apply();
-                RenderTexture.active = null;
-                camera.targetTexture = null;
-                RenderTexture.ReleaseTemporary(target);
-
-                File.WriteAllBytes(path, Downscale(big).EncodeToPNG());
-                Object.DestroyImmediate(big);
+                Shoot(root, center, Mathf.Max(size, 1f) * 0.8f, path);
             }
             finally
             {
                 Object.DestroyImmediate(root);
             }
+        }
+
+        // light, camera, transparent render, 4 x 4 box filter down to the icon size
+        private static void Shoot(GameObject root, Vector3 center, float ortho, string path)
+        {
+            var lightObject = new GameObject("Light");
+            lightObject.transform.SetParent(root.transform, false);
+            lightObject.transform.rotation = Quaternion.Euler(40f, -30f, 0f);
+            Light light = lightObject.AddComponent<Light>();
+            light.type = LightType.Directional;
+            light.intensity = 1.1f;
+
+            var cameraObject = new GameObject("Camera");
+            cameraObject.transform.SetParent(root.transform, false);
+            Camera camera = cameraObject.AddComponent<Camera>();
+            camera.orthographic = true;
+            camera.orthographicSize = ortho; // walls under 1 m look smaller than 1 m ones
+            camera.clearFlags = CameraClearFlags.SolidColor;
+            camera.backgroundColor = new Color(0f, 0f, 0f, 0f);
+            camera.nearClipPlane = 0.01f;
+            camera.farClipPlane = 60f;
+            Quaternion view = Quaternion.Euler(20f, -40f, 0f);
+            cameraObject.transform.rotation = view;
+            cameraObject.transform.position = center - view * Vector3.forward * 20f;
+
+            RenderTexture target = RenderTexture.GetTemporary(Pixels * 4, Pixels * 4, 24, RenderTextureFormat.ARGB32);
+            camera.targetTexture = target;
+            camera.Render();
+            RenderTexture.active = target;
+            var big = new Texture2D(target.width, target.height, TextureFormat.RGBA32, false);
+            big.ReadPixels(new Rect(0, 0, target.width, target.height), 0, 0);
+            big.Apply();
+            RenderTexture.active = null;
+            camera.targetTexture = null;
+            RenderTexture.ReleaseTemporary(target);
+
+            File.WriteAllBytes(path, Downscale(big).EncodeToPNG());
+            Object.DestroyImmediate(big);
+        }
+
+        // The opening outline of each vanilla arch piece (docs/ArchOpenings.md), counter-clockwise, and half its
+        // thickness: the same table as ArchFillerRules in the mod.
+        private static readonly float[] GraustenWall =
+            { -1.04f, 0f, 0.52f, 0f, 0.35f, 0.49f, -0.05f, 0.96f, -0.51f, 1.36f, -1.04f, 1.72f };
+
+        private static void RenderArches()
+        {
+            foreach (int thickness in Thicknesses)
+            {
+                string name = "ky_arch_grausten_wall" + (thickness != 100 ? "_t" + thickness : string.Empty);
+                string path = Folder + "/" + name + ".png";
+                RenderArch(GraustenWall, 0.17f * thickness / 100f, path);
+                ImportLater.Add(path);
+            }
+        }
+
+        private static readonly System.Collections.Generic.List<string> ImportLater =
+            new System.Collections.Generic.List<string>();
+
+        private static void RenderArch(float[] outline, float half, string path)
+        {
+            var root = new GameObject("KyArchIconRig");
+            try
+            {
+                var glass = new GameObject("Glass");
+                glass.transform.SetParent(root.transform, false);
+                glass.AddComponent<MeshFilter>().sharedMesh = Extrude(outline, half);
+                glass.AddComponent<MeshRenderer>().sharedMaterial = GameGlass();
+                Shoot(root, new Vector3(-0.1f, 0.95f, 0f), 1.5f, path);
+            }
+            finally
+            {
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        // The mod's mesh: the outline as front and back cap and the side faces (fan caps, the outlines are convex).
+        private static Mesh Extrude(float[] p, float half)
+        {
+            int n = p.Length / 2;
+            var v = new System.Collections.Generic.List<Vector3>();
+            var tri = new System.Collections.Generic.List<int>();
+            for (int i = 0; i < n; i++) v.Add(new Vector3(p[i * 2], p[i * 2 + 1], -half));
+            for (int i = 0; i < n; i++) v.Add(new Vector3(p[i * 2], p[i * 2 + 1], half));
+            for (int i = 1; i < n - 1; i++)
+            {
+                tri.AddRange(new[] { 0, i + 1, i, n, n + i, n + i + 1 });
+            }
+
+            for (int i = 0; i < n; i++)
+            {
+                int next = (i + 1) % n, at = v.Count;
+                v.Add(v[i]); v.Add(v[next]); v.Add(v[n + next]); v.Add(v[n + i]);
+                tri.AddRange(new[] { at, at + 1, at + 2, at, at + 2, at + 3 });
+            }
+
+            var mesh = new Mesh { vertices = v.ToArray(), triangles = tri.ToArray() };
+            mesh.RecalculateNormals();
+            return mesh;
         }
 
         private static void AddLine(GameObject root, Vector3 position, Vector3 scale)

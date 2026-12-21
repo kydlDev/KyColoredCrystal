@@ -1,0 +1,120 @@
+// ArchFillerRulesTests.cs - the names, costs and outline triangles of the crystal arch fillers.
+
+using System.Collections.Generic;
+using KyColoredCrystal.Features.Pieces.Domain;
+
+namespace KyColoredCrystal.Tests.Unit;
+
+[TestFixture]
+public class ArchFillerRulesTests
+{
+    [TestCase("grausten_wall", 100, "KY_arch_grausten_wall")]
+    [TestCase("grausten_wall", 50, "KY_arch_grausten_wall_t50")]
+    [TestCase("grausten_wall", 25, "KY_arch_grausten_wall_t25")]
+    public void PrefabName_FollowsIdAndThickness(string id, int thickness, string expected)
+    {
+        Assert.That(ArchFillerRules.PrefabName(id, thickness), Is.EqualTo(expected));
+    }
+
+    [Test]
+    public void ItemId_IsNamespaced_AndDiffersPerThickness()
+    {
+        var ids = new HashSet<string>();
+        foreach (int thickness in ArchFillerRules.Thicknesses)
+        {
+            ids.Add(ArchFillerRules.ItemId("grausten_wall", thickness));
+        }
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(ids, Has.Count.EqualTo(3));
+            Assert.That(ArchFillerRules.ItemId("grausten_wall", 50),
+                Is.EqualTo("kycoloredcrystal:arch_grausten_wall_t50"));
+        }
+    }
+
+    [Test]
+    public void Label_LeavesOutTheThicknessAtFull()
+    {
+        ArchSpec spec = ArchFillerRules.Specs()[0];
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(ArchFillerRules.Label(spec, 100), Is.EqualTo("Grausten wall arch"));
+            Assert.That(ArchFillerRules.Label(spec, 25), Is.EqualTo("Grausten wall arch 25%"));
+        }
+    }
+
+    [Test]
+    public void Specs_OutlineIsCounterClockwise_AndSnapPointsComeInPairs()
+    {
+        foreach (ArchSpec spec in ArchFillerRules.Specs())
+        {
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(ArchFillerRules.Area(spec.Outline), Is.GreaterThan(0f), spec.Id);
+                Assert.That(spec.Outline.Length % 2, Is.EqualTo(0), spec.Id);
+                Assert.That(spec.SnapPoints.Length % 2, Is.EqualTo(0), spec.Id);
+                Assert.That(spec.SnapPoints.Length / 2, Is.AtMost(4), "the vanilla wall has four snap points");
+            }
+        }
+    }
+
+    [Test]
+    public void Triangulate_CoversTheWholeOutline()
+    {
+        foreach (ArchSpec spec in ArchFillerRules.Specs())
+        {
+            int[] triangles = ArchFillerRules.Triangulate(spec.Outline);
+            float sum = 0f;
+            for (int t = 0; t < triangles.Length; t += 3)
+            {
+                sum += TriangleArea(spec.Outline, triangles[t], triangles[t + 1], triangles[t + 2]);
+            }
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(triangles.Length / 3, Is.EqualTo(spec.Outline.Length / 2 - 2), spec.Id);
+                Assert.That(sum, Is.EqualTo(ArchFillerRules.Area(spec.Outline)).Within(0.001f), spec.Id);
+            }
+        }
+    }
+
+    [Test]
+    public void Triangulate_Square_GivesTwoTriangles_AndAConcavePolygonStillCoversItsArea()
+    {
+        float[] square = { 0f, 0f, 1f, 0f, 1f, 1f, 0f, 1f };
+        float[] arrow = { 0f, 0f, 2f, 0f, 2f, 2f, 1f, 1f, 0f, 2f }; // concave at (1, 1)
+        int[] a = ArchFillerRules.Triangulate(square);
+        int[] b = ArchFillerRules.Triangulate(arrow);
+        float sum = 0f;
+        for (int t = 0; t < b.Length; t += 3)
+        {
+            sum += TriangleArea(arrow, b[t], b[t + 1], b[t + 2]);
+        }
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(a, Has.Length.EqualTo(6));
+            Assert.That(b, Has.Length.EqualTo(9));
+            Assert.That(sum, Is.EqualTo(ArchFillerRules.Area(arrow)).Within(0.001f));
+        }
+    }
+
+    [TestCase(1.0f, 100, 2)]
+    [TestCase(1.1f, 100, 3)]
+    [TestCase(1.1f, 50, 2)]
+    [TestCase(1.1f, 25, 1)]
+    [TestCase(0.01f, 25, 1)]
+    public void Amount_FollowsAreaAndThickness(float area, int thickness, int expected)
+    {
+        Assert.That(ArchFillerRules.Amount(area, thickness), Is.EqualTo(expected));
+    }
+
+    private static float TriangleArea(float[] p, int a, int b, int c)
+    {
+        float cross = (p[b * 2] - p[a * 2]) * (p[c * 2 + 1] - p[a * 2 + 1]) -
+                      (p[b * 2 + 1] - p[a * 2 + 1]) * (p[c * 2] - p[a * 2]);
+        return cross * 0.5f;
+    }
+}

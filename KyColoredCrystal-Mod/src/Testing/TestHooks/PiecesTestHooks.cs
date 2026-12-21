@@ -80,6 +80,59 @@ internal static class PiecesTestHooks
         return answer;
     }
 
+    /// "arches N of M, hammer H, registry R, icons I, mesh W x H x D, support S": the arch fillers in the game, the
+    /// hammer, KydlCore's registry, with their Unity icon, the glass mesh size of the full one (two decimals) and the
+    /// structure settings (material/supports) of that one.
+    [TestHook("KyColoredCrystal.pieces.arches")]
+    private static string Arches()
+    {
+        int known = 0;
+        int inHammer = 0;
+        int inRegistry = 0;
+        int icons = 0;
+        string mesh = "no mesh";
+        string support = "none";
+        PieceTable table = Hammer();
+        int total = 0;
+        foreach (ArchSpec spec in ArchFillerRules.Specs())
+        {
+            foreach (int thickness in ArchFillerRules.Thicknesses)
+            {
+                total++;
+                string name = ArchFillerRules.PrefabName(spec.Id, thickness);
+                GameObject prefab = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(name) : null;
+                Piece piece = prefab != null ? prefab.GetComponent<Piece>() : null;
+                known += prefab != null ? 1 : 0;
+                inHammer += table != null && prefab != null && table.m_pieces.Contains(prefab) ? 1 : 0;
+                inRegistry += KyItems.Find(name) != null ? 1 : 0;
+                icons += piece != null && piece.m_icon != null && piece.m_icon.name == name.ToLowerInvariant() ? 1 : 0;
+                if (thickness == ArchFillerRules.Thicknesses[0] && prefab != null)
+                {
+                    mesh = MeshSize(prefab);
+                    support = Structure(name);
+                }
+            }
+        }
+
+        string answer = $"arches {known} of {total}, hammer {inHammer}, registry {inRegistry}, icons {icons}, " +
+                        $"{mesh}, support {support}";
+        ModLog.Verbose($"PiecesTestHooks.Arches: {answer}, returns (line 80)");
+        return answer;
+    }
+
+    private static string MeshSize(GameObject prefab)
+    {
+        MeshFilter filter = prefab.GetComponentInChildren<MeshFilter>(true);
+        Transform glass = prefab.transform.Find("New/High");
+        Mesh mesh = glass != null ? glass.GetComponent<MeshFilter>().sharedMesh :
+            filter != null ? filter.sharedMesh : null;
+        string text = mesh != null
+            ? $"mesh {mesh.bounds.size.x:0.00} x {mesh.bounds.size.y:0.00} x {mesh.bounds.size.z:0.00}"
+            : "no mesh";
+        ModLog.Verbose($"PiecesTestHooks.MeshSize: {prefab.name} {text}, returns (line 100)");
+        return text;
+    }
+
     /// "size X x Y x Z": the box of the prefab's colliders in metres (two decimals), for a wall name.
     [TestHook("KyColoredCrystal.pieces.size")]
     private static string Size(string name)
