@@ -151,6 +151,7 @@ public class CrystalLookRulesTests
         Assert.That(a.Equals(b), Is.True);
         Assert.That(a.Equals((object)b), Is.True);
         Assert.That(a.GetHashCode(), Is.EqualTo(b.GetHashCode()));
+        Assert.That(a.GetHashCode(), Is.Not.EqualTo(0));
         Assert.That(a.Equals(other), Is.False);
         Assert.That(a.Equals("text"), Is.False);
     }

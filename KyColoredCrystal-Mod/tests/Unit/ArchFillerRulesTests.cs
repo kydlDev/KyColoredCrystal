@@ -1,6 +1,7 @@
 // ArchFillerRulesTests.cs - the names, costs and outline triangles of the crystal arch fillers.
 
 using System.Collections.Generic;
+using System.Linq;
 using KyColoredCrystal.Features.Pieces.Domain;
 
 namespace KyColoredCrystal.Tests.Unit;
@@ -125,6 +126,58 @@ public class ArchFillerRulesTests
             Assert.That(a, Has.Length.EqualTo(6));
             Assert.That(b, Has.Length.EqualTo(9));
             Assert.That(sum, Is.EqualTo(ArchFillerRules.Area(arrow)).Within(0.001f));
+        }
+    }
+
+    [Test]
+    public void Triangulate_Square_ClipsTheFirstEarFirst()
+    {
+        int[] square = ArchFillerRules.Triangulate(new[] { 0f, 0f, 1f, 0f, 1f, 1f, 0f, 1f });
+        Assert.That(square, Is.EqualTo(new[] { 3, 0, 1, 1, 2, 3 }));
+    }
+
+    [Test]
+    public void Triangulate_ClockwiseOutline_GivesNothing()
+    {
+        int[] clockwise = ArchFillerRules.Triangulate(new[] { 0f, 0f, 0f, 1f, 1f, 1f, 1f, 0f });
+        Assert.That(clockwise, Is.Empty);
+    }
+
+    [Test]
+    public void Triangulate_CollinearPoint_NeverMakesAFlatTriangle()
+    {
+        float[] outline = { 0f, 0f, 1f, 0f, 2f, 0f, 2f, 1f, 0f, 1f };
+        int[] triangles = ArchFillerRules.Triangulate(outline);
+        var areas = new List<float>();
+        for (int t = 0; t < triangles.Length; t += 3)
+        {
+            areas.Add(TriangleArea(outline, triangles[t], triangles[t + 1], triangles[t + 2]));
+        }
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(areas, Has.Count.EqualTo(3));
+            Assert.That(areas, Is.All.GreaterThan(0.01f));
+            Assert.That(areas.Sum(), Is.EqualTo(2f).Within(0.001f));
+        }
+    }
+
+    [Test]
+    public void Triangulate_LShape_NoTriangleHoldsAnotherCorner_AndAreaMatches()
+    {
+        float[] outline = { 0f, 0f, 3f, 0f, 3f, 1f, 1f, 1f, 1f, 3f, 0f, 3f };
+        int[] triangles = ArchFillerRules.Triangulate(outline);
+        var areas = new List<float>();
+        for (int t = 0; t < triangles.Length; t += 3)
+        {
+            areas.Add(TriangleArea(outline, triangles[t], triangles[t + 1], triangles[t + 2]));
+        }
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(areas, Has.Count.EqualTo(4));
+            Assert.That(areas, Is.All.GreaterThan(0.01f));
+            Assert.That(areas.Sum(), Is.EqualTo(5f).Within(0.001f));
         }
     }
 

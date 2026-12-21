@@ -61,8 +61,9 @@ internal static class ArchFillerRules
     /// Expected outcome: the fillers of the vanilla arch pieces measured so far.
     internal static IReadOnlyList<ArchSpec> Specs()
     {
-        // The outlines are the empty area under the lower edge of each arch (docs/ArchOpenings.md), counter-clockwise,
-        // in the arch's own coordinates; the snap points are the arch's own (x, y, z), so a filler snaps like it.
+        // Stryker disable all : measured vanilla numbers and names, checked by the geometry tests and the lab The
+        // outlines are the empty area under the lower edge of each arch (docs/ArchOpenings.md), counter-clockwise, in
+        // the arch's own coordinates; the snap points are the arch's own (x, y, z), so a filler snaps like it.
         var list = new List<ArchSpec>
         {
             new("grausten_wall", "Grausten wall arch", 0.17f,
@@ -121,6 +122,7 @@ internal static class ArchFillerRules
                 },
                 new[] { 0f, 0f, 0f, 2f, 2f, 0f, 0f, 2f, 0f })
         };
+        // Stryker restore all
         if (RuleLog.IsOn())
         {
             RuleLog.Verbose($"ArchFillerRules.Specs: returns {list.Count} spec(s) (line 64)");
