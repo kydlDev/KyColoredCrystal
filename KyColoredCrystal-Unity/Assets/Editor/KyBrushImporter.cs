@@ -11,6 +11,7 @@ namespace KyColoredCrystal.EditorTools
         private const string BundleName = "kycoloredcrystal";
         private const string ModelPath = "Assets/KyBrush/KyBrush.fbx";
         private const string AtlasPath = "Assets/KyBrush/ky_brush_atlas.png";
+        private const string IconPath = "Assets/KyBrush/ky_brush_icon.png";
 
         // Menu "Valheim/Prepare KY Brush (import settings + bundle name)"; batch: -executeMethod
         // KyColoredCrystal.EditorTools.KyBrushImporter.Prepare
@@ -25,6 +26,16 @@ namespace KyColoredCrystal.EditorTools
             texture.textureCompression = TextureImporterCompression.Uncompressed;
             texture.assetBundleName = BundleName;
             texture.SaveAndReimport();
+
+            var icon = (TextureImporter)AssetImporter.GetAtPath(IconPath);
+            icon.textureType = TextureImporterType.Sprite; // the inventory icon, drawn in Unity (128 x 128)
+            icon.spriteImportMode = SpriteImportMode.Single;
+            icon.filterMode = FilterMode.Bilinear;
+            icon.mipmapEnabled = false;
+            icon.alphaIsTransparency = true;
+            icon.textureCompression = TextureImporterCompression.Uncompressed;
+            icon.assetBundleName = BundleName;
+            icon.SaveAndReimport();
 
             var model = (ModelImporter)AssetImporter.GetAtPath(ModelPath);
             // the game's own material shows the atlas, the mod sets it at run time

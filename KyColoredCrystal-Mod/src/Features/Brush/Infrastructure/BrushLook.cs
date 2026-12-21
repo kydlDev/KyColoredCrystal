@@ -21,10 +21,7 @@ internal static class BrushLook
 {
     private const string MeshAsset = "KyBrush";
     private const string AtlasAsset = "ky_brush_atlas";
-    private const float IconTilt = 45f;
-    private const float IconLean = 8f;
-    private const int IconSize = 128;
-    private const float IconDistance = 0.78f;
+    private const string IconAsset = "ky_brush_icon";
     private static Mesh _handMesh;
     private static Vector3[] _handVertices;
     private static Vector3[] _handNormals;
@@ -63,31 +60,23 @@ internal static class BrushLook
         return applied;
     }
 
-    /// KydlCore's KyIcons draws the brush model into the item's own inventory icon (the placeholder had the Club's).
-    /// Expected outcome: true when the item now has its own icon (the sprite is named "KY_Brush_icon").
+    /// The inventory icon is a sprite drawn in Unity (ky_brush_icon, 128 x 128) and shipped in the bundle. Expected
+    /// outcome: true when the item now has its own icon, false when the bundle has none (the placeholder icon stays).
     internal static bool SetIcon(ItemDrop drop)
     {
         bool done = false;
-        if (drop != null)
+        AssetBundle bundle = Plugin.Bundle;
+        Sprite icon = bundle != null ? bundle.LoadAsset<Sprite>(IconAsset) : null;
+        if (drop != null && icon != null)
         {
-            var request = new KyIconRequest(drop.gameObject)
-            {
-                Rotation = Quaternion.Euler(0f, 0f, IconTilt) * Quaternion.Euler(0f, IconLean, 0f) *
-                           Quaternion.Euler(90f, 0f, 0f),
-                Width = IconSize, Height = IconSize,
-                DistanceMultiplier = IconDistance
-            };
-            Sprite icon = KyIcons.Render(request);
-            if (icon != null)
-            {
-                drop.m_itemData.m_shared.m_icons = new[] { icon };
-                done = true;
-            }
+            drop.m_itemData.m_shared.m_icons = new[] { icon };
+            done = true;
         }
 
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"BrushLook.SetIcon: returns {done} (line 74)");
+            ModLog.Verbose($"BrushLook.SetIcon: bundle {bundle != null}, sprite {icon != null}, returns {done} " +
+                           "(line 74)");
         }
 
         return done;
