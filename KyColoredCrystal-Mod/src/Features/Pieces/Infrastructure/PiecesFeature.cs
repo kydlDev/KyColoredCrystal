@@ -1,0 +1,96 @@
+// PiecesFeature.cs - the pieces feature: adds the mod's own crystal walls (sizes and thicknesses) to the hammer.
+// kydl:read-only-observer - it only adds new prefabs; no player or creature is touched.
+
+using System.Collections.Generic;
+using KyColoredCrystal.Configuration;
+using KyColoredCrystal.Core;
+using KyColoredCrystal.Features.Pieces.Domain;
+using KydlCore.Common;
+using KydlCore.Core;
+using KydlCore.Features.Items.Contracts;
+using UnityEngine;
+
+namespace KyColoredCrystal.Features.Pieces.Infrastructure;
+
+/// <summary>
+///     The adapter of the pieces feature (R2 b / c): once the game's prefabs exist, every own wall is cloned from the
+///     vanilla crystal_wall_1x1, scaled, and handed to KydlCore, which puts it in the hammer's KY-Items tab. Gate:
+///     Enable Mod only. Players without the mod see vanilla walls only (D-005).
+/// </summary>
+internal sealed class PiecesFeature : IFeature
+{
+    internal const string FeatureId = "pieces";
+    private static bool _registered;
+
+    internal static bool Active { get; private set; }
+
+    public string Id => FeatureId;
+
+    public bool IsEnabled()
+    {
+        bool enabled = ModSettings.FeatureOn(null);
+        if (ModLog.IsDue("PiecesFeature.IsEnabled", RuleLog.DetailSeconds))
+        {
+            ModLog.Every("PiecesFeature.IsEnabled", RuleLog.DetailSeconds,
+                $"PiecesFeature.IsEnabled: returns {enabled}");
+        }
+
+        return enabled;
+    }
+
+    public bool Start()
+    {
+        Active = true;
+        KyPrefabs.WhenVanillaAvailable(Register);
+        ModLog.State("pieces feature", "stopped", "started", "the own walls are added when the game is ready");
+        return Active;
+    }
+
+    public bool Stop()
+    {
+        Active = false;
+        ModLog.State("pieces feature", "started", "stopped", "the own walls stay registered until the game restarts");
+        return !Active;
+    }
+
+    private static void Register()
+    {
+        int accepted = 0;
+        int total = 0;
+        if (!_registered)
+        {
+            var failed = new List<string>();
+            foreach (PieceVariant variant in CrystalPieceRules.All())
+            {
+                total++;
+                GameObject prefab = CrystalPieceBuilder.Build(variant);
+                if (prefab == null)
+                {
+                    failed.Add(CrystalPieceRules.PrefabName(variant.Size, variant.Thickness));
+                    continue;
+                }
+
+                KyResult result = KyItems.Contribute(CrystalPieceBuilder.Contribution(prefab, variant));
+                if (result.Accepted)
+                {
+                    accepted++;
+                }
+                else
+                {
+                    failed.Add($"{prefab.name}: {result.Reason}");
+                }
+            }
+
+            _registered = failed.Count == 0;
+            if (failed.Count > 0)
+            {
+                ModLog.Warn($"PiecesFeature.Register: {failed.Count} wall(s) not added: {string.Join("; ", failed)}");
+            }
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"PiecesFeature.Register: {accepted} of {total} wall(s) accepted, registered {_registered}");
+        }
+    }
+}

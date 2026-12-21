@@ -35,6 +35,7 @@ internal static class UiText
         { "kycoloredcrystal_tab_brush_preview", "Preview" },
         { "kycoloredcrystal_tab_brush_save", "Save" },
         { "kycoloredcrystal_brush_saved", "Brush settings saved" },
+        { "kycoloredcrystal_piece_wall", "Crystal wall" },
         { "kycoloredcrystal_brush_nothing_to_preview", "Look at a crystal piece, then press Preview" },
         { "kycoloredcrystal_brush_copied", "Brush colour copied: " },
         { "kycoloredcrystal_brush_locked", "The server lets only admins change the design of built pieces" },
