@@ -2,6 +2,7 @@
 // kydl:read-only-observer - it only edits the brush prefab clone's own mesh and material, no creature is touched.
 
 using KyColoredCrystal.Bootstrap;
+using KyColoredCrystal.Configuration;
 using KyColoredCrystal.Core;
 using KydlCore.Common;
 using UnityEngine;
@@ -21,6 +22,9 @@ internal static class BrushLook
     private const float IconTilt = 45f;
     private const int IconSize = 128;
     private const float IconDistance = 1.15f;
+    private static Mesh _handMesh;
+    private static Vector3[] _handVertices;
+    private static Vector3[] _handNormals;
 
     /// Applies the model to the prefab. Expected outcome: true when the model was applied, false when the bundle has
     /// none (the placeholder look stays, which is a normal state while Unity has built no bundle).
@@ -37,7 +41,7 @@ internal static class BrushLook
             MeshFilter filter = prefab.GetComponentInChildren<MeshFilter>(true);
             if (mesh != null && atlas != null && filter != null)
             {
-                filter.sharedMesh = Fitted(mesh, filter.sharedMesh);
+                filter.sharedMesh = TrackHandFit(Fitted(mesh, filter.sharedMesh));
                 SetMaterial(prefab, atlas);
                 applied = true;
                 note = "model and atlas applied";
@@ -84,6 +88,83 @@ internal static class BrushLook
         return done;
     }
 
+    // The fitted mesh is kept with its fitted vertices; the hand tunables (KydlTools F7) move and turn it live, and the
+    // held item shares this mesh, so the change shows at once.
+    private static Mesh TrackHandFit(Mesh fitted)
+    {
+        _handMesh = fitted;
+        _handVertices = fitted.vertices;
+        _handNormals = fitted.normals;
+        foreach (Tunable<float> tunable in HandTunables())
+        {
+            tunable.SettingChanged -= OnHandChanged;
+            tunable.SettingChanged += OnHandChanged;
+        }
+
+        ApplyHandFit();
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"BrushLook.TrackHandFit: {_handVertices.Length} vertices tracked, returns (line 150)");
+        }
+
+        return fitted;
+    }
+
+    private static Tunable<float>[] HandTunables()
+    {
+        Tunable<float>[] all =
+        {
+            ModSettings.BrushHandX, ModSettings.BrushHandY, ModSettings.BrushHandZ, ModSettings.BrushHandRotX,
+            ModSettings.BrushHandRotY, ModSettings.BrushHandRotZ
+        };
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"BrushLook.HandTunables: returns {all.Length} values (line 166)");
+        }
+
+        return all;
+    }
+
+    private static void OnHandChanged(object sender, System.EventArgs e)
+    {
+        ApplyHandFit();
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"BrushLook.OnHandChanged: sender {sender}, returns (line 175)");
+        }
+    }
+
+    private static void ApplyHandFit()
+    {
+        bool applied = _handMesh != null && _handVertices != null;
+        if (applied)
+        {
+            var turn = Quaternion.Euler(ModSettings.BrushHandRotX.Value, ModSettings.BrushHandRotY.Value,
+                ModSettings.BrushHandRotZ.Value);
+            var shift = new Vector3(ModSettings.BrushHandX.Value, ModSettings.BrushHandY.Value,
+                ModSettings.BrushHandZ.Value);
+            var vertices = new Vector3[_handVertices.Length];
+            var normals = new Vector3[_handNormals.Length];
+            for (int i = 0; i < vertices.Length; i++)
+            {
+                vertices[i] = turn * _handVertices[i] + shift;
+            }
+
+            for (int i = 0; i < normals.Length; i++)
+            {
+                normals[i] = turn * _handNormals[i];
+            }
+
+            _handMesh.vertices = vertices;
+            _handMesh.normals = normals;
+            _handMesh.RecalculateBounds();
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"BrushLook.ApplyHandFit: returns {applied} (line 200)");
+        }
+    }
     // The mesh sits as a sub-asset of the FBX; the bundle can hold it under the file name or the mesh name.
     private static Mesh FindMesh(AssetBundle bundle)
     {
