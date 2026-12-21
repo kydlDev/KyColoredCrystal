@@ -1,6 +1,11 @@
 // BrushTestHooks.cs - the DrakesTestLab hooks of the brush and the saved look of a piece.
 
+using System;
+using System.IO;
 using System.Linq;
+using System.Reflection;
+using BepInEx;
+using HarmonyLib;
 using KyColoredCrystal.Bootstrap;
 using KyColoredCrystal.Features.Brush.Domain;
 using KyColoredCrystal.Features.Look.Infrastructure;
@@ -38,6 +43,53 @@ internal static class BrushTestHooks
         string first = icons != null && icons.Length > 0 && icons[0] != null ? icons[0].name : "<none>";
         ModLog.Verbose($"BrushTestHooks.OwnIcon: returns {own} (first icon {first})");
         return own;
+    }
+
+    /// One GameProbe screen picture (the same as the PageUp key: lands in _testruns\ <session>
+    ///     \screenshots). Returns "requested" or why not (GameProbe is a dev-only mod, reached by reflection).
+    [TestHook("KyColoredCrystal.brush.shot")]
+    private static string Shot()
+    {
+        Type api = AccessTools.TypeByName("Kydl.GameProbe.ProbeApi");
+        MethodInfo method = api == null ? null : AccessTools.Method(api, "Screenshot");
+        string answer = method == null ? "GameProbe not loaded" : "requested: " + method.Invoke(null, null);
+        ModLog.Verbose($"BrushTestHooks.Shot: returns {answer} (line 50)");
+        return answer;
+    }
+
+    /// Writes the brush's inventory icon as a PNG (a readable copy of the sprite) to BepInEx\KyColoredCrystal-shots and
+    /// returns its path with the size and how many pixels are not see-through, so a blank icon shows as 0.
+    [TestHook("KyColoredCrystal.brush.iconPng")]
+    private static string IconPng()
+    {
+        GameObject prefab = ObjectDB.instance != null ? ObjectDB.instance.GetItemPrefab(BrushRules.ItemPrefab) : null;
+        ItemDrop drop = prefab != null ? prefab.GetComponent<ItemDrop>() : null;
+        Sprite[] icons = drop != null ? drop.m_itemData.m_shared.m_icons : null;
+        string answer = "no icon";
+        if (icons != null && icons.Length > 0 && icons[0] != null)
+        {
+            Texture2D source = icons[0].texture;
+            var target = RenderTexture.GetTemporary(source.width, source.height, 0);
+            Graphics.Blit(source, target);
+            RenderTexture previous = RenderTexture.active;
+            RenderTexture.active = target;
+            var copy = new Texture2D(source.width, source.height, TextureFormat.RGBA32, false);
+            copy.ReadPixels(new Rect(0, 0, source.width, source.height), 0, 0);
+            RenderTexture.active = previous;
+            RenderTexture.ReleaseTemporary(target);
+            int solid = copy.GetPixels32().Count(p => p.a > 8);
+            string dir = Path.Combine(Paths.BepInExRootPath, "KyColoredCrystal-shots");
+            Directory.CreateDirectory(dir);
+            string file = Path.Combine(dir, "brush-icon.png");
+            // the PNG encoder is in a Unity module this project does not reference: reached by reflection
+            MethodInfo encode = AccessTools.Method(AccessTools.TypeByName("UnityEngine.ImageConversion"),
+                "EncodeToPNG", new[] { typeof(Texture2D) });
+            File.WriteAllBytes(file, (byte[])encode.Invoke(null, new object[] { copy }));
+            answer = $"{file} {source.width}x{source.height} solid pixels {solid}";
+        }
+
+        ModLog.Verbose($"BrushTestHooks.IconPng: returns {answer} (line 79)");
+        return answer;
     }
 
     /// The look text stored in the ZDO of the piece (a tag or prefab of the lab), "" when it was never painted.

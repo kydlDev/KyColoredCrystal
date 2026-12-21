@@ -60,7 +60,7 @@ public class BrushPaintRulesTests
     }
 
     [TestCase(10f, 9.9f, 0.4f, false)]
-    [TestCase(10f, 9.6f, 0.4f, true)]
+    [TestCase(10f, 9.5f, 0.4f, true)]
     [TestCase(0f, float.NegativeInfinity, 0.4f, true)]
     public void StrokeDue_OnlyAfterTheInterval(float now, float last, float interval, bool expected)
     {

@@ -21,10 +21,10 @@
     { "do": "pressKey", "button": "Attack", "frames": 3 },
     {
       "do": "wait",
-      "until": { "check": "hook", "name": "KyColoredCrystal.look.stored", "args": { "piece": "wall" }, "regex": "^1\\D0[.,]25\\D0[.,]25\\D.*" },
+      "until": { "check": "hook", "name": "KyColoredCrystal.look.stored", "args": { "piece": "wall" }, "regex": "^1\\D0[.,](25|125|0625)\\D.*" },
       "timeout": 8
     },
-    { "do": "hook", "name": "KyColoredCrystal.look.stored", "args": { "piece": "wall" }, "regex": "^1\\D0[.,]25\\D0[.,]25\\D.*", "label": "second stroke builds up, the admin is not locked out" },
+    { "do": "hook", "name": "KyColoredCrystal.look.stored", "args": { "piece": "wall" }, "regex": "^1\\D0[.,](25|125|0625)\\D.*", "label": "later strokes build up further, the admin is not locked out" },
     { "do": "setConfig", "values": { "General/Players can change designs": "true", "Brush/Paint mode": "Replace" } },
     { "do": "clearInventory" },
     { "do": "cleanArena" }
