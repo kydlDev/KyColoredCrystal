@@ -1,11 +1,13 @@
 // BrushLook.cs - gives the brush item its own model: the mesh and the colour atlas from the mod's AssetBundle.
 // kydl:read-only-observer - it only edits the brush prefab clone's own mesh and material, no creature is touched.
 
+using System;
 using KyColoredCrystal.Bootstrap;
 using KyColoredCrystal.Configuration;
 using KyColoredCrystal.Core;
 using KydlCore.Common;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 namespace KyColoredCrystal.Features.Brush.Infrastructure;
 
@@ -20,8 +22,9 @@ internal static class BrushLook
     private const string MeshAsset = "KyBrush";
     private const string AtlasAsset = "ky_brush_atlas";
     private const float IconTilt = 45f;
+    private const float IconLean = 25f;
     private const int IconSize = 128;
-    private const float IconDistance = 1.15f;
+    private const float IconDistance = 0.95f;
     private static Mesh _handMesh;
     private static Vector3[] _handVertices;
     private static Vector3[] _handNormals;
@@ -69,7 +72,9 @@ internal static class BrushLook
         {
             var request = new KyIconRequest(drop.gameObject)
             {
-                Rotation = Quaternion.Euler(0f, 0f, IconTilt), Width = IconSize, Height = IconSize,
+                Rotation = Quaternion.Euler(0f, 0f, IconTilt) * Quaternion.Euler(0f, IconLean, 0f) *
+                           Quaternion.Euler(90f, 0f, 0f),
+                Width = IconSize, Height = IconSize,
                 DistanceMultiplier = IconDistance
             };
             Sprite icon = KyIcons.Render(request);
@@ -125,7 +130,7 @@ internal static class BrushLook
         return all;
     }
 
-    private static void OnHandChanged(object sender, System.EventArgs e)
+    private static void OnHandChanged(object sender, EventArgs e)
     {
         ApplyHandFit();
         if (RuleLog.IsOn())
@@ -165,6 +170,7 @@ internal static class BrushLook
             ModLog.Verbose($"BrushLook.ApplyHandFit: returns {applied} (line 200)");
         }
     }
+
     // The mesh sits as a sub-asset of the FBX; the bundle can hold it under the file name or the mesh name.
     private static Mesh FindMesh(AssetBundle bundle)
     {

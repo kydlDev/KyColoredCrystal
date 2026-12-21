@@ -25,20 +25,26 @@ internal static class ModSettings
     // Old(...) takes its arguments as (section, key) pairs.
     private const int SectionKeyPair = 2;
 
-    // --- dev-only fixed values (Tunables): not in the config file, KydlTools changes them for testing
-    // how the brush sits in the hand (KydlTools F7 changes them live; the final values are then fixed in BrushLook)
-    internal static readonly Tunable<float> BrushHandX = new("Brush", "HandOffsetX", 0f, -0.15f, 0.15f,
+    // --- dev-only fixed values (Tunables): not in the config file, KydlTools changes them for testing how the brush
+    // sits in the hand: the defaults are the user's chosen fit (2026-12-21); KydlTools F7 still changes them
+    internal static readonly Tunable<float> BrushHandX = new("Brush", "HandOffsetX", 0.024f, -0.15f, 0.15f,
         "Brush in hand: shift along the item's X axis (metres)");
+
     internal static readonly Tunable<float> BrushHandY = new("Brush", "HandOffsetY", 0f, -0.15f, 0.15f,
         "Brush in hand: shift along the item's Y axis (metres)");
-    internal static readonly Tunable<float> BrushHandZ = new("Brush", "HandOffsetZ", 0f, -0.15f, 0.15f,
+
+    internal static readonly Tunable<float> BrushHandZ = new("Brush", "HandOffsetZ", -0.131f, -0.15f, 0.15f,
         "Brush in hand: shift along the item's Z axis (metres)");
+
     internal static readonly Tunable<float> BrushHandRotX = new("Brush", "HandRotationX", 0f, -180f, 180f,
         "Brush in hand: turn around the item's X axis (degrees)");
+
     internal static readonly Tunable<float> BrushHandRotY = new("Brush", "HandRotationY", 0f, -180f, 180f,
         "Brush in hand: turn around the item's Y axis (degrees)");
+
     internal static readonly Tunable<float> BrushHandRotZ = new("Brush", "HandRotationZ", 0f, -180f, 180f,
         "Brush in hand: turn around the item's Z axis (degrees)");
+
     internal static readonly Tunable<float> ExampleSpeed = new("Example", "ExampleSpeed", 1f, 0f, 10f,
         "Example dev-only value (0-10, with a range as PROJECT_RULES 11 asks): replace or remove. Read it with " +
         "ModSettings.ExampleSpeed.Value.");
