@@ -1,0 +1,18 @@
+{
+  "name": "brush-item",
+  "description": "The KY Brush exists, can be crafted by hand (no station), and its recipe is four settings (KyRecipeConfig, KydlCore 1.3.0)",
+  "timeout": 60,
+  "steps": [
+    { "do": "hook", "name": "KyColoredCrystal.arena", "contains": "arena at", "label": "start on the arena spot" },
+    { "do": "hook", "name": "KyColoredCrystal.brush.recipeSettings", "expect": 4, "label": "station, level, amount, resources" },
+    { "do": "craft", "prefab": "KY_Brush", "free": true },
+    { "do": "check", "check": "hasItem", "prefab": "KY_Brush", "count": 1, "label": "the brush is in the inventory" },
+    { "do": "clearInventory" },
+    { "do": "cleanArena" }
+  ],
+  "asserts": [
+    { "check": "hook", "name": "kc.errorsThisTest", "expect": "errors 0" },
+    { "check": "noErrors", "source": "KyColoredCrystal" },
+    { "check": "noErrors", "source": "KydlCore" }
+  ]
+}

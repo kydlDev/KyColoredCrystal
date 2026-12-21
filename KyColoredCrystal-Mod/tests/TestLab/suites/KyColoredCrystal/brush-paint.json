@@ -1,0 +1,30 @@
+{
+  "name": "brush-paint",
+  "description": "Attack with the brush paints the crystal wall in view; the look is in the piece's ZDO and survives a relog",
+  "timeout": 120,
+  "steps": [
+    { "do": "hook", "name": "KyColoredCrystal.arena", "contains": "arena at", "label": "start on the arena spot" },
+    { "do": "setConfig", "values": { "Brush/Colour": "#FF0000" } },
+    { "do": "spawn", "prefab": "crystal_wall_1x1", "dz": 3, "as": "wall" },
+    { "do": "give", "prefab": "KY_Brush", "count": 1, "equip": true },
+    { "do": "hook", "name": "KyColoredCrystal.look.stored", "args": { "piece": "wall" }, "expect": "", "label": "not painted yet" },
+    { "do": "lookAt", "target": "wall" },
+    { "do": "pressKey", "button": "Attack", "frames": 3 },
+    {
+      "do": "wait",
+      "until": { "check": "hook", "name": "KyColoredCrystal.look.stored", "args": { "piece": "wall" }, "regex": "^1\\D0\\D0\\D.*" },
+      "timeout": 8
+    },
+    { "do": "hook", "name": "KyColoredCrystal.look.stored", "args": { "piece": "wall" }, "regex": "^1\\D0\\D0\\D.*", "label": "painted red" },
+    { "do": "relog", "timeout": 90 },
+    { "do": "wait", "seconds": 8 },
+    { "do": "hook", "name": "KyColoredCrystal.look.stored", "args": { "piece": "wall" }, "regex": "^1\\D0\\D0\\D.*", "label": "still red after the relog" },
+    { "do": "clearInventory" },
+    { "do": "cleanArena" }
+  ],
+  "asserts": [
+    { "check": "hook", "name": "kc.errorsThisTest", "expect": "errors 0" },
+    { "check": "noErrors", "source": "KyColoredCrystal" },
+    { "check": "noErrors", "source": "KydlCore" }
+  ]
+}
