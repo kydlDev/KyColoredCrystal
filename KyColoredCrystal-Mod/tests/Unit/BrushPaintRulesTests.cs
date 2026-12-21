@@ -59,6 +59,14 @@ public class BrushPaintRulesTests
         Assert.That(BrushRules.MayPaint(allowed, admin), Is.EqualTo(expected));
     }
 
+    [TestCase(10f, 9.9f, 0.4f, false)]
+    [TestCase(10f, 9.6f, 0.4f, true)]
+    [TestCase(0f, float.NegativeInfinity, 0.4f, true)]
+    public void StrokeDue_OnlyAfterTheInterval(float now, float last, float interval, bool expected)
+    {
+        Assert.That(BrushRules.StrokeDue(now, last, interval), Is.EqualTo(expected));
+    }
+
     [TestCase(0f)]
     [TestCase(0.5f)]
     [TestCase(1f)]

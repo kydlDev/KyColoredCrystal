@@ -24,7 +24,9 @@ namespace KyColoredCrystal.Features.Brush.Infrastructure;
 internal sealed class BrushFeature : IFeature
 {
     internal const string FeatureId = "brush";
+    private const float StrokeSeconds = 0.4f;
     private static bool _registered;
+    private static float _lastStroke = float.NegativeInfinity;
 
     /// True while the feature runs; the Harmony patches read it before anything else (rule 38: no work when off).
     internal static bool Active { get; private set; }
@@ -68,7 +70,12 @@ internal sealed class BrushFeature : IFeature
         bool allow = true;
         if (Active && humanoid != null && humanoid == Player.m_localPlayer && BrushActions.Holds(humanoid))
         {
-            BrushActions.Paint(BrushActions.LookedAt());
+            if (BrushRules.StrokeDue(Time.time, _lastStroke, StrokeSeconds))
+            {
+                _lastStroke = Time.time;
+                BrushActions.Paint(BrushActions.LookedAt());
+            }
+
             allow = false;
         }
 

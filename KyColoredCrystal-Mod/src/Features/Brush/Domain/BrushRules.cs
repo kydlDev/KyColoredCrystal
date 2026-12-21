@@ -110,6 +110,21 @@ internal static class BrushRules
         return may;
     }
 
+    /// Expected outcome: true when enough time has passed since the last stroke for the next one. The game asks for an
+    /// attack every frame while the button is down; without this a tint stroke would repeat at once and one click would
+    /// paint fully.
+    internal static bool StrokeDue(float now, float lastStroke, float interval)
+    {
+        bool due = now - lastStroke >= interval;
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"BrushRules.StrokeDue(now={now}, last={lastStroke}, interval={interval}): returns {due} " +
+                            "(line 140)");
+        }
+
+        return due;
+    }
+
     /// Expected outcome: the colour of the brush handle for a grain value (0 dark streak .. 1 light streak): dark brown
     /// to mid brown, never light (the first handle was too pale in game).
     internal static (float Red, float Green, float Blue) WoodColour(float grain)
