@@ -6,6 +6,7 @@ using BepInEx.Configuration;
 using HarmonyLib;
 using KyColoredCrystal.Core;
 using KydlCore.Common;
+using UnityEngine;
 
 namespace KyColoredCrystal.Configuration;
 
@@ -40,6 +41,12 @@ internal static class ModSettings
 
     /// Is the mod switched on ([General] Enable Mod)? Off = inert: no effects; nothing built is removed.
     internal static bool On => EnableMod == null || EnableMod.Value;
+
+    // [Brush]: what the KY Brush paints (D-008: colour, opacity and reflection are the player's; glow waits, D-012).
+    internal static ConfigEntry<string> BrushColor { get; private set; }
+    internal static ConfigEntry<float> BrushOpacity { get; private set; }
+    internal static ConfigEntry<float> BrushReflection { get; private set; }
+    internal static KyKey CopyColorKey { get; private set; }
 
     /// The gate of one feature (IFeature.IsEnabled): Enable Mod AND its own [General] Enable {Feature} (null = a mod
     /// with one feature: Enable Mod only). Read at call time, never cached, so a config change applies at once.
@@ -110,6 +117,29 @@ internal static class ModSettings
         return found;
     }
 
+    /// Expected outcome: the four [Brush] entries are bound (returns that check).
+    private static bool BindBrush(ConfigFile c)
+    {
+        BrushColor = c.Bind("Brush", "Colour", "#FFFFFF",
+            "The colour the KY Brush paints, as #RRGGBB (for example #FF0000 is red). White keeps the vanilla colour.");
+        BrushOpacity = c.Bind("Brush", "Opacity", 0.376f,
+            new ConfigDescription("How solid the painted glass is: 0 is invisible, 1 is fully solid. Vanilla is 0.38.",
+                new AcceptableValueRange<float>(0f, 1f)));
+        BrushReflection = c.Bind("Brush", "Reflection", 0.9f,
+            new ConfigDescription("How shiny the painted glass is: 0 is dull, 1 is a mirror. Vanilla is 0.9.",
+                new AcceptableValueRange<float>(0f, 1f)));
+        CopyColorKey = KyKey.Bind(c, "Brush", "Copy colour key", new KeyboardShortcut(KeyCode.V),
+                "Copies the look of the crystal piece you look at into the brush settings (hold the brush)")
+            .Context("brush");
+        bool bound = BrushColor != null && BrushOpacity != null && BrushReflection != null && CopyColorKey != null;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"ModSettings.BindBrush: returns {bound} (line 135)");
+        }
+
+        return bound;
+    }
+
     /// Expected outcome: every player entry is bound (returns that check).
     internal static bool Bind(ConfigFile c)
     {
@@ -121,6 +151,7 @@ internal static class ModSettings
             ConfigOrder.First(
                 "Switches the whole mod on / off while playing. Off: no effects from this mod; things already built " +
                 "stay in the world."));
+        BindBrush(c);
         DebugLog = c.Bind("DebugLog", "Enable", false,
             "Writes detailed lines about everything the mod does to the BepInEx log (for bug reports). Leave off " +
             "while playing normally.");
