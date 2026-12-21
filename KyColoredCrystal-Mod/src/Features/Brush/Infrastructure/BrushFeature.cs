@@ -104,6 +104,7 @@ internal sealed class BrushFeature : IFeature
             {
                 drop.m_itemData.m_shared.m_name = BrushRules.DisplayName;
                 drop.m_itemData.m_shared.m_description = "Paints crystal pieces. Attack paints the piece you look at.";
+                BrushLook.Apply(prefab);
                 KyResult result = KyItems.Contribute(Contribution(prefab));
                 _registered = result.Accepted;
                 note = result.Reason;
