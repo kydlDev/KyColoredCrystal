@@ -156,18 +156,59 @@ namespace KyColoredCrystal.EditorTools
         }
 
         // The opening outline of each vanilla arch piece (docs/ArchOpenings.md), counter-clockwise, and half its
-        // thickness: the same table as ArchFillerRules in the mod.
-        private static readonly float[] GraustenWall =
-            { -1.04f, 0f, 0.52f, 0f, 0.35f, 0.49f, -0.05f, 0.96f, -0.51f, 1.36f, -1.04f, 1.72f };
+        // thickness: the same table as ArchFillerRules in the mod (generated from it).
+        private sealed class Arch
+        {
+            public readonly string Id;
+            public readonly float Half;
+            public readonly float[] Outline;
+
+            public Arch(string id, float half, float[] outline)
+            {
+                Id = id;
+                Half = half;
+                Outline = outline;
+            }
+        }
+
+        private static readonly Arch[] Arches =
+        {
+            new Arch("grausten_wal" +
+                "l", 0.17f, new[] { -1.04f, 0f, 0.52f, 0f, 0.35f, 0.49f, -0.05f, 0.96f, -0.51f, 1.36f, -1.04f, 1.72f }),
+            new Arch("grausten_pillar_smal" +
+                "l", 0.25f, new[] { -1.00f, 0f, -0.24f, 0f, -0.30f, 0.16f, -0.52f, 0.45f, -0.74f, 0.66f, -1.00f,
+                    0.74f }),
+            new Arch("grausten_pilla" +
+                "r", 0.5f, new[] { -2.01f, 0f, -0.49f, 0f, -0.51f, 0.04f, -0.63f, 0.35f, -1.03f, 0.90f, -1.49f, 1.30f,
+                    -2.01f, 1.48f }),
+            new Arch("ston" +
+                "e", 0.5f, new[] { -1.00f, -0.53f, 0.88f, -0.53f, 0.70f, -0.47f, 0.40f, -0.06f, 0.24f, 0.10f, -0.26f,
+                    0.25f, -0.92f, 0.33f, -0.98f, 0.40f, -1.00f, 0.48f }),
+            new Arch("blackmarbl" +
+                "e", 0.5f, new[] { 0.00f, -1.00f, 1.00f, -1.00f, 1.00f, 0.01f, 0.51f, -0.01f, 0.19f, -0.17f, 0.01f,
+                    -0.50f }),
+            new Arch("ashwood_wal" +
+                "l", 0.11f, new[] { -0.47f, 0f, 0.50f, 0f, 0.49f, 0.99f, 0.17f, 0.94f, -0.15f, 0.74f, -0.35f, 0.50f,
+                    -0.43f, 0.30f, -0.45f, 0.10f }),
+            new Arch("ashwood_bi" +
+                "g", 0.2f, new[] { 0.18f, 0f, 2.03f, 0f, 2.03f, 1.81f, 1.94f, 1.80f, 1.56f, 1.58f, 1.00f, 1.09f,
+                    0.50f, 0.52f, 0.20f, 0.09f }),
+            new Arch("darkwoo" +
+                "d", 0.25f, new[] { 0.20f, 0f, 2.01f, 0f, 2.01f, 1.80f, 1.98f, 1.80f, 1.52f, 1.70f, 0.86f, 1.20f,
+                    0.52f, 0.76f, 0.22f, 0.08f }),
+        };
 
         private static void RenderArches()
         {
-            foreach (int thickness in Thicknesses)
+            foreach (Arch arch in Arches)
             {
-                string name = "ky_arch_grausten_wall" + (thickness != 100 ? "_t" + thickness : string.Empty);
-                string path = Folder + "/" + name + ".png";
-                RenderArch(GraustenWall, 0.17f * thickness / 100f, path);
-                ImportLater.Add(path);
+                foreach (int thickness in Thicknesses)
+                {
+                    string name = "ky_arch_" + arch.Id + (thickness != 100 ? "_t" + thickness : string.Empty);
+                    string path = Folder + "/" + name + ".png";
+                    RenderArch(arch.Outline, arch.Half * thickness / 100f, path);
+                    ImportLater.Add(path);
+                }
             }
         }
 
@@ -183,7 +224,15 @@ namespace KyColoredCrystal.EditorTools
                 glass.transform.SetParent(root.transform, false);
                 glass.AddComponent<MeshFilter>().sharedMesh = Extrude(outline, half);
                 glass.AddComponent<MeshRenderer>().sharedMaterial = GameGlass();
-                Shoot(root, new Vector3(-0.1f, 0.95f, 0f), 1.5f, path);
+                float minX = 1e9f, maxX = -1e9f, minY = 1e9f, maxY = -1e9f;
+                for (int i = 0; i < outline.Length; i += 2)
+                {
+                    minX = Mathf.Min(minX, outline[i]); maxX = Mathf.Max(maxX, outline[i]);
+                    minY = Mathf.Min(minY, outline[i + 1]); maxY = Mathf.Max(maxY, outline[i + 1]);
+                }
+
+                var centre = new Vector3((minX + maxX) / 2f, (minY + maxY) / 2f, 0f);
+                Shoot(root, centre, Mathf.Max(maxX - minX, maxY - minY) * 0.75f, path);
             }
             finally
             {
@@ -191,7 +240,7 @@ namespace KyColoredCrystal.EditorTools
             }
         }
 
-        // The mod's mesh: the outline as front and back cap and the side faces (fan caps, the outlines are convex).
+        // The mod's mesh: the outline as front and back cap (ear clipping) and the side faces.
         private static Mesh Extrude(float[] p, float half)
         {
             int n = p.Length / 2;
@@ -199,11 +248,34 @@ namespace KyColoredCrystal.EditorTools
             var tri = new System.Collections.Generic.List<int>();
             for (int i = 0; i < n; i++) v.Add(new Vector3(p[i * 2], p[i * 2 + 1], -half));
             for (int i = 0; i < n; i++) v.Add(new Vector3(p[i * 2], p[i * 2 + 1], half));
-            for (int i = 1; i < n - 1; i++)
+            var rest = new System.Collections.Generic.List<int>();
+            for (int i = 0; i < n; i++) rest.Add(i);
+            while (rest.Count > 3)
             {
-                tri.AddRange(new[] { 0, i + 1, i, n, n + i, n + i + 1 });
+                bool clipped = false;
+                for (int k = 0; k < rest.Count && !clipped; k++)
+                {
+                    int ia = rest[(k + rest.Count - 1) % rest.Count], ib = rest[k], ic = rest[(k + 1) % rest.Count];
+                    Vector2 a = Pt(p, ia), b = Pt(p, ib), c = Pt(p, ic);
+                    if ((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x) <= 0f) continue;
+                    bool inside = false;
+                    foreach (int other in rest)
+                    {
+                        if (other == ia || other == ib || other == ic) continue;
+                        if (InTri(Pt(p, other), a, b, c)) { inside = true; break; }
+                    }
+
+                    if (inside) continue;
+                    tri.AddRange(new[] { ia, ic, ib, n + ia, n + ib, n + ic });
+                    rest.RemoveAt(k);
+                    clipped = true;
+                }
+
+                if (!clipped) break;
             }
 
+            if (rest.Count == 3) tri.AddRange(new[] { rest[0], rest[2], rest[1], n + rest[0], n + rest[1],
+                n + rest[2] });
             for (int i = 0; i < n; i++)
             {
                 int next = (i + 1) % n, at = v.Count;
@@ -216,6 +288,19 @@ namespace KyColoredCrystal.EditorTools
             return mesh;
         }
 
+        private static Vector2 Pt(float[] p, int i) { return new Vector2(p[i * 2], p[i * 2 + 1]); }
+
+        private static bool InTri(Vector2 q, Vector2 a, Vector2 b, Vector2 c)
+        {
+            float d1 = Sign(q, a, b), d2 = Sign(q, b, c), d3 = Sign(q, c, a);
+            bool neg = d1 < 0 || d2 < 0 || d3 < 0, pos = d1 > 0 || d2 > 0 || d3 > 0;
+            return !(neg && pos);
+        }
+
+        private static float Sign(Vector2 p1, Vector2 p2, Vector2 p3)
+        {
+            return (p1.x - p3.x) * (p2.y - p3.y) - (p2.x - p3.x) * (p1.y - p3.y);
+        }
         private static void AddLine(GameObject root, Vector3 position, Vector3 scale)
         {
             GameObject line = GameObject.CreatePrimitive(PrimitiveType.Cube);

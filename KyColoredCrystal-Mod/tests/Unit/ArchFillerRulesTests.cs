@@ -46,7 +46,7 @@ public class ArchFillerRulesTests
     }
 
     [Test]
-    public void Specs_OutlineIsCounterClockwise_AndSnapPointsComeInPairs()
+    public void Specs_OutlineIsCounterClockwise_AndSnapPointsComeInTriples()
     {
         foreach (ArchSpec spec in ArchFillerRules.Specs())
         {
@@ -54,9 +54,36 @@ public class ArchFillerRulesTests
             {
                 Assert.That(ArchFillerRules.Area(spec.Outline), Is.GreaterThan(0f), spec.Id);
                 Assert.That(spec.Outline.Length % 2, Is.EqualTo(0), spec.Id);
-                Assert.That(spec.SnapPoints.Length % 2, Is.EqualTo(0), spec.Id);
-                Assert.That(spec.SnapPoints.Length / 2, Is.AtMost(4), "the vanilla wall has four snap points");
+                Assert.That(spec.SnapPoints.Length % 3, Is.EqualTo(0), spec.Id);
+                Assert.That(spec.SnapPoints.Length / 3, Is.InRange(1, 10), spec.Id);
             }
+        }
+    }
+
+    [Test]
+    public void Specs_HasTheEightVanillaArches_WithDifferentIds()
+    {
+        var ids = new HashSet<string>();
+        foreach (ArchSpec spec in ArchFillerRules.Specs())
+        {
+            ids.Add(spec.Id);
+        }
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(ArchFillerRules.Specs(), Has.Count.EqualTo(8));
+            Assert.That(ids, Has.Count.EqualTo(8));
+        }
+    }
+
+    [Test]
+    public void Specs_OutlinesAreSimplePolygons_ThatTriangulate()
+    {
+        foreach (ArchSpec spec in ArchFillerRules.Specs())
+        {
+            Assert.That(ArchFillerRules.Triangulate(spec.Outline),
+                Has.Length.EqualTo((spec.Outline.Length / 2 - 2) * 3),
+                spec.Id);
         }
     }
 

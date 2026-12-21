@@ -184,24 +184,35 @@ internal static class ArchFillerBuilder
         }
     }
 
+    // The vanilla wall has four snap points; the filler gets one per snap point of the arch (extra ones are copies, so
+    // they keep the snap tag), the unused ones are switched off.
     private static void MoveSnapPoints(Transform root, float[] points)
     {
-        int moved = 0;
+        var existing = new List<Transform>();
         foreach (Transform child in root)
         {
-            if (!child.name.StartsWith("$hud_snappoint", StringComparison.Ordinal) ||
-                moved * 2 >= points.Length)
+            if (child.name.StartsWith("$hud_snappoint", StringComparison.Ordinal))
             {
-                continue;
+                existing.Add(child);
             }
+        }
 
-            child.localPosition = new Vector3(points[moved * 2], points[moved * 2 + 1], 0f);
-            moved++;
+        int wanted = points.Length / 3;
+        for (int i = 0; i < wanted; i++)
+        {
+            Transform point = i < existing.Count ? existing[i] : Object.Instantiate(existing[0], root);
+            point.gameObject.SetActive(true);
+            point.localPosition = new Vector3(points[i * 3], points[i * 3 + 1], points[i * 3 + 2]);
+        }
+
+        for (int i = wanted; i < existing.Count; i++)
+        {
+            existing[i].gameObject.SetActive(false);
         }
 
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"ArchFillerBuilder.MoveSnapPoints: {moved} snap point(s) of {root.name} moved, returns " +
+            ModLog.Verbose($"ArchFillerBuilder.MoveSnapPoints: {wanted} snap point(s) of {root.name} placed, returns " +
                            "(line 181)");
         }
     }

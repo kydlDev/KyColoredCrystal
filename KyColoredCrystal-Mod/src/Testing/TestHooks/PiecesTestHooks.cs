@@ -106,7 +106,7 @@ internal static class PiecesTestHooks
                 inHammer += table != null && prefab != null && table.m_pieces.Contains(prefab) ? 1 : 0;
                 inRegistry += KyItems.Find(name) != null ? 1 : 0;
                 icons += piece != null && piece.m_icon != null && piece.m_icon.name == name.ToLowerInvariant() ? 1 : 0;
-                if (thickness == ArchFillerRules.Thicknesses[0] && prefab != null)
+                if (spec.Id == "grausten_wall" && thickness == ArchFillerRules.Thicknesses[0] && prefab != null)
                 {
                     mesh = MeshSize(prefab);
                     support = Structure(name);

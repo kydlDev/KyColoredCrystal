@@ -38,7 +38,7 @@ internal sealed class ArchSpec
     /// x, y pairs of the opening outline, counter-clockwise.
     internal float[] Outline { get; }
 
-    /// x, y pairs of the snap points (z is 0).
+    /// x, y, z triples of the snap points.
     internal float[] SnapPoints { get; }
 }
 
@@ -54,12 +54,65 @@ internal static class ArchFillerRules
     /// Expected outcome: the fillers of the vanilla arch pieces measured so far.
     internal static IReadOnlyList<ArchSpec> Specs()
     {
+        // The outlines are the empty area under the lower edge of each arch (docs/ArchOpenings.md), counter-clockwise,
+        // in the arch's own coordinates; the snap points are the arch's own (x, y, z), so a filler snaps like it.
         var list = new List<ArchSpec>
         {
-            // Piece_grausten_wall_arch: the opening is the empty corner under the curve (left edge, floor, curve).
             new("grausten_wall", "Grausten wall arch", 0.17f,
                 new[] { -1.04f, 0f, 0.52f, 0f, 0.35f, 0.49f, -0.05f, 0.96f, -0.51f, 1.36f, -1.04f, 1.72f },
-                new[] { 1f, 2f, -1f, 2f, 1f, 1f, 1f, 0f })
+                new[] { 1f, 2f, 0f, -1f, 2f, 0f, 1f, 1f, 0f, 1f, 0f, 0f }),
+            new("grausten_pillar_small", "Grausten pillar arch (small)", 0.25f,
+                new[] { -1.00f, 0f, -0.24f, 0f, -0.30f, 0.16f, -0.52f, 0.45f, -0.74f, 0.66f, -1.00f, 0.74f },
+                new[] { -1f, 1f, 0f, 0f, 0f, 0f }),
+            new("grausten_pillar", "Grausten pillar arch", 0.5f,
+                new[]
+                {
+                    -2.01f, 0f, -0.49f, 0f, -0.51f, 0.04f, -0.63f, 0.35f, -1.03f, 0.90f, -1.49f, 1.30f, -2.01f, 1.48f
+                },
+                new[]
+                {
+                    -2f, 2f, 0f, -2f, 2.5f, 0f, -2f, 2f, -0.5f, -2f, 2f, 0.5f, -2f, 1.5f, 0f, 0f, 0f, 0f, -0.5f, 0f,
+                    0f, 0f, 0f, -0.5f, 0f, 0f, 0.5f, 0.5f, 0f, 0f
+                }),
+            new("stone", "Stone arch", 0.5f,
+                new[]
+                {
+                    -1.00f, -0.53f, 0.88f, -0.53f, 0.70f, -0.47f, 0.40f, -0.06f, 0.24f, 0.10f, -0.26f, 0.25f,
+                    -0.92f, 0.33f, -0.98f, 0.40f, -1.00f, 0.48f
+                },
+                new[]
+                {
+                    1f, 0.5f, 0.5f, 1f, 0.5f, -0.5f, 1f, -0.5f, 0.5f, 1f, -0.5f, -0.5f, -1f, 0.5f, 0.5f,
+                    -1f, 0.5f, -0.5f
+                }),
+            new("blackmarble", "Blackmarble arch", 0.5f,
+                new[] { 0.00f, -1.00f, 1.00f, -1.00f, 1.00f, 0.01f, 0.51f, -0.01f, 0.19f, -0.17f, 0.01f, -0.50f },
+                new[]
+                {
+                    1f, 1f, 0.5f, 1f, 1f, -0.5f, 0f, -1f, 0.5f, 0f, -1f, -0.5f, -1f, 1f, 0.5f, -1f, 1f, -0.5f,
+                    -1f, -1f, 0.5f, -1f, -1f, -0.5f
+                }),
+            new("ashwood_wall", "Ashwood wall arch", 0.11f,
+                new[]
+                {
+                    -0.47f, 0f, 0.50f, 0f, 0.49f, 0.99f, 0.17f, 0.94f, -0.15f, 0.74f, -0.35f, 0.50f, -0.43f, 0.30f,
+                    -0.45f, 0.10f
+                },
+                new[] { -0.5f, 0f, 0f, 0.5f, 1f, 0f, -0.5f, 1f, 0f }),
+            new("ashwood_big", "Ashwood arch (big)", 0.2f,
+                new[]
+                {
+                    0.18f, 0f, 2.03f, 0f, 2.03f, 1.81f, 1.94f, 1.80f, 1.56f, 1.58f, 1.00f, 1.09f, 0.50f, 0.52f,
+                    0.20f, 0.09f
+                },
+                new[] { 0f, 0f, 0f, 2f, 2f, 0f, 0f, 2f, 0f }),
+            new("darkwood", "Darkwood arch", 0.25f,
+                new[]
+                {
+                    0.20f, 0f, 2.01f, 0f, 2.01f, 1.80f, 1.98f, 1.80f, 1.52f, 1.70f, 0.86f, 1.20f, 0.52f, 0.76f,
+                    0.22f, 0.08f
+                },
+                new[] { 0f, 0f, 0f, 2f, 2f, 0f, 0f, 2f, 0f })
         };
         if (RuleLog.IsOn())
         {
