@@ -23,6 +23,8 @@ internal static class BrushRules
     internal const string Wood = "Wood";
     internal const int LeatherScrapsCount = 2;
     internal const int WoodCount = 2;
+    internal const string RecipeSection = "Recipe - KY Brush";
+    internal const string PaintHint = "Paint the piece you look at";
     internal const string BadHex = "colour is not #RRGGBB";
     internal const string Made = "look made from the brush settings";
 

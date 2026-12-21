@@ -105,9 +105,14 @@ internal sealed class BrushFeature : IFeature
                 drop.m_itemData.m_shared.m_name = BrushRules.DisplayName;
                 drop.m_itemData.m_shared.m_description = "Paints crystal pieces. Attack paints the piece you look at.";
                 BrushLook.Apply(prefab);
-                KyResult result = KyItems.Contribute(Contribution(prefab));
+                KyContribution contribution = Contribution(prefab);
+                // KydlCore 1.3.0: station, level, amount and ingredients are settings (the brush is a mod item, G27)
+                bool recipeBound = KyRecipeConfig.Bind(Plugin.Instance.Config, ModSync.Sync, contribution,
+                    BrushRules.RecipeSection);
+                KyConfigText.Register(Plugin.Instance.Config); // after a later Bind: the new settings get their texts
+                KyResult result = KyItems.Contribute(contribution);
                 _registered = result.Accepted;
-                note = result.Reason;
+                note = $"{result.Reason}, recipe is a setting: {recipeBound}, key hints: {AddKeyHints()}";
             }
             else
             {
@@ -120,6 +125,20 @@ internal sealed class BrushFeature : IFeature
         {
             ModLog.Verbose($"BrushFeature.Register: registered={_registered} ({note})");
         }
+    }
+
+    /// KydlCore 1.3.0 key hints: while the brush is held the game's hint panel shows its attack row. Expected outcome:
+    /// true when the panel is kept.
+    private static bool AddKeyHints()
+    {
+        bool added = KyKeyHints.Add(BrushRules.ItemPrefab,
+            new KyKeyHint { Button = "Attack", GamepadButton = "Attack", Hint = BrushRules.PaintHint });
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"BrushFeature.AddKeyHints: returns {added} (line 150)");
+        }
+
+        return added;
     }
 
     private static KyContribution Contribution(GameObject prefab)
