@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using KyColoredCrystal.Features.Pieces.Domain;
 using KydlCore.Common;
+using KydlCore.Features.Items.Contracts;
 using UnityEngine;
 
 namespace KyColoredCrystal.Testing.TestHooks;
@@ -33,6 +34,30 @@ internal static class PiecesTestHooks
 
         string answer = $"walls {known} of {all.Count}, in hammer {inHammer}";
         ModLog.Verbose($"PiecesTestHooks.Count: {answer}, returns (line 30)");
+        return answer;
+    }
+
+    /// "category N of M, registry R": own walls whose piece is in the KY-Items build category, and entries in
+    /// KydlCore's registry (the list behind the hub's KY-Items tab).
+    [TestHook("KyColoredCrystal.pieces.registry")]
+    private static string Registry()
+    {
+        int inCategory = 0;
+        int inRegistry = 0;
+        IReadOnlyList<PieceVariant> all = CrystalPieceRules.All();
+        foreach (PieceVariant variant in all)
+        {
+            string name = CrystalPieceRules.PrefabName(variant.Size, variant.Thickness);
+            GameObject prefab = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(name) : null;
+            Piece piece = prefab != null ? prefab.GetComponent<Piece>() : null;
+            inCategory += piece != null && KyItems.Category.HasValue && piece.m_category == KyItems.Category.Value
+                ? 1
+                : 0;
+            inRegistry += KyItems.Find(name) != null ? 1 : 0;
+        }
+
+        string answer = $"category {inCategory} of {all.Count}, registry {inRegistry}";
+        ModLog.Verbose($"PiecesTestHooks.Registry: {answer}, returns (line 40)");
         return answer;
     }
 

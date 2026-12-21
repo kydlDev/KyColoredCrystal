@@ -5,6 +5,7 @@
   "steps": [
     { "do": "hook", "name": "KyColoredCrystal.arena", "contains": "arena at", "label": "start on the arena spot" },
     { "do": "hook", "name": "KyColoredCrystal.pieces.count", "expect": "walls 17 of 17, in hammer 17", "label": "every own wall is in the game and the hammer" },
+    { "do": "hook", "name": "KyColoredCrystal.pieces.registry", "expect": "category 17 of 17, registry 17", "label": "every own wall is in the KY-Items category and in KydlCore's registry" },
     { "do": "hook", "name": "KyColoredCrystal.pieces.size", "args": { "name": "KY_crystal_wall_2x2" }, "regex": "^size 2[.,]\\d\\d x 2[.,]\\d\\d x 0[.,]\\d\\d$", "label": "the 2x2 wall is two metres wide and high" },
     { "do": "hook", "name": "KyColoredCrystal.pieces.size", "args": { "name": "KY_crystal_wall_0_5x0_5" }, "regex": "^size 0[.,]5\\d x 0[.,]5\\d x 0[.,]\\d\\d$", "label": "the 0.5 wall is half a metre" },
     { "do": "hook", "name": "KyColoredCrystal.pieces.support", "expect": "vanilla Stone/True, own Stone/True", "label": "vanilla and own walls carry weight like stone" },
