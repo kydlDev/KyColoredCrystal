@@ -1,8 +1,8 @@
 // ConfigOrder.cs - the Order tag the F1 Configuration Manager reads to sort settings inside a category.
 
 using BepInEx.Configuration;
-using KydlCore.Common;
 using KyColoredCrystal.Core;
+using KydlCore.Common;
 
 namespace KyColoredCrystal.Configuration;
 
@@ -14,7 +14,8 @@ namespace KyColoredCrystal.Configuration;
 /// </summary>
 internal sealed class ConfigurationManagerAttributes
 {
-    internal int? Order; // a FIELD: the Configuration Manager reads it by name; internal needs no pragma (PROJECT_RULES)
+    internal int?
+        Order; // a FIELD: the Configuration Manager reads it by name; internal needs no pragma (PROJECT_RULES)
 }
 
 /// <summary>

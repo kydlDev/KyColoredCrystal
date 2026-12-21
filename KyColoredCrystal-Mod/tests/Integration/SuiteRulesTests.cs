@@ -11,10 +11,10 @@ using KyColoredCrystal.Tests.Common;
 namespace KyColoredCrystal.Tests.Integration;
 
 /// <summary>
-///     Guards for the TestLab suite (lessons LESSONS_LEARNED 1.5): they catch suite rot at `dotnet
-///     test` time instead of after a 20-minute lab run. Every test JSON is listed in suite.json, every test checks
-///     noErrors for this mod, requireMods names this mod AND KydlCore with exact versions, configOverrides fix every
-///     player setting, every hook a JSON calls exists in the sources.
+///     Guards for the TestLab suite (lessons LESSONS_LEARNED 1.5): they catch suite rot at `dotnet test` time instead
+///     of after a 20-minute lab run. Every test JSON is listed in suite.json, every test checks noErrors for this mod,
+///     requireMods names this mod AND KydlCore with exact versions, configOverrides fix every player setting, every
+///     hook a JSON calls exists in the sources.
 /// </summary>
 [TestFixture]
 public class SuiteRulesTests
@@ -61,7 +61,8 @@ public class SuiteRulesTests
         Dictionary<string, object> manifest =
             Json.Deserialize<Dictionary<string, object>>(
                 File.ReadAllText(Path.Combine(TestPaths.ModDir, "manifest.json")));
-        Dictionary<string, object> self = mods.SingleOrDefault(m => (string)m["guid"] == "com.kydldev.KyColoredCrystal");
+        Dictionary<string, object>
+            self = mods.SingleOrDefault(m => (string)m["guid"] == "com.kydldev.KyColoredCrystal");
         Assert.That(self, Is.Not.Null, "requireMods: com.kydldev.KyColoredCrystal");
         Assert.That(self["minVersion"], Is.EqualTo(manifest["version_number"]), "the suite tests exactly this version");
         Dictionary<string, object> core = mods.SingleOrDefault(m => (string)m["guid"] == "com.kydldev.KydlCore");
@@ -129,7 +130,8 @@ public class SuiteRulesTests
                                                                 @"]").Cast<Match>().Select(m => m.Groups["n"].Value)));
         foreach (string f in TestFiles())
         {
-            foreach (Match m in Regex.Matches(File.ReadAllText(f), @"""name""\s*:\s*""(?<n>KyColoredCrystal\.[^""]+)"""))
+            foreach (Match m in Regex.Matches(File.ReadAllText(f),
+                         @"""name""\s*:\s*""(?<n>KyColoredCrystal\.[^""]+)"""))
             {
                 Assert.That(declared, Does.Contain(m.Groups["n"].Value), Path.GetFileName(f) + " calls a hook that " +
                                                                          "does not exist");

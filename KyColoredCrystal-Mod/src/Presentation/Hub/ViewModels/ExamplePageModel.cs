@@ -1,20 +1,20 @@
 // ExamplePageModel.cs - what the example tab shows, built from the feature's state each time the tab opens.
 
-using KydlCore.Common;
-using KydlCore.Core;
 using KyColoredCrystal.Core;
 using KyColoredCrystal.Features.Example.Domain;
 using KyColoredCrystal.Features.Example.Infrastructure;
 using KyColoredCrystal.Presentation.Hub.Commands;
 using KyColoredCrystal.Ui;
+using KydlCore.Common;
+using KydlCore.Core;
 
 namespace KyColoredCrystal.Presentation.Hub.ViewModels;
 
 /// <summary>
-///     WHAT the example tab shows: built from the feature's state every time the tab opens. The
-///     data contract (<see cref="ExamplePage" />) lives in the Unity project's Runtime folder so the Unity preview can
-///     fill it too; HOW it is drawn is ExampleTabView there. A UI change goes through the command dispatcher, never
-///     straight into the feature.
+///     WHAT the example tab shows: built from the feature's state every time the tab opens. The data contract
+///     (<see cref="ExamplePage" />) lives in the Unity project's Runtime folder so the Unity preview can fill it too;
+///     HOW it is drawn is ExampleTabView there. A UI change goes through the command dispatcher, never straight into
+///     the feature.
 /// </summary>
 internal static class ExamplePageModel
 {

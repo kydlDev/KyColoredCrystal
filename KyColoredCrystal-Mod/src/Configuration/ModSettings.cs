@@ -4,8 +4,8 @@ using System.Collections;
 using System.Reflection;
 using BepInEx.Configuration;
 using HarmonyLib;
-using KydlCore.Common;
 using KyColoredCrystal.Core;
+using KydlCore.Common;
 
 namespace KyColoredCrystal.Configuration;
 

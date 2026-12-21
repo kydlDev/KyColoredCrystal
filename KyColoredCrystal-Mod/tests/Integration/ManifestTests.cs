@@ -99,8 +99,8 @@ public class ManifestTests
         Assert.That(deps.Any(d => d.IndexOf("BepInExPack_Valheim", StringComparison.OrdinalIgnoreCase) >= 0), Is.True);
     }
 
-    /// The KydlCore version asked for by the plugin attribute: [BepInDependency("com.kydldev.KydlCore",
-    /// "x.y.z")] (the literal GUID: KydlCore.Bootstrap.Plugin.ModGuid is internal since 1.3.0).
+    /// The KydlCore version asked for by the plugin attribute: [BepInDependency("com.kydldev.KydlCore", "x.y.z")] (the
+    /// literal GUID: KydlCore.Bootstrap.Plugin.ModGuid is internal since 1.3.0).
     private static string PluginCoreDependencyVersion()
     {
         Match m = Regex.Match(File.ReadAllText(Path.Combine(TestPaths.Src, "Bootstrap", "Plugin.cs")),

@@ -1,8 +1,8 @@
 // ExampleValueExecutor.cs - applies a decided example value, after the ownership check.
 
 using System;
-using KydlCore.Core;
 using KyColoredCrystal.Core;
+using KydlCore.Core;
 
 namespace KyColoredCrystal.Features.Example.Execution;
 

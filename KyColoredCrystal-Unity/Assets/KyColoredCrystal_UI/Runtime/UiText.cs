@@ -19,8 +19,9 @@ internal static class UiText
         { "kycoloredcrystal_tab_settings", "Settings" },
         { "kycoloredcrystal_tab_example_section", "Example" },
         {
-            "kycoloredcrystal_tab_example_note", "This is the starting tab of the mod in the KY hub (F6). Replace its " +
-                                              "content in ExampleTabView."
+            "kycoloredcrystal_tab_example_note",
+            "This is the starting tab of the mod in the KY hub (F6). Replace its " +
+            "content in ExampleTabView."
         },
         { "kycoloredcrystal_tab_example_slider", "Example value" }
     };

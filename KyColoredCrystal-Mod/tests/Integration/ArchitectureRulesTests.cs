@@ -10,10 +10,10 @@ using KyColoredCrystal.Tests.Common;
 namespace KyColoredCrystal.Tests.Integration;
 
 /// <summary>
-///     The KydlDev spec / Architecture V2 rules, checked on the sources: pure layers
-///     reference no game or engine, Harmony patches live only in src/Integrations/Harmony, KydlCore stays a hard
-///     dependency, exact network versions, the architecture marker the lab wrapper looks for. Keep these green; a
-///     deliberate deviation is written in docs/Architecture.md AND here.
+///     The KydlDev spec / Architecture V2 rules, checked on the sources: pure layers reference no game or engine,
+///     Harmony patches live only in src/Integrations/Harmony, KydlCore stays a hard dependency, exact network versions,
+///     the architecture marker the lab wrapper looks for. Keep these green; a deliberate deviation is written in
+///     docs/Architecture.md AND here.
 /// </summary>
 [TestFixture]
 public class ArchitectureRulesTests
@@ -116,8 +116,8 @@ public class ArchitectureRulesTests
             Regex.IsMatch(plugin,
                 @"\[BepInDependency\(\s*(KydlCore\.Bootstrap\.Plugin\.ModGuid|""com\.kydldev\.KydlCore"")"),
             Is.True, "[BepInDependency(\"com.kydldev.KydlCore\", version)] missing");
-        // KydlCore 1.3.0: network check through KyNetwork (ServerSync in KydlCore), exact
-        // versions the Rider cleanup wraps a long call over lines: compare the call with its whitespace collapsed
+        // KydlCore 1.3.0: network check through KyNetwork (ServerSync in KydlCore), exact versions the Rider cleanup
+        // wraps a long call over lines: compare the call with its whitespace collapsed
         string sync =
             Regex.Replace(
                 Regex.Replace(File.ReadAllText(Path.Combine(Src, "Configuration", "ModSync.cs")), @"\s+", " "), @"\( ",

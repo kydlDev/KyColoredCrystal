@@ -1,7 +1,7 @@
 // ExampleRules.cs - pure rules of the example value: range check and clamping.
 
-using KydlCore.Core;
 using KyColoredCrystal.Core;
+using KydlCore.Core;
 
 namespace KyColoredCrystal.Features.Example.Domain;
 

@@ -1,7 +1,7 @@
 // ExampleRulesTests.cs - unit tests of the example rules.
 
-using KydlCore.Core;
 using KyColoredCrystal.Features.Example.Domain;
+using KydlCore.Core;
 
 namespace KyColoredCrystal.Tests.Unit;
 

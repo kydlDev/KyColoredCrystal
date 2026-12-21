@@ -1,9 +1,9 @@
 // ExampleCommandFlowTests.cs - the example command from dispatcher to executor, without the game.
 
 using System.Collections.Generic;
-using KydlCore.Core;
 using KyColoredCrystal.Features.Example.Application;
 using KyColoredCrystal.Features.Example.Execution;
+using KydlCore.Core;
 
 namespace KyColoredCrystal.Tests.Integration;
 

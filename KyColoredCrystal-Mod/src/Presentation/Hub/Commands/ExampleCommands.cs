@@ -1,8 +1,8 @@
 // ExampleCommands.cs - the example tab's callbacks, turned into commands for the dispatcher.
 
+using KyColoredCrystal.Features.Example.Application;
 using KydlCore.Common;
 using KydlCore.Core;
-using KyColoredCrystal.Features.Example.Application;
 
 namespace KyColoredCrystal.Presentation.Hub.Commands;
 

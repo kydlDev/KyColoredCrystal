@@ -1,7 +1,7 @@
 // SetExampleValueCommand.cs - the example command: set the example value to a requested number.
 
-using KydlCore.Core;
 using KyColoredCrystal.Core;
+using KydlCore.Core;
 
 namespace KyColoredCrystal.Features.Example.Application;
 

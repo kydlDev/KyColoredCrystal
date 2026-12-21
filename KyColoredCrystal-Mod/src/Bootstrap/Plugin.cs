@@ -6,11 +6,11 @@ using System.Reflection;
 using BepInEx;
 using BepInEx.Configuration;
 using HarmonyLib;
-using KydlCore.Common;
 using KyColoredCrystal.Bootstrap;
 using KyColoredCrystal.Configuration;
 using KyColoredCrystal.Core;
 using KyColoredCrystal.Ui;
+using KydlCore.Common;
 using UnityEngine;
 
 // the assembly carries the mod version (Sonar S3904); a test keeps ModVersion = manifest.json
@@ -19,8 +19,8 @@ using UnityEngine;
 namespace KyColoredCrystal.Bootstrap;
 
 /// <summary>
-///     KyColoredCrystal: TBD - ask the user and update this line. Entry point. Order in Awake matters: log first, then the config
-///     (player settings), then text, then everything that uses them.
+///     KyColoredCrystal: TBD - ask the user and update this line. Entry point. Order in Awake matters: log first, then
+///     the config (player settings), then text, then everything that uses them.
 /// </summary>
 [BepInPlugin(ModGuid, ModName, ModVersion)]
 // HARD dependency on KydlCore (T-070): BepInEx loads KydlCore first and refuses to load this mod without it (or with an
@@ -64,8 +64,7 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
         Loc.Register(UiText.En); // Ui. = KyColoredCrystal.Ui (the Unity project's views and texts, linked into the mod)
 
         Bundle = LoadBundle();
-        // Harmony patches live in src/Integrations/Harmony; each one asks the FeatureRegistry
-        // whether its feature runs
+        // Harmony patches live in src/Integrations/Harmony; each one asks the FeatureRegistry whether its feature runs
         new Harmony(ModGuid).PatchAll(typeof(Plugin).Assembly);
         _installer = new ModInstaller(Config);
         bool installed =
@@ -149,22 +148,24 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
             }
 
             using (Stream stream = asm.GetManifestResourceStream(res))
-            using (var ms = new MemoryStream())
             {
-                if (stream != null)
+                using (var ms = new MemoryStream())
                 {
-                    stream.CopyTo(ms);
-                }
+                    if (stream != null)
+                    {
+                        stream.CopyTo(ms);
+                    }
 
-                var b = AssetBundle.LoadFromMemory(ms.ToArray());
-                if (b != null)
-                {
-                    ModLog.Verbose("Plugin: bundle '" + BundleName + "' loaded from the DLL (" +
-                                   b.GetAllAssetNames().Length + " asset(s))");
-                    return b;
-                }
+                    var b = AssetBundle.LoadFromMemory(ms.ToArray());
+                    if (b != null)
+                    {
+                        ModLog.Verbose("Plugin: bundle '" + BundleName + "' loaded from the DLL (" +
+                                       b.GetAllAssetNames().Length + " asset(s))");
+                        return b;
+                    }
 
-                ModLog.Warn("Plugin: the embedded bundle '" + res + "' could not be loaded");
+                    ModLog.Warn("Plugin: the embedded bundle '" + res + "' could not be loaded");
+                }
             }
         }
 

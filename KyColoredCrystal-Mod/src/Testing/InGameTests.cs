@@ -1,10 +1,10 @@
 // InGameTests.cs - the in-game tests Kydl.GameProbe runs at the main menu and in a world.
 
 using BepInEx.Bootstrap;
-using KydlCore.Common;
-using KydlCore.Core;
 using KyColoredCrystal.Bootstrap;
 using KyColoredCrystal.Configuration;
+using KydlCore.Common;
+using KydlCore.Core;
 
 namespace KyColoredCrystal.Testing;
 
@@ -19,6 +19,8 @@ namespace KyColoredCrystal.Testing;
 /// </summary>
 internal static class InGameTests
 {
+    private const string CoreGuid = "com.kydldev.KydlCore";
+
     /// The player config is bound and the mod is switched on.
     internal static string Startup_ConfigBound()
     {
@@ -55,8 +57,6 @@ internal static class InGameTests
               "g"
             : "FAIL: no feature registered";
     }
-
-    private const string CoreGuid = "com.kydldev.KydlCore";
 
     /// KydlCore (hard dependency, T-070) is loaded: it owns the KY hub (F6) with this mod's tabs.
     internal static string Startup_CoreLoaded()

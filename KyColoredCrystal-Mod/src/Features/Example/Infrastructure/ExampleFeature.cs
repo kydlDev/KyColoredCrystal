@@ -1,7 +1,5 @@
 // ExampleFeature.cs - the example feature: its gate, its hub tab and its command handler.
 
-using KydlCore.Common;
-using KydlCore.Core;
 using KyColoredCrystal.Bootstrap;
 using KyColoredCrystal.Configuration;
 using KyColoredCrystal.Core;
@@ -10,6 +8,8 @@ using KyColoredCrystal.Features.Example.Domain;
 using KyColoredCrystal.Features.Example.Execution;
 using KyColoredCrystal.Presentation.Hub.Registration;
 using KyColoredCrystal.Presentation.Hub.ViewModels;
+using KydlCore.Common;
+using KydlCore.Core;
 
 namespace KyColoredCrystal.Features.Example.Infrastructure;
 

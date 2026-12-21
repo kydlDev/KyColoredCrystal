@@ -1,9 +1,9 @@
 // DependencyRegistry.cs - the shared services every feature gets (trace sink, clock, command dispatcher).
 
 using System;
+using KyColoredCrystal.Integrations.Valheim;
 using KydlCore.Common;
 using KydlCore.Core;
-using KyColoredCrystal.Integrations.Valheim;
 
 namespace KyColoredCrystal.Bootstrap;
 

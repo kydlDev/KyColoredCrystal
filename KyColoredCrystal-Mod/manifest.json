@@ -2,7 +2,7 @@
   "name": "KyColoredCrystal",
   "version_number": "1.0.0",
   "website_url": "",
-  "description": "TBD - ask the user and update this line.",
+  "description": "Recolor and retexture crystal walls with a brush and colour wheel. Adds crystal pieces in more sizes, thicknesses and arch fillers, plus copy-and-place for sets of pieces.",
   "dependencies": [
     "denikson-BepInExPack_Valheim-5.4.2202",
     "KydlDev-KydlCore-1.3.0"

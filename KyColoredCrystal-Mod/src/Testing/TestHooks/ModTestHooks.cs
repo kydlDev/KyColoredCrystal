@@ -1,11 +1,11 @@
 // ModTestHooks.cs - the DrakesTestLab hooks of the KyColoredCrystal suite.
 
-using KydlCore.Common;
-using KydlCore.Features.Hub.Contracts;
 using KyColoredCrystal.Bootstrap;
 using KyColoredCrystal.Features.Example.Infrastructure;
 using KyColoredCrystal.Presentation.Hub.Commands;
 using KyColoredCrystal.Presentation.Hub.Registration;
+using KydlCore.Common;
+using KydlCore.Features.Hub.Contracts;
 
 namespace KyColoredCrystal.Testing.TestHooks;
 
@@ -14,17 +14,17 @@ namespace KyColoredCrystal.Testing.TestHooks;
 ///     with [TestHook("name")];
 ///     DrakesTestLab finds it by the attribute's NAME (the mod has no reference to DrakesTestLab; TestHookAttribute
 ///     comes from KydlCore.dll: KydlCore.Common.TestHookAttribute,
-///     KydlCore\KydlCore-Mod\src\Shared\Common\TestLabSupport.cs). Names start with "KyColoredCrystal." so two mods never
-///     clash. Hooks call the REAL code paths (the command dispatcher, the feature registry), never a copy of a rule.
-///     Only add a hook where a normal player action or a built-in check cannot reach the behaviour. Reads return short
-///     values a suite compares with expect / contains / notContains / regex (NOT min / max: a `do: hook` step silently
-///     ignores them, PROJECT_RULES 21 - numeric limits go into `wait until`, a `check` step or `asserts`). A hook that
-///     returns false for a reason logs that reason (throttled, ModLog.IsDue): lessons\DIAGNOSTIC_LOGGING.md section 3.
+///     KydlCore\KydlCore-Mod\src\Shared\Common\TestLabSupport.cs). Names start with "KyColoredCrystal." so two mods
+///     never clash. Hooks call the REAL code paths (the command dispatcher, the feature registry), never a copy of a
+///     rule. Only add a hook where a normal player action or a built-in check cannot reach the behaviour. Reads return
+///     short values a suite compares with expect / contains / notContains / regex (NOT min / max: a `do: hook` step
+///     silently ignores them, PROJECT_RULES 21 - numeric limits go into `wait until`, a `check` step or `asserts`). A
+///     hook that returns false for a reason logs that reason (throttled, ModLog.IsDue): lessons\DIAGNOSTIC_LOGGING.md
+///     section 3.
 /// </summary>
 internal static class ModTestHooks
 {
-    /// Every test starts here: the player on the open arena spot 70 m
-    /// from the lab start, facing +z, god mode on.
+    /// Every test starts here: the player on the open arena spot 70 m from the lab start, facing +z, god mode on.
     [TestHook("KyColoredCrystal.arena")]
     private static string Arena()
     {
