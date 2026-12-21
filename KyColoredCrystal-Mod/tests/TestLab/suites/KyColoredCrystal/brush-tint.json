@@ -4,7 +4,7 @@
   "timeout": 120,
   "steps": [
     { "do": "hook", "name": "KyColoredCrystal.arena", "contains": "arena at", "label": "start on the arena spot" },
-    { "do": "setConfig", "values": { "Brush/Colour": "#FF0000", "Brush/Paint mode": "Tint", "Brush/Tint strength": "0.5" } },
+    { "do": "setConfig", "values": { "General/Colour": "#FF0000", "General/Paint mode": "Tint", "General/Tint strength": "0.5" } },
     { "do": "spawn", "prefab": "crystal_wall_1x1", "dz": 3, "as": "wall" },
     { "do": "give", "prefab": "KY_Brush", "count": 1, "equip": true },
     { "do": "lookAt", "target": "wall" },
@@ -25,7 +25,7 @@
       "timeout": 8
     },
     { "do": "hook", "name": "KyColoredCrystal.look.stored", "args": { "piece": "wall" }, "regex": "^1\\D0[.,](25|125|0625)\\D.*", "label": "later strokes build up further, the admin is not locked out" },
-    { "do": "setConfig", "values": { "General/Players can change designs": "true", "Brush/Paint mode": "Replace" } },
+    { "do": "setConfig", "values": { "General/Players can change designs": "true", "General/Paint mode": "Replace" } },
     { "do": "clearInventory" },
     { "do": "cleanArena" }
   ],

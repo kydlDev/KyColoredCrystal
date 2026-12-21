@@ -8,6 +8,7 @@ using KyColoredCrystal.Core;
 using KyColoredCrystal.Features.Brush.Domain;
 using KydlCore.Common;
 using UnityEngine;
+using KyAttributes = KydlCore.Common.ConfigurationManagerAttributes;
 
 namespace KyColoredCrystal.Configuration;
 
@@ -123,43 +124,6 @@ internal static class ModSettings
         return found;
     }
 
-    /// Expected outcome: the four [Brush] entries are bound (returns that check).
-    private static bool BindBrush(ConfigFile c)
-    {
-        // The brush values are edited on the Brush tab of the hub (one tab, user 2026-12-21), so the generic settings
-        // page hides them (Browsable = false).
-        var onBrushTab = new ConfigurationManagerAttributes { Browsable = false };
-        BrushColor = c.Bind("Brush", "Colour", "#FFFFFF",
-            new ConfigDescription(
-                "The colour the KY Brush paints, as #RRGGBB (for example #FF0000 is red). White keeps the vanilla " +
-                "colour.", null, onBrushTab));
-        BrushOpacity = c.Bind("Brush", "Opacity", 0.376f,
-            new ConfigDescription("How solid the painted glass is: 0 is invisible, 1 is fully solid. Vanilla is 0.38.",
-                new AcceptableValueRange<float>(0f, 1f), onBrushTab));
-        BrushReflection = c.Bind("Brush", "Reflection", 0.9f,
-            new ConfigDescription("How shiny the painted glass is: 0 is dull, 1 is a mirror. Vanilla is 0.9.",
-                new AcceptableValueRange<float>(0f, 1f), onBrushTab));
-        BrushPaintMode = c.Bind("Brush", "Paint mode", BrushMode.Replace,
-            new ConfigDescription(
-                "Replace: the brush puts its colour on the piece. Tint: the brush only moves the piece's own colour " +
-                "towards its colour (a share set by Tint strength), so strokes build up.", null, onBrushTab));
-        BrushTint = c.Bind("Brush", "Tint strength", 0.35f,
-            new ConfigDescription("How far one tint stroke moves the piece towards the brush colour: 0 changes " +
-                                  "nothing, 1 replaces it. Only used in Tint mode.",
-                new AcceptableValueRange<float>(0f, 1f), onBrushTab));
-        CopyColorKey = KyKey.Bind(c, "General", "Brush copy colour key", new KeyboardShortcut(KeyCode.V),
-                "Copies the look of the crystal piece you look at into the brush settings (hold the brush)")
-            .Context("brush");
-        bool bound = BrushColor != null && BrushOpacity != null && BrushReflection != null && CopyColorKey != null &&
-                     BrushPaintMode != null && BrushTint != null;
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"ModSettings.BindBrush: returns {bound} (line 135)");
-        }
-
-        return bound;
-    }
-
     /// Expected outcome: every player entry is bound (returns that check).
     internal static bool Bind(ConfigFile c)
     {
@@ -175,7 +139,7 @@ internal static class ModSettings
             new ConfigDescription(
                 "On a server: when off, only admins can change the design (colour, opacity, reflection) of built " +
                 "pieces with the KY Brush. Players still see every design. Decided by the server.", null,
-                new ConfigurationManagerAttributes { IsAdminOnly = true }));
+                new KyAttributes { IsAdminOnly = true }));
         BindBrush(c);
         DebugLog = c.Bind("DebugLog", "Enable", false,
             "Writes detailed lines about everything the mod does to the BepInEx log (for bug reports). Leave off " +
@@ -190,5 +154,42 @@ internal static class ModSettings
                                                               : ", the mod is inert (no effects)"));
         ModLog.Verbose("Config: bound (Enable Mod " + EnableMod.Value + ", debug log " + DebugLog.Value + ")");
         return EnableMod != null && DebugLog != null;
+    }
+
+    /// Expected outcome: the four [Brush] entries are bound (returns that check).
+    private static bool BindBrush(ConfigFile c)
+    {
+        // The brush values are edited on the Brush tab of the hub (one tab, user 2026-12-21), so the generic settings
+        // page hides them (Browsable = false).
+        var onBrushTab = new KyAttributes { Browsable = false };
+        BrushColor = c.Bind("General", "Colour", "#FFFFFF",
+            new ConfigDescription(
+                "The colour the KY Brush paints, as #RRGGBB (for example #FF0000 is red). White keeps the vanilla " +
+                "colour.", null, onBrushTab));
+        BrushOpacity = c.Bind("General", "Opacity", 0.376f,
+            new ConfigDescription("How solid the painted glass is: 0 is invisible, 1 is fully solid. Vanilla is 0.38.",
+                new AcceptableValueRange<float>(0f, 1f), onBrushTab));
+        BrushReflection = c.Bind("General", "Reflection", 0.9f,
+            new ConfigDescription("How shiny the painted glass is: 0 is dull, 1 is a mirror. Vanilla is 0.9.",
+                new AcceptableValueRange<float>(0f, 1f), onBrushTab));
+        BrushPaintMode = c.Bind("General", "Paint mode", BrushMode.Replace,
+            new ConfigDescription(
+                "Replace: the brush puts its colour on the piece. Tint: the brush only moves the piece's own colour " +
+                "towards its colour (a share set by Tint strength), so strokes build up.", null, onBrushTab));
+        BrushTint = c.Bind("General", "Tint strength", 0.35f,
+            new ConfigDescription("How far one tint stroke moves the piece towards the brush colour: 0 changes " +
+                                  "nothing, 1 replaces it. Only used in Tint mode.",
+                new AcceptableValueRange<float>(0f, 1f), onBrushTab));
+        CopyColorKey = KyKey.Bind(c, "General", "Brush copy colour key", new KeyboardShortcut(KeyCode.V),
+                "Copies the look of the crystal piece you look at into the brush settings (hold the brush)")
+            .Context("brush");
+        bool bound = BrushColor != null && BrushOpacity != null && BrushReflection != null && CopyColorKey != null &&
+                     BrushPaintMode != null && BrushTint != null;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"ModSettings.BindBrush: returns {bound} (line 135)");
+        }
+
+        return bound;
     }
 }

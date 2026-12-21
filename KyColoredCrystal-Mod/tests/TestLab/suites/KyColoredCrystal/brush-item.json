@@ -5,6 +5,8 @@
   "steps": [
     { "do": "hook", "name": "KyColoredCrystal.arena", "contains": "arena at", "label": "start on the arena spot" },
     { "do": "hook", "name": "KyColoredCrystal.brush.recipeSettings", "expect": 4, "label": "station, level, amount, resources" },
+    { "do": "wait", "seconds": 5 },
+    { "do": "hook", "name": "KyColoredCrystal.brush.iconPng", "regex": "solid pixels [1-9]", "label": "the icon has drawn pixels (a blank icon has 0)" },
     { "do": "hook", "name": "KyColoredCrystal.brush.ownIcon", "expect": true, "label": "own icon, not the Club's" },
     { "do": "craft", "prefab": "KY_Brush", "free": true },
     { "do": "check", "check": "hasItem", "prefab": "KY_Brush", "count": 1, "label": "the brush is in the inventory" },

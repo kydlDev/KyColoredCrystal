@@ -14,11 +14,6 @@ namespace KyColoredCrystal.Configuration;
 /// </summary>
 internal sealed class ConfigurationManagerAttributes
 {
-    // the KY hub reads these two by name as well: Browsable = false hides the entry from the generic settings page (it
-    // has its own tab), IsAdminOnly = true makes it the server's to decide
-    internal bool? Browsable;
-    internal bool? IsAdminOnly;
-
     internal int?
         Order; // a FIELD: the Configuration Manager reads it by name; internal needs no pragma (PROJECT_RULES)
 }

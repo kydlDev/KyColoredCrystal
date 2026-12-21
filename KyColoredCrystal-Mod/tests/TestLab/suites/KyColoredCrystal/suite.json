@@ -8,11 +8,11 @@
   "configOverrides": [
     { "guid": "com.kydldev.KyColoredCrystal", "section": "General", "key": "Enable Mod", "value": "true" },
     { "guid": "com.kydldev.KyColoredCrystal", "section": "DebugLog", "key": "Enable", "value": "true" },
-    { "guid": "com.kydldev.KyColoredCrystal", "section": "Brush", "key": "Colour", "value": "#FFFFFF" },
-    { "guid": "com.kydldev.KyColoredCrystal", "section": "Brush", "key": "Opacity", "value": "0.376" },
-    { "guid": "com.kydldev.KyColoredCrystal", "section": "Brush", "key": "Reflection", "value": "0.9" },
-    { "guid": "com.kydldev.KyColoredCrystal", "section": "Brush", "key": "Paint mode", "value": "Replace" },
-    { "guid": "com.kydldev.KyColoredCrystal", "section": "Brush", "key": "Tint strength", "value": "0.35" },
+    { "guid": "com.kydldev.KyColoredCrystal", "section": "General", "key": "Colour", "value": "#FFFFFF" },
+    { "guid": "com.kydldev.KyColoredCrystal", "section": "General", "key": "Opacity", "value": "0.376" },
+    { "guid": "com.kydldev.KyColoredCrystal", "section": "General", "key": "Reflection", "value": "0.9" },
+    { "guid": "com.kydldev.KyColoredCrystal", "section": "General", "key": "Paint mode", "value": "Replace" },
+    { "guid": "com.kydldev.KyColoredCrystal", "section": "General", "key": "Tint strength", "value": "0.35" },
     { "guid": "com.kydldev.KyColoredCrystal", "section": "General", "key": "Players can change designs", "value": "true" }
   ],
   "setup": { "timeOfDay": 0.5, "freezeTime": 1, "god": 1, "hideUnlockPopups": 1 },

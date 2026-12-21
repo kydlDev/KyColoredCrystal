@@ -1,6 +1,7 @@
 // BrushTestHooks.cs - the DrakesTestLab hooks of the brush and the saved look of a piece.
 
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -11,6 +12,7 @@ using KyColoredCrystal.Features.Brush.Domain;
 using KyColoredCrystal.Features.Look.Infrastructure;
 using KydlCore.Common;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace KyColoredCrystal.Testing.TestHooks;
 
@@ -43,6 +45,45 @@ internal static class BrushTestHooks
         string first = icons != null && icons.Length > 0 && icons[0] != null ? icons[0].name : "<none>";
         ModLog.Verbose($"BrushTestHooks.OwnIcon: returns {own} (first icon {first})");
         return own;
+    }
+
+    /// The brush material's shader and its colour / float values, so a too bright item can be explained from the log.
+    [TestHook("KyColoredCrystal.brush.material")]
+    private static string MaterialInfo()
+    {
+        GameObject prefab = ObjectDB.instance != null ? ObjectDB.instance.GetItemPrefab(BrushRules.ItemPrefab) : null;
+        Renderer renderer = prefab != null ? prefab.GetComponentInChildren<MeshRenderer>(true) : null;
+        Material material = renderer != null ? renderer.sharedMaterial : null;
+        string answer = "no material";
+        if (material != null)
+        {
+            Shader shader = material.shader;
+            var parts = new List<string>();
+            for (int i = 0; i < shader.GetPropertyCount(); i++)
+            {
+                string name = shader.GetPropertyName(i);
+                ShaderPropertyType type = shader.GetPropertyType(i);
+                if (type == ShaderPropertyType.Color)
+                {
+                    parts.Add($"{name}={material.GetColor(name)}");
+                }
+                else if (type == ShaderPropertyType.Float ||
+                         type == ShaderPropertyType.Range)
+                {
+                    parts.Add($"{name}={material.GetFloat(name):0.##}");
+                }
+                else if (type == ShaderPropertyType.Texture)
+                {
+                    Texture texture = material.GetTexture(name);
+                    parts.Add($"{name}={(texture != null ? texture.name : "-")}");
+                }
+            }
+
+            answer = $"shader {shader.name}; {string.Join("; ", parts)}";
+        }
+
+        ModLog.Verbose($"BrushTestHooks.MaterialInfo: {answer}, returns (line 52)");
+        return answer;
     }
 
     /// One GameProbe screen picture (the same as the PageUp key: lands in _testruns\ <session>

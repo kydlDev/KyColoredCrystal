@@ -3,7 +3,6 @@
 
 using KyColoredCrystal.Bootstrap;
 using KyColoredCrystal.Core;
-using KyColoredCrystal.Features.Brush.Domain;
 using KydlCore.Common;
 using UnityEngine;
 
@@ -165,18 +164,20 @@ internal static class BrushLook
     // dropped so the brush does not look like wood.
     private static void SetMaterial(GameObject prefab, Texture2D atlas)
     {
-        Renderer[] renderers = prefab.GetComponentsInChildren<Renderer>(true);
+        // only mesh renderers: the club also has particle renderers whose alpha-blended material made it see-through
+        MeshRenderer[] renderers = prefab.GetComponentsInChildren<MeshRenderer>(true);
         Material material = null;
         foreach (Renderer renderer in renderers)
         {
             if (material == null && renderer.sharedMaterial != null)
             {
                 material = new Material(renderer.sharedMaterial) { name = "ky_brush" };
-                material.mainTexture = WoodHandle(atlas);
+                material.mainTexture = atlas;
                 material.color = Color.white;
                 ClearTexture(material, "_BumpMap");
                 ClearTexture(material, "_MetallicGlossMap");
                 ClearTexture(material, "_EmissionMap");
+                Matte(material);
             }
 
             if (material != null)
@@ -198,43 +199,6 @@ internal static class BrushLook
         }
     }
 
-    // The atlas's top half is the handle and was pale cream. A readable copy gets a dark brown wood grain there (the
-    // rest, leather and metal, stays as drawn). The grain is the old stripes plus a wavy streak pattern.
-    private static Texture2D WoodHandle(Texture2D atlas)
-    {
-        int width = atlas.width;
-        int height = atlas.height;
-        var target = RenderTexture.GetTemporary(width, height, 0, RenderTextureFormat.ARGB32);
-        Graphics.Blit(atlas, target);
-        RenderTexture previous = RenderTexture.active;
-        RenderTexture.active = target;
-        var copy = new Texture2D(width, height, TextureFormat.RGBA32, true) { name = "ky_brush_wood" };
-        copy.ReadPixels(new Rect(0, 0, width, height), 0, 0);
-        RenderTexture.active = previous;
-        RenderTexture.ReleaseTemporary(target);
-        Color32[] pixels = copy.GetPixels32();
-        for (int y = height / 2; y < height; y++)
-        {
-            for (int x = 0; x < width; x++)
-            {
-                Color32 old = pixels[y * width + x];
-                float light = Mathf.Clamp01(((old.r + old.g + old.b) / 765f - 0.7f) / 0.25f);
-                float streak = 0.5f + 0.5f * Mathf.Sin(x * 0.7f + Mathf.PerlinNoise(x * 0.05f, y * 0.02f) * 6f);
-                (float red, float green, float blue) = BrushRules.WoodColour(0.55f * light + 0.45f * streak);
-                pixels[y * width + x] = new Color(red, green, blue, 1f);
-            }
-        }
-
-        copy.SetPixels32(pixels);
-        copy.Apply(true);
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"BrushLook.WoodHandle: {width}x{height} atlas, top half made wood, returns (line 190)");
-        }
-
-        return copy;
-    }
-
     private static void ClearTexture(Material material, string property)
     {
         bool has = material.HasProperty(property);
@@ -246,6 +210,40 @@ internal static class BrushLook
         if (RuleLog.IsOn())
         {
             ModLog.Verbose($"BrushLook.ClearTexture: {property} present={has}, returns (line 170)");
+        }
+    }
+
+    // The club's material is shiny and may glow; the brush is dull dark wood, leather and brass, fully opaque.
+    private static void Matte(Material material)
+    {
+        SetFloat(material, "_Metallic", 0f);
+        SetFloat(material, "_Glossiness", 0.1f);
+        SetFloat(material, "_Smoothness", 0.1f);
+        SetFloat(material, "_Cutoff", 0f);
+        if (material.HasProperty("_EmissionColor"))
+        {
+            material.SetColor("_EmissionColor", Color.black);
+        }
+
+        material.color = Color.white;
+        material.renderQueue = -1;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"BrushLook.Matte: shader {material.shader.name} made dull and opaque, returns (line 170)");
+        }
+    }
+
+    private static void SetFloat(Material material, string property, float value)
+    {
+        bool has = material.HasProperty(property);
+        if (has)
+        {
+            material.SetFloat(property, value);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"BrushLook.SetFloat: {property} present={has}, returns (line 195)");
         }
     }
 }

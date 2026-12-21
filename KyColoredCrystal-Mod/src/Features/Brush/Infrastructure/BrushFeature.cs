@@ -2,6 +2,7 @@
 // kydl:read-only-observer - it only reads the local player (held item); its one effect is to cancel that player's
 // swing.
 
+using System.Collections;
 using KyColoredCrystal.Bootstrap;
 using KyColoredCrystal.Configuration;
 using KyColoredCrystal.Core;
@@ -25,8 +26,11 @@ internal sealed class BrushFeature : IFeature
 {
     internal const string FeatureId = "brush";
     private const float StrokeSeconds = 0.4f;
+    private const float IconDelaySeconds = 3f;
     private static bool _registered;
     private static float _lastStroke = float.NegativeInfinity;
+    private static ItemDrop _drop;
+    private static bool _iconScheduled;
 
     /// True while the feature runs; the Harmony patches read it before anything else (rule 38: no work when off).
     internal static bool Active { get; private set; }
@@ -91,6 +95,13 @@ internal sealed class BrushFeature : IFeature
     internal static void OnPlayerUpdate(Player player)
     {
         bool copied = false;
+        if (Active && !_iconScheduled && _drop != null && player == Player.m_localPlayer)
+        {
+            // an icon drawn while the game starts comes out empty (textures and light are not ready): draw it here
+            _iconScheduled = true;
+            Plugin.Instance.StartCoroutine(IconLater());
+        }
+
         if (Active && player == Player.m_localPlayer && ModSettings.CopyColorKey.Pressed() &&
             BrushActions.Holds(player))
         {
@@ -101,6 +112,13 @@ internal sealed class BrushFeature : IFeature
         {
             ModLog.Verbose($"BrushFeature.OnPlayerUpdate: copied={copied} for {RuleLog.Shown(player)}");
         }
+    }
+
+    private static IEnumerator IconLater()
+    {
+        yield return new WaitForSeconds(IconDelaySeconds);
+        bool done = BrushLook.SetIcon(_drop);
+        ModLog.Verbose($"BrushFeature.IconLater: own inventory icon {done}, returns (line 135)");
     }
 
     // Makes the item (once) and hands it to KydlCore, which adds it and its recipe to the game.
@@ -117,8 +135,7 @@ internal sealed class BrushFeature : IFeature
                 drop.m_itemData.m_shared.m_name = BrushRules.DisplayName;
                 drop.m_itemData.m_shared.m_description = "Paints crystal pieces. Attack paints the piece you look at.";
                 BrushLook.Apply(prefab);
-                bool ownIcon = BrushLook.SetIcon(drop);
-                ModLog.Verbose($"BrushFeature.Register: own inventory icon {ownIcon}");
+                _drop = drop; // the icon is drawn a few seconds after a world is entered (OnPlayerUpdate)
                 KyContribution contribution = Contribution(prefab);
                 // KydlCore 1.3.0: station, level, amount and ingredients are settings (the brush is a mod item, G27)
                 bool recipeBound = KyRecipeConfig.Bind(Plugin.Instance.Config, ModSync.Sync, contribution,

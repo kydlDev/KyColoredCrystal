@@ -34,7 +34,10 @@ internal static class BrushTabView
         });
         wheel.SetColor(picker.Color);
         c.Add(picker.Root);
-        c.Add(wheel.Root);
+        var wheelRow = new VisualElement(); // centred in the tab
+        wheelRow.style.alignItems = Align.Center;
+        wheelRow.Add(wheel.Root);
+        c.Add(wheelRow);
         c.Add(Buttons(text, page, BrushPage.Colour));
 
         c.Add(UiControls.Heading(text("kycoloredcrystal_tab_brush_tint")));
