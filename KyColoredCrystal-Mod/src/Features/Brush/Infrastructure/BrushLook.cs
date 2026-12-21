@@ -22,9 +22,9 @@ internal static class BrushLook
     private const string MeshAsset = "KyBrush";
     private const string AtlasAsset = "ky_brush_atlas";
     private const float IconTilt = 45f;
-    private const float IconLean = 25f;
+    private const float IconLean = 8f;
     private const int IconSize = 128;
-    private const float IconDistance = 0.95f;
+    private const float IconDistance = 0.78f;
     private static Mesh _handMesh;
     private static Vector3[] _handVertices;
     private static Vector3[] _handNormals;
