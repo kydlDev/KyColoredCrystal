@@ -26,6 +26,7 @@ internal static class BrushRules
     internal const string RecipeSection = "Recipe - KY Brush";
     internal const string PaintHint = "Paint the piece you look at";
     internal const string CopyHint = "Copy the colour of the piece you look at";
+    internal const string LockedText = "kycoloredcrystal_brush_locked";
     internal const string BadHex = "colour is not #RRGGBB";
     internal const string Made = "look made from the brush settings";
 
@@ -77,6 +78,62 @@ internal static class BrushRules
         }
 
         return hex;
+    }
+
+    /// Expected outcome: the look the brush leaves on a piece. Replace gives the brush look; Tint moves every value of
+    /// the piece's own look the given share (0..1) towards the brush look, so 0 changes nothing and 1 replaces.
+    internal static CrystalLook Mix(CrystalLook existing, CrystalLook brush, BrushMode mode, float strength)
+    {
+        float t = mode == BrushMode.Tint ? Math.Max(0f, Math.Min(1f, strength)) : 1f;
+        var mixed = new CrystalLook(Lerp(existing.Red, brush.Red, t), Lerp(existing.Green, brush.Green, t),
+            Lerp(existing.Blue, brush.Blue, t), Lerp(existing.Glow, brush.Glow, t),
+            Lerp(existing.Opacity, brush.Opacity, t), Lerp(existing.Reflection, brush.Reflection, t));
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"BrushRules.Mix(mode={mode}, strength={strength}): returns " +
+                            $"{CrystalLookRules.Text(mixed)} (line 118)");
+        }
+
+        return mixed;
+    }
+
+    /// Expected outcome: true when this player may paint: the server allows players to, or the player is an admin.
+    internal static bool MayPaint(bool playersAllowed, bool isAdmin)
+    {
+        bool may = playersAllowed || isAdmin;
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"BrushRules.MayPaint(playersAllowed={playersAllowed}, isAdmin={isAdmin}): returns {may} " +
+                            "(line 131)");
+        }
+
+        return may;
+    }
+
+    /// Expected outcome: the colour of the brush handle for a grain value (0 dark streak .. 1 light streak): dark brown
+    /// to mid brown, never light (the first handle was too pale in game).
+    internal static (float Red, float Green, float Blue) WoodColour(float grain)
+    {
+        float g = Math.Max(0f, Math.Min(1f, grain));
+        (float Red, float Green, float Blue) colour = (Lerp(0.17f, 0.42f, g), Lerp(0.09f, 0.26f, g),
+            Lerp(0.04f, 0.13f, g));
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"BrushRules.WoodColour(grain={grain}): returns {colour} (line 146)");
+        }
+
+        return colour;
+    }
+
+    private static float Lerp(float from, float to, float t)
+    {
+        float value = t >= 1f ? to : from + (to - from) * t; // t = 1 is exactly the brush value (no rounding drift)
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"BrushRules.Lerp(from={from}, to={to}, t={t}): returns {value} (line 157)");
+        }
+
+        return value;
     }
 
     private static string Channel(float value)

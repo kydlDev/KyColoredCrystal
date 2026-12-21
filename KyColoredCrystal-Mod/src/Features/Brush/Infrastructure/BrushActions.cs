@@ -67,14 +67,22 @@ internal static class BrushActions
     {
         bool painted = false;
         string note = "no piece";
-        if (piece != null && CrystalLookRules.AppliesTo(piece.name))
+        if (piece != null && !BrushRules.MayPaint(ModSettings.AllowPlayerPaint.Value, KyAdmin.IsLocalAdmin))
+        {
+            note = "the server lets only admins change designs";
+            Tell(Loc.T(BrushRules.LockedText));
+        }
+        else if (piece != null && CrystalLookRules.AppliesTo(piece.name))
         {
             OperationResponse<CrystalLook> look = BrushRules.LookOf(ModSettings.BrushColor.Value,
                 ModSettings.BrushOpacity.Value, ModSettings.BrushReflection.Value);
             note = look.Reason;
             if (look.IsSuccess)
             {
-                painted = LookStorage.Write(piece.GetComponent<ZNetView>(), CrystalLookRules.Text(look.Value));
+                ZNetView view = piece.GetComponent<ZNetView>();
+                CrystalLook result = BrushRules.Mix(OwnLook(view), look.Value, ModSettings.BrushPaintMode.Value,
+                    ModSettings.BrushTint.Value);
+                painted = LookStorage.Write(view, CrystalLookRules.Text(result));
             }
             else
             {
@@ -108,7 +116,7 @@ internal static class BrushActions
                 ModSettings.BrushOpacity.Value = look.Value.Opacity;
                 ModSettings.BrushReflection.Value = look.Value.Reflection;
                 copied = true;
-                Tell("Brush colour copied: " + ModSettings.BrushColor.Value);
+                Tell(Loc.T("kycoloredcrystal_brush_copied") + ModSettings.BrushColor.Value);
             }
         }
 
@@ -120,7 +128,22 @@ internal static class BrushActions
         return copied;
     }
 
-    private static void Tell(string text)
+    /// Expected outcome: the look the piece has now (vanilla when it was never painted or its text is unreadable).
+    internal static CrystalLook OwnLook(ZNetView view)
+    {
+        OperationResponse<CrystalLook> stored = CrystalLookRules.ForRepaint(view != null && view.IsValid()
+            ? LookStorage.Read(view)
+            : "");
+        CrystalLook look = stored.IsSuccess ? stored.Value : CrystalLookRules.Vanilla;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"BrushActions.OwnLook: returns {CrystalLookRules.Text(look)} (line 150)");
+        }
+
+        return look;
+    }
+
+    internal static void Tell(string text)
     {
         Player player = Player.m_localPlayer;
         if (player != null)

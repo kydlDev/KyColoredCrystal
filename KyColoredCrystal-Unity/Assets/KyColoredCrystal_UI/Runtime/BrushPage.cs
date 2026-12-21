@@ -5,27 +5,28 @@ using System;
 namespace KyColoredCrystal.Ui;
 
 /// <summary>
-///     The data contract of the Brush tab (colour wheel, opacity, reflection). Filled by the mod's
-///     src/Presentation/Hub/ViewModels/BrushPageModel (game) or by MenuPreview (Unity). Plain data + callbacks, no game
-///     types.
+///     The data contract of the Brush tab (colour wheel, tint, glass; a Preview and a Save button per section). Filled
+///     by the mod's src/Presentation/Hub/ViewModels/BrushPageModel (game) or by MenuPreview (Unity). Plain data +
+///     callbacks, no game types. The tab edits a draft; nothing reaches the settings before a Save.
 /// </summary>
 internal sealed class BrushPage
 {
-    internal BrushPage(string hex, float opacity, float reflection, Action<string> onHex, Action<float> onOpacity,
-        Action<float> onReflection)
-    {
-        Hex = hex;
-        Opacity = opacity;
-        Reflection = reflection;
-        OnHex = onHex ?? (_ => { });
-        OnOpacity = onOpacity ?? (_ => { });
-        OnReflection = onReflection ?? (_ => { });
-    }
+    internal const string Colour = "colour", Tint = "tint", Glass = "glass";
 
-    internal string Hex { get; }
-    internal float Opacity { get; }
-    internal float Reflection { get; }
-    internal Action<string> OnHex { get; }
-    internal Action<float> OnOpacity { get; }
-    internal Action<float> OnReflection { get; }
+    internal string Hex { get; set; } = "#FFFFFF";
+    internal bool TintOnly { get; set; }
+    internal float TintStrength { get; set; }
+    internal float Opacity { get; set; }
+    internal float Reflection { get; set; }
+    internal Action<string> OnHex { get; set; } = _ => { };
+    internal Action<bool> OnTintOnly { get; set; } = _ => { };
+    internal Action<float> OnTintStrength { get; set; } = _ => { };
+    internal Action<float> OnOpacity { get; set; } = _ => { };
+    internal Action<float> OnReflection { get; set; } = _ => { };
+
+    /// Gets the section id ("colour", "tint", "glass"); shows that section's draft on the piece in view.
+    internal Action<string> OnPreview { get; set; } = _ => { };
+
+    /// Gets the section id; saves that section's draft into the settings.
+    internal Action<string> OnSave { get; set; } = _ => { };
 }

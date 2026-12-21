@@ -29,9 +29,19 @@ internal static class UiText
         { "kycoloredcrystal_tab_brush_glass", "Glass" },
         { "kycoloredcrystal_tab_brush_opacity", "Opacity" },
         { "kycoloredcrystal_tab_brush_reflection", "Reflection" },
+        { "kycoloredcrystal_tab_brush_tint", "Tint" },
+        { "kycoloredcrystal_tab_brush_tint_only", "Only tint: keep the piece's own colour, move it towards this one" },
+        { "kycoloredcrystal_tab_brush_tint_strength", "Tint strength" },
+        { "kycoloredcrystal_tab_brush_preview", "Preview" },
+        { "kycoloredcrystal_tab_brush_save", "Save" },
+        { "kycoloredcrystal_brush_saved", "Brush settings saved" },
+        { "kycoloredcrystal_brush_nothing_to_preview", "Look at a crystal piece, then press Preview" },
+        { "kycoloredcrystal_brush_copied", "Brush colour copied: " },
+        { "kycoloredcrystal_brush_locked", "The server lets only admins change the design of built pieces" },
         {
             "kycoloredcrystal_tab_brush_note",
-            "The KY Brush paints the crystal piece you look at with this colour. White keeps the vanilla colour."
+            "Preview shows the section on the crystal piece you look at for a few seconds; Save keeps it for the " +
+            "brush. White keeps the vanilla colour."
         }
     };
 

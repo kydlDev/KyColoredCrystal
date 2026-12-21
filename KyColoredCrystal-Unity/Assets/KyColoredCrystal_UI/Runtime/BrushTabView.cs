@@ -1,4 +1,4 @@
-// BrushTabView.cs - draws the Brush tab of the KY hub: colour wheel (KydlCore UiColorPicker), opacity, reflection.
+// BrushTabView.cs - draws the Brush tab of the KY hub: colour (swatches, sliders, wheel), tint, glass.
 
 using System;
 using KydlCore.Ui;
@@ -7,9 +7,10 @@ using UnityEngine.UIElements;
 namespace KyColoredCrystal.Ui;
 
 /// <summary>
-///     The Brush tab: the colour the KY Brush paints (the same colour wheel and hex field ChestDecor uses, from
-///     KydlCore.Ui), and how solid and how shiny the painted glass is. Page content only: the hub draws the window. No
-///     game types here (the Unity preview compiles this file too).
+///     The one Brush tab: the colour the KY Brush paints (KydlCore.Ui's colour editor plus a round colour wheel that
+///     moves with its sliders), whether the brush only tints, and how solid and shiny the glass is. Every section has a
+///     Preview and a Save button; the tab edits a draft. Page content only: the hub draws the window. No game types
+///     here (the Unity preview compiles this file too).
 /// </summary>
 internal static class BrushTabView
 {
@@ -19,15 +20,47 @@ internal static class BrushTabView
     {
         var c = new VisualElement();
         c.Add(UiControls.Heading(text("kycoloredcrystal_tab_brush_colour")));
-        var picker = new UiColorPicker(page.Hex, page.OnHex, true);
+        ColourWheel wheel = null;
+        UiColorPicker picker = null;
+        picker = new UiColorPicker(page.Hex, hex =>
+        {
+            wheel?.SetColor(picker.Color);
+            page.OnHex(hex);
+        }, true);
+        wheel = new ColourWheel(color =>
+        {
+            picker.Set(color);
+            page.OnHex(picker.Hex);
+        });
+        wheel.SetColor(picker.Color);
         c.Add(picker.Root);
+        c.Add(wheel.Root);
+        c.Add(Buttons(text, page, BrushPage.Colour));
+
+        c.Add(UiControls.Heading(text("kycoloredcrystal_tab_brush_tint")));
+        c.Add(UiControls.Toggle(text("kycoloredcrystal_tab_brush_tint_only"), page.TintOnly, page.OnTintOnly));
+        c.Add(UiControls.Row(text("kycoloredcrystal_tab_brush_tint_strength"),
+            UiControls.Slider(0f, 1f, page.TintStrength, SliderFormat, page.OnTintStrength)));
+        c.Add(Buttons(text, page, BrushPage.Tint));
+
         c.Add(UiControls.Heading(text("kycoloredcrystal_tab_brush_glass")));
         c.Add(UiControls.Row(text("kycoloredcrystal_tab_brush_opacity"),
             UiControls.Slider(0f, 1f, page.Opacity, SliderFormat, page.OnOpacity)));
         c.Add(UiControls.Row(text("kycoloredcrystal_tab_brush_reflection"),
             UiControls.Slider(0f, 1f, page.Reflection, SliderFormat, page.OnReflection)));
+        c.Add(Buttons(text, page, BrushPage.Glass));
         c.Add(UiControls.Note(text("kycoloredcrystal_tab_brush_note")));
         UiLog.Verbose("BrushTabView: built");
         return c;
+    }
+
+    private static VisualElement Buttons(Func<string, string> text, BrushPage page, string section)
+    {
+        VisualElement line = UiControls.Line(
+            UiControls.Button(text("kycoloredcrystal_tab_brush_preview"), () => page.OnPreview(section)),
+            UiControls.Button(text("kycoloredcrystal_tab_brush_save"), () => page.OnSave(section), true));
+        line.style.marginTop = 6;
+        line.style.marginBottom = 6;
+        return line;
     }
 }

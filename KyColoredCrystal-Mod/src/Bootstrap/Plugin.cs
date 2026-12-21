@@ -60,6 +60,7 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
         ModSettings.Bind(Config);
         // KydlCore ServerSync: the version check and (with ModSync.Share(entry)) server-synced settings
         ModSync.Start();
+        ModSync.ShareAdminOnly(Config); // "Players can change designs" is the server's to decide
         _cfgWatcher = new ConfigReloader(Config);
         Loc.Register(UiText.En); // Ui. = KyColoredCrystal.Ui (the Unity project's views and texts, linked into the mod)
 
