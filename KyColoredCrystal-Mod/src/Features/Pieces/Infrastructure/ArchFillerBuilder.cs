@@ -24,6 +24,7 @@ internal static class ArchFillerBuilder
 {
     private const int Pair = ArchFillerRules.Pair;
     private const int Corners = ArchFillerRules.Corners;
+    private const int Last = 2; // third corner of a triangle, z of a snap point
     private const string Holder = "New";
     private static readonly string[] MeshNodes = { "High", "Low" };
 
@@ -107,11 +108,11 @@ internal static class ArchFillerBuilder
         {
             // Unity draws clockwise triangles: the front cap (facing -z) is reversed, the back cap is not
             triangles.Add(cap[t]);
-            triangles.Add(cap[t + 2]);
+            triangles.Add(cap[t + Last]);
             triangles.Add(cap[t + 1]);
             triangles.Add(count + cap[t]);
             triangles.Add(count + cap[t + 1]);
-            triangles.Add(count + cap[t + 2]);
+            triangles.Add(count + cap[t + Last]);
         }
 
         for (int i = 0; i < count; i++)
@@ -122,7 +123,7 @@ internal static class ArchFillerBuilder
             vertices.Add(vertices[next]);
             vertices.Add(vertices[count + next]);
             vertices.Add(vertices[count + i]);
-            triangles.AddRange(new[] { at, at + 1, at + 2, at, at + 2, at + 3 });
+            triangles.AddRange(new[] { at, at + 1, at + Last, at, at + Last, at + Corners });
         }
 
         var mesh = new Mesh { vertices = vertices.ToArray(), triangles = triangles.ToArray() };
@@ -204,7 +205,7 @@ internal static class ArchFillerBuilder
         {
             Transform point = i < existing.Count ? existing[i] : Object.Instantiate(existing[0], root);
             point.gameObject.SetActive(true);
-            point.localPosition = new Vector3(points[i * Corners], points[i * Corners + 1], points[i * Corners + 2]);
+            point.localPosition = new Vector3(points[i * Corners], points[i * Corners + 1], points[i * Corners + Last]);
         }
 
         for (int i = wanted; i < existing.Count; i++)

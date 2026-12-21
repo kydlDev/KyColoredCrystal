@@ -277,7 +277,8 @@ internal static class ArchFillerRules
         bool ear = cross > 0f;
         foreach (int other in remaining)
         {
-            ear = ear && (other == a || other == b || other == c || !Inside(p, other, a, b, c));
+            bool corner = other == a || other == b || other == c;
+            ear = ear && (corner || !Inside(p, other, a, b, c));
         }
 
         if (RuleLog.IsOn())

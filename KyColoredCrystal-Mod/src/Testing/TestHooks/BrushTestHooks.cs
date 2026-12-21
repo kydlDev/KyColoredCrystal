@@ -79,20 +79,24 @@ internal static class BrushTestHooks
     private static string Property(Shader shader, Material material, int index)
     {
         string name = shader.GetPropertyName(index);
-        string text = null;
-        switch (shader.GetPropertyType(index))
+        ShaderPropertyType type = shader.GetPropertyType(index);
+        string text;
+        if (type == ShaderPropertyType.Color)
         {
-            case ShaderPropertyType.Color:
-                text = $"{name}={material.GetColor(name)}";
-                break;
-            case ShaderPropertyType.Float:
-            case ShaderPropertyType.Range:
-                text = $"{name}={material.GetFloat(name):0.##}";
-                break;
-            case ShaderPropertyType.Texture:
-                Texture texture = material.GetTexture(name);
-                text = $"{name}={(texture != null ? texture.name : "-")}";
-                break;
+            text = $"{name}={material.GetColor(name)}";
+        }
+        else if (type == ShaderPropertyType.Float || type == ShaderPropertyType.Range)
+        {
+            text = $"{name}={material.GetFloat(name):0.##}";
+        }
+        else if (type == ShaderPropertyType.Texture)
+        {
+            Texture texture = material.GetTexture(name);
+            text = $"{name}={(texture != null ? texture.name : "-")}";
+        }
+        else
+        {
+            text = null; // vectors and the rest are not read
         }
 
         ModLog.Verbose($"BrushTestHooks.Property: {name} {text}, returns (line 1)");

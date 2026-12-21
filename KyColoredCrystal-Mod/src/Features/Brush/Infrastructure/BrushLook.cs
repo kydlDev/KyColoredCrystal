@@ -37,7 +37,6 @@ internal static class BrushLook
         string note = "no prefab";
         if (prefab != null)
         {
-            note = "no bundle";
             AssetBundle bundle = Plugin.Bundle;
             Mesh mesh = bundle != null ? FindMesh(bundle) : null;
             Texture2D atlas = bundle != null ? bundle.LoadAsset<Texture2D>(AtlasAsset) : null;

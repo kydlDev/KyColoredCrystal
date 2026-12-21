@@ -30,7 +30,7 @@ internal readonly struct PieceVariant : IEquatable<PieceVariant>
 
     public bool Equals(PieceVariant other)
     {
-        bool same = Size.Equals(other.Size) && Thickness == other.Thickness;
+        bool same = Size.CompareTo(other.Size) == 0 && Thickness == other.Thickness;
         if (RuleLog.IsOn())
         {
             RuleLog.Verbose($"PieceVariant.Equals: returns {same} (line 1)");

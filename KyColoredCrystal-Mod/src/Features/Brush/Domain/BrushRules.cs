@@ -171,7 +171,7 @@ internal static class BrushRules
         bool ok = text.Length == HexLength && text[0] == '#';
         ok = ok && Digits(text, 1, out r);
         ok = ok && Digits(text, 1 + ChannelDigits, out g);
-        ok = ok && Digits(text, 1 + 2 * ChannelDigits, out b);
+        ok = ok && Digits(text, 1 + ChannelDigits + ChannelDigits, out b);
         red = ok ? r / ChannelMax : 0f;
         green = ok ? g / ChannelMax : 0f;
         blue = ok ? b / ChannelMax : 0f;
