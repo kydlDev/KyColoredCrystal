@@ -1,14 +1,12 @@
-# make_brush.py - builds the KY Brush model (a small paint brush) in the open Blender scene.
+# make_brush.py - builds the KY Brush model: a wide flat house-painting brush (user reference, 2026-12-21:
+# flat green handle widening to the band, copper band with rivets, wide dark bristle block).
 # Run: exec(open(r"<this file>").read()) in Blender's Python, or blender -b <file>.blend --python make_brush.py
-# Contract: 1 unit = 1 m, origin = middle of the grip, the bristles point along -Y, transforms applied,
-# one mesh object "ky_brush" with three materials: ky_brush_wood, ky_brush_metal, ky_brush_bristle.
+# Contract: 1 unit = 1 m, origin = middle of the grip, the bristles point along -Y, the flat face looks along Z,
+# transforms applied, one mesh object "ky_brush" with materials ky_brush_handle, ky_brush_metal, ky_brush_bristle.
 import bmesh
 import bpy
-import math
 
-HANDLE_LEN = 0.26   # grip, from the end cap to the ferrule
-FERRULE_LEN = 0.05
-BRISTLE_LEN = 0.075
+WIDTH = 0.095  # width of the band and the bristle block (x)
 
 
 def clear():
@@ -30,48 +28,47 @@ def material(name, rgb, rough, metal):
     return mat
 
 
-def frustum(bm, y0, y1, r0, r1, sides, mat_index, squash_x=1.0, squash_z=1.0):
-    """A cone frustum along Y from y0 (radius r0) to y1 (radius r1); caps filled."""
-    rings = []
-    for y, r in ((y0, r0), (y1, r1)):
-        ring = []
-        for i in range(sides):
-            a = 2 * math.pi * i / sides
-            ring.append(bm.verts.new((math.cos(a) * r * squash_x, y, math.sin(a) * r * squash_z)))
-        rings.append(ring)
-    for i in range(sides):
-        j = (i + 1) % sides
-        f = bm.faces.new((rings[0][i], rings[0][j], rings[1][j], rings[1][i]))
-        f.material_index = mat_index
-    for ring in rings:
-        f = bm.faces.new(ring)
-        f.material_index = mat_index
+def prism(bm, outline, z0, z1, mat_index):
+    """A flat piece: the (x, y) outline (a closed polygon) extruded from z0 to z1."""
+    lo = [bm.verts.new((x, y, z0)) for x, y in outline]
+    hi = [bm.verts.new((x, y, z1)) for x, y in outline]
+    n = len(outline)
+    for face in (lo[::-1], hi):
+        bm.faces.new(face).material_index = mat_index
+    for i in range(n):
+        j = (i + 1) % n
+        bm.faces.new((lo[i], lo[j], hi[j], hi[i])).material_index = mat_index
+
+
+def mirrored(right_side):
+    """Right-side points from the top end down to the bottom, mirrored into one closed outline."""
+    return right_side + [(-x, y) for x, y in reversed(right_side)]
 
 
 def build():
     clear()
     bm = bmesh.new()
-    top = HANDLE_LEN / 2
-    # handle: thin at the +Y end, a little thicker in the belly (wood = 0)
-    frustum(bm, top, top - 0.015, 0.006, 0.011, 8, 0)
-    frustum(bm, top - 0.015, -top + 0.06, 0.011, 0.014, 8, 0)
-    frustum(bm, -top + 0.06, -top, 0.014, 0.011, 8, 0)
-    # ferrule: metal band (1)
-    f0 = -top
-    frustum(bm, f0, f0 - FERRULE_LEN, 0.011, 0.0145, 8, 1)
-    # bristles: a flat tuft that narrows to a point (2)
-    b0 = f0 - FERRULE_LEN
-    frustum(bm, b0, b0 - BRISTLE_LEN * 0.55, 0.0145, 0.02, 8, 2, 1.0, 0.5)
-    frustum(bm, b0 - BRISTLE_LEN * 0.55, b0 - BRISTLE_LEN, 0.02, 0.004, 8, 2, 1.0, 0.5)
+    # handle (0): rounded end at +Y, slim grip, flaring shoulder at the band
+    handle = mirrored([(0.010, 0.100), (0.019, 0.090), (0.021, 0.060), (0.018, 0.000), (0.020, -0.040),
+                       (0.030, -0.075), (0.044, -0.100)])
+    prism(bm, handle, -0.011, 0.011, 0)
+    # band (1): flat metal sleeve around the base of the bristles, a little thicker than the handle
+    prism(bm, mirrored([(WIDTH / 2, -0.095), (WIDTH / 2, -0.150)]), -0.0155, 0.0155, 1)
+    # rivets on the band (1): two small studs on the front face
+    for x in (-0.03, 0.03):
+        prism(bm, [(x - 0.004, -0.108), (x + 0.004, -0.108), (x + 0.004, -0.116), (x - 0.004, -0.116)],
+              0.0155, 0.0175, 1)
+    # bristle block (2): wide, a little thinner at the tip
+    prism(bm, mirrored([(WIDTH / 2, -0.150), (WIDTH / 2 + 0.004, -0.235)]), -0.0135, 0.0135, 2)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
     mesh = bpy.data.meshes.new("ky_brush")
     bm.to_mesh(mesh)
     bm.free()
     obj = bpy.data.objects.new("ky_brush", mesh)
     (bpy.data.collections.get("Model") or bpy.context.scene.collection).objects.link(obj)
-    obj.data.materials.append(material("ky_brush_wood", (0.42, 0.26, 0.13), 0.7, 0.0))
-    obj.data.materials.append(material("ky_brush_metal", (0.72, 0.55, 0.2), 0.4, 1.0))
-    obj.data.materials.append(material("ky_brush_bristle", (0.93, 0.82, 0.55), 0.9, 0.0))
+    obj.data.materials.append(material("ky_brush_handle", (0.04, 0.28, 0.14), 0.55, 0.0))
+    obj.data.materials.append(material("ky_brush_metal", (0.76, 0.42, 0.30), 0.35, 1.0))
+    obj.data.materials.append(material("ky_brush_bristle", (0.05, 0.045, 0.04), 0.95, 0.0))
     for p in mesh.polygons:
         p.use_smooth = False
     return obj
