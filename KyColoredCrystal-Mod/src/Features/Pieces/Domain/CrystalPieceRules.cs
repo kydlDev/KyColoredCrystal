@@ -12,7 +12,7 @@ namespace KyColoredCrystal.Features.Pieces.Domain;
 ///     One own wall: its edge length in metres (the vanilla wall is 1 x 1) and its thickness in percent of the vanilla
 ///     thickness (100 = as vanilla).
 /// </summary>
-internal readonly struct PieceVariant
+internal readonly struct PieceVariant : IEquatable<PieceVariant>
 {
     internal PieceVariant(float size, int thickness)
     {
@@ -27,6 +27,39 @@ internal readonly struct PieceVariant
     internal float Size { get; }
 
     internal int Thickness { get; }
+
+    public bool Equals(PieceVariant other)
+    {
+        bool same = Size.Equals(other.Size) && Thickness == other.Thickness;
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"PieceVariant.Equals: returns {same} (line 1)");
+        }
+
+        return same;
+    }
+
+    public override bool Equals(object obj)
+    {
+        bool same = obj is PieceVariant other && Equals(other);
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"PieceVariant.Equals(object): returns {same} (line 2)");
+        }
+
+        return same;
+    }
+
+    public override int GetHashCode()
+    {
+        int hash = Size.GetHashCode() ^ Thickness.GetHashCode();
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"PieceVariant.GetHashCode: returns {hash} (line 3)");
+        }
+
+        return hash;
+    }
 }
 
 /// <summary>

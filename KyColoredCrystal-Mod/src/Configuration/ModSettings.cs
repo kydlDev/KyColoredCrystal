@@ -1,5 +1,6 @@
 // ModSettings.cs - the player config entries and the dev-only Tunable values of the mod.
 
+using System;
 using System.Collections;
 using System.Reflection;
 using BepInEx.Configuration;
@@ -22,6 +23,11 @@ namespace KyColoredCrystal.Configuration;
 /// </summary>
 internal static class ModSettings
 {
+    // vanilla crystal glass values and the default tint share
+    private const float VanillaOpacity = 0.376f;
+    private const float VanillaReflection = 0.9f;
+    private const float DefaultTint = 0.35f;
+
     // Old(...) takes its arguments as (section, key) pairs.
     private const int SectionKeyPair = 2;
 
@@ -194,25 +200,25 @@ internal static class ModSettings
             new ConfigDescription(
                 "The colour the KY Brush paints, as #RRGGBB (for example #FF0000 is red). White keeps the vanilla " +
                 "colour.", null, onBrushTab));
-        BrushOpacity = c.Bind("General", "Opacity", 0.376f,
+        BrushOpacity = c.Bind("General", "Opacity", VanillaOpacity,
             new ConfigDescription("How solid the painted glass is: 0 is invisible, 1 is fully solid. Vanilla is 0.38.",
                 new AcceptableValueRange<float>(0f, 1f), onBrushTab));
-        BrushReflection = c.Bind("General", "Reflection", 0.9f,
+        BrushReflection = c.Bind("General", "Reflection", VanillaReflection,
             new ConfigDescription("How shiny the painted glass is: 0 is dull, 1 is a mirror. Vanilla is 0.9.",
                 new AcceptableValueRange<float>(0f, 1f), onBrushTab));
         BrushPaintMode = c.Bind("General", "Paint mode", BrushMode.Replace,
             new ConfigDescription(
                 "Replace: the brush puts its colour on the piece. Tint: the brush only moves the piece's own colour " +
                 "towards its colour (a share set by Tint strength), so strokes build up.", null, onBrushTab));
-        BrushTint = c.Bind("General", "Tint strength", 0.35f,
+        BrushTint = c.Bind("General", "Tint strength", DefaultTint,
             new ConfigDescription("How far one tint stroke moves the piece towards the brush colour: 0 changes " +
                                   "nothing, 1 replaces it. Only used in Tint mode.",
                 new AcceptableValueRange<float>(0f, 1f), onBrushTab));
         CopyColorKey = KyKey.Bind(c, "General", "Brush copy colour key", new KeyboardShortcut(KeyCode.V),
                 "Copies the look of the crystal piece you look at into the brush settings (hold the brush)")
             .Context("brush");
-        bool bound = BrushColor != null && BrushOpacity != null && BrushReflection != null && CopyColorKey != null &&
-                     BrushPaintMode != null && BrushTint != null;
+        object[] entries = { BrushColor, BrushOpacity, BrushReflection, CopyColorKey, BrushPaintMode, BrushTint };
+        bool bound = Array.TrueForAll(entries, entry => entry != null);
         if (RuleLog.IsOn())
         {
             ModLog.Verbose($"ModSettings.BindBrush: returns {bound} (line 135)");

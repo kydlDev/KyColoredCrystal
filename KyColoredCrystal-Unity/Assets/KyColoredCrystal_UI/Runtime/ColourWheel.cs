@@ -19,6 +19,9 @@ internal sealed class ColourWheel
     private const float MarkerSize = 16f;
     private const float MinBrightness = 0.05f;
     private const float TwoPi = Mathf.PI * 2f;
+    private const float Margin = 8f;
+    private const float BorderWidth = 2f;
+    private const float MarkerRadius = MarkerSize / 2f;
     private readonly VisualElement _marker;
     private float _value = 1f;
 
@@ -29,21 +32,21 @@ internal sealed class ColourWheel
         Root.style.width = Size;
         Root.style.height = Size;
         Root.style.flexShrink = 0;
-        Root.style.marginTop = 8;
-        Root.style.marginBottom = 8;
+        Root.style.marginTop = Margin;
+        Root.style.marginBottom = Margin;
         Root.style.backgroundImage = new StyleBackground(Texture());
         _marker = new VisualElement { pickingMode = PickingMode.Ignore };
         _marker.style.position = Position.Absolute;
         _marker.style.width = MarkerSize;
         _marker.style.height = MarkerSize;
-        _marker.style.borderTopLeftRadius = MarkerSize / 2f;
-        _marker.style.borderTopRightRadius = MarkerSize / 2f;
-        _marker.style.borderBottomLeftRadius = MarkerSize / 2f;
-        _marker.style.borderBottomRightRadius = MarkerSize / 2f;
-        _marker.style.borderTopWidth = 2f;
-        _marker.style.borderBottomWidth = 2f;
-        _marker.style.borderLeftWidth = 2f;
-        _marker.style.borderRightWidth = 2f;
+        _marker.style.borderTopLeftRadius = MarkerRadius;
+        _marker.style.borderTopRightRadius = MarkerRadius;
+        _marker.style.borderBottomLeftRadius = MarkerRadius;
+        _marker.style.borderBottomRightRadius = MarkerRadius;
+        _marker.style.borderTopWidth = BorderWidth;
+        _marker.style.borderBottomWidth = BorderWidth;
+        _marker.style.borderLeftWidth = BorderWidth;
+        _marker.style.borderRightWidth = BorderWidth;
         _marker.style.borderTopColor = Color.white;
         _marker.style.borderBottomColor = Color.white;
         _marker.style.borderLeftColor = Color.white;
@@ -83,7 +86,7 @@ internal sealed class ColourWheel
 
     private void Pick(Vector2 local)
     {
-        float radius = Size / 2f;
+        const float radius = Size / 2f;
         float dx = local.x - radius;
         float dy = radius - local.y;
         float distance = Mathf.Min(Mathf.Sqrt(dx * dx + dy * dy), radius);
@@ -95,10 +98,10 @@ internal sealed class ColourWheel
 
     private void Place(float hue, float saturation)
     {
-        float radius = Size / 2f;
+        const float radius = Size / 2f;
         float angle = hue * TwoPi;
-        _marker.style.left = radius + Mathf.Sin(angle) * saturation * radius - MarkerSize / 2f;
-        _marker.style.top = radius - Mathf.Cos(angle) * saturation * radius - MarkerSize / 2f;
+        _marker.style.left = radius + Mathf.Sin(angle) * saturation * radius - MarkerRadius;
+        _marker.style.top = radius - Mathf.Cos(angle) * saturation * radius - MarkerRadius;
     }
 
     private static Texture2D Texture()
@@ -108,7 +111,7 @@ internal sealed class ColourWheel
             wrapMode = TextureWrapMode.Clamp,
             filterMode = FilterMode.Bilinear
         };
-        float radius = Pixels / 2f;
+        const float radius = Pixels / 2f;
         var pixels = new Color32[Pixels * Pixels];
         for (int y = 0; y < Pixels; y++)
         {

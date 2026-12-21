@@ -15,6 +15,7 @@ namespace KyColoredCrystal.Ui;
 internal static class BrushTabView
 {
     private const string SliderFormat = "0.00";
+    private const float ButtonGap = 6f;
 
     internal static VisualElement Build(Func<string, string> text, BrushPage page)
     {
@@ -62,8 +63,8 @@ internal static class BrushTabView
         VisualElement line = UiControls.Line(
             UiControls.Button(text("kycoloredcrystal_tab_brush_preview"), () => page.OnPreview(section)),
             UiControls.Button(text("kycoloredcrystal_tab_brush_save"), () => page.OnSave(section), true));
-        line.style.marginTop = 6;
-        line.style.marginBottom = 6;
+        line.style.marginTop = ButtonGap;
+        line.style.marginBottom = ButtonGap;
         return line;
     }
 }

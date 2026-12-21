@@ -22,6 +22,9 @@ internal static class BrushLook
     private const string MeshAsset = "KyBrush";
     private const string AtlasAsset = "ky_brush_atlas";
     private const string IconAsset = "ky_brush_icon";
+
+    // How shiny the brush is: nearly dull.
+    private const float Dullness = 0.1f;
     private static Mesh _handMesh;
     private static Vector3[] _handVertices;
     private static Vector3[] _handNormals;
@@ -49,6 +52,10 @@ internal static class BrushLook
             else if (bundle != null)
             {
                 note = $"bundle lacks parts: mesh={mesh != null} atlas={atlas != null} filter={filter != null}";
+            }
+            else
+            {
+                note = "no bundle"; // the placeholder look stays
             }
         }
 
@@ -166,11 +173,8 @@ internal static class BrushLook
         Mesh mesh = bundle.LoadAsset<Mesh>(MeshAsset);
         if (mesh == null)
         {
-            foreach (Mesh candidate in bundle.LoadAllAssets<Mesh>())
-            {
-                mesh = candidate;
-                break;
-            }
+            Mesh[] all = bundle.LoadAllAssets<Mesh>();
+            mesh = all.Length > 0 ? all[0] : null;
         }
 
         if (RuleLog.IsOn())
@@ -190,40 +194,12 @@ internal static class BrushLook
         fitted.name = brush.name;
         if (placeholder != null)
         {
-            Bounds pb = placeholder.bounds;
-            Vector3 size = pb.size;
-            Vector3 headAxis = Vector3.up;
-            float headSign = Mathf.Sign(pb.center.y);
-            if (size.z > size.y && size.z >= size.x)
-            {
-                headAxis = Vector3.forward;
-                headSign = Mathf.Sign(pb.center.z);
-            }
-            else if (size.x > size.y && size.x > size.z)
-            {
-                headAxis = Vector3.right;
-                headSign = Mathf.Sign(pb.center.x);
-            }
-
-            var turn = Quaternion.FromToRotation(Vector3.forward, headAxis * (headSign == 0f ? 1f : headSign));
-            Vector3[] vertices = fitted.vertices;
-            Vector3[] normals = fitted.normals;
-            for (int i = 0; i < vertices.Length; i++)
-            {
-                vertices[i] = turn * vertices[i];
-                if (i < normals.Length)
-                {
-                    normals[i] = turn * normals[i];
-                }
-            }
-
-            fitted.vertices = vertices;
-            fitted.normals = normals;
-            fitted.RecalculateBounds();
+            Turn(fitted, HeadTurn(placeholder.bounds));
             if (RuleLog.IsOn())
             {
-                ModLog.Verbose($"BrushLook.Fitted: placeholder bounds {pb.center}/{pb.size}, head axis {headAxis} " +
-                               $"sign {headSign}, brush bounds now {fitted.bounds.center}/{fitted.bounds.size}");
+                ModLog.Verbose($"BrushLook.Fitted: placeholder bounds {placeholder.bounds.center}/" +
+                               $"{placeholder.bounds.size}, brush bounds now {fitted.bounds.center}/" +
+                               $"{fitted.bounds.size}");
             }
         }
 
@@ -234,6 +210,59 @@ internal static class BrushLook
         }
 
         return fitted;
+    }
+
+    // The turn that puts the brush's +Z (bristles) onto the placeholder's long axis, towards its far end.
+    private static Quaternion HeadTurn(Bounds pb)
+    {
+        Vector3 size = pb.size;
+        Vector3 headAxis = Vector3.up;
+        float headSign = Mathf.Sign(pb.center.y);
+        if (size.z > size.y && size.z >= size.x)
+        {
+            headAxis = Vector3.forward;
+            headSign = Mathf.Sign(pb.center.z);
+        }
+        else if (size.x > size.y && size.x > size.z)
+        {
+            headAxis = Vector3.right;
+            headSign = Mathf.Sign(pb.center.x);
+        }
+        else
+        {
+            // longest along y: the head axis stays up
+        }
+
+        var turn = Quaternion.FromToRotation(Vector3.forward, headAxis * (headSign == 0f ? 1f : headSign));
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"BrushLook.HeadTurn: head axis {headAxis} sign {headSign}, returns {turn} (line 1)");
+        }
+
+        return turn;
+    }
+
+    private static void Turn(Mesh mesh, Quaternion turn)
+    {
+        Vector3[] vertices = mesh.vertices;
+        Vector3[] normals = mesh.normals;
+        for (int i = 0; i < vertices.Length; i++)
+        {
+            vertices[i] = turn * vertices[i];
+        }
+
+        for (int i = 0; i < normals.Length; i++)
+        {
+            normals[i] = turn * normals[i];
+        }
+
+        mesh.vertices = vertices;
+        mesh.normals = normals;
+        mesh.RecalculateBounds();
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"BrushLook.Turn: {vertices.Length} vertices turned by {turn}, returns (line 2)");
+        }
     }
 
     // One copy of the placeholder's material with the atlas as colour; every renderer uses it. Maps of the club are
@@ -293,8 +322,8 @@ internal static class BrushLook
     private static void Matte(Material material)
     {
         SetFloat(material, "_Metallic", 0f);
-        SetFloat(material, "_Glossiness", 0.1f);
-        SetFloat(material, "_Smoothness", 0.1f);
+        SetFloat(material, "_Glossiness", Dullness);
+        SetFloat(material, "_Smoothness", Dullness);
         SetFloat(material, "_Cutoff", 0f);
         if (material.HasProperty("_EmissionColor"))
         {

@@ -18,18 +18,18 @@ public class CrystalLookRulesTests
         Assert.That(CrystalLookRules.Text(r.Value), Is.EqualTo(CrystalLookRules.Text(look)));
     }
 
-    [TestCase(-1f, 0.5f, 0.5f, 1f, 0.5f, 0.5f, 0f, 0.5f, 0.5f, 1f, 0.5f, 0.5f)]
-    [TestCase(0.5f, 2f, 0.5f, 1f, 0.5f, 0.5f, 0.5f, 1f, 0.5f, 1f, 0.5f, 0.5f)]
-    [TestCase(0.5f, 0.5f, 9f, 1f, 0.5f, 0.5f, 0.5f, 0.5f, 1f, 1f, 0.5f, 0.5f)]
-    [TestCase(0.5f, 0.5f, 0.5f, 9f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f, CrystalLookRules.MaxGlow, 0.5f, 0.5f)]
-    [TestCase(0.5f, 0.5f, 0.5f, 1f, -0.1f, 0.5f, 0.5f, 0.5f, 0.5f, 1f, 0f, 0.5f)]
-    [TestCase(0.5f, 0.5f, 0.5f, 1f, 0.5f, 1.5f, 0.5f, 0.5f, 0.5f, 1f, 0.5f, 1f)]
-    public void Decide_ValueOutsideItsRange_IsClampedAndSaysSo(float r, float g, float b, float glow, float opacity,
-        float reflection, float er, float eg, float eb, float eglow, float eopacity, float ereflection)
+    [TestCase(new[] { -1f, 0.5f, 0.5f, 1f, 0.5f, 0.5f }, new[] { 0f, 0.5f, 0.5f, 1f, 0.5f, 0.5f })]
+    [TestCase(new[] { 0.5f, 2f, 0.5f, 1f, 0.5f, 0.5f }, new[] { 0.5f, 1f, 0.5f, 1f, 0.5f, 0.5f })]
+    [TestCase(new[] { 0.5f, 0.5f, 9f, 1f, 0.5f, 0.5f }, new[] { 0.5f, 0.5f, 1f, 1f, 0.5f, 0.5f })]
+    [TestCase(new[] { 0.5f, 0.5f, 0.5f, 9f, 0.5f, 0.5f },
+        new[] { 0.5f, 0.5f, 0.5f, CrystalLookRules.MaxGlow, 0.5f, 0.5f })]
+    [TestCase(new[] { 0.5f, 0.5f, 0.5f, 1f, -0.1f, 0.5f }, new[] { 0.5f, 0.5f, 0.5f, 1f, 0f, 0.5f })]
+    [TestCase(new[] { 0.5f, 0.5f, 0.5f, 1f, 0.5f, 1.5f }, new[] { 0.5f, 0.5f, 0.5f, 1f, 0.5f, 1f })]
+    public void Decide_ValueOutsideItsRange_IsClampedAndSaysSo(float[] input, float[] output)
     {
-        OperationResponse<CrystalLook> response = CrystalLookRules.Decide(new CrystalLook(r, g, b, glow, opacity,
-            reflection));
-        var expected = new CrystalLook(er, eg, eb, eglow, eopacity, ereflection);
+        OperationResponse<CrystalLook> response = CrystalLookRules.Decide(new CrystalLook(input[0], input[1], input[2],
+            input[3], input[4], input[5]));
+        var expected = new CrystalLook(output[0], output[1], output[2], output[3], output[4], output[5]);
         Assert.That(response.Status, Is.EqualTo(ResponseStatus.Success));
         Assert.That(response.Reason, Is.EqualTo(CrystalLookRules.Clamped));
         Assert.That(CrystalLookRules.Text(response.Value), Is.EqualTo(CrystalLookRules.Text(expected)));
@@ -140,5 +140,18 @@ public class CrystalLookRulesTests
         OperationResponse<CrystalLook> r = CrystalLookRules.Read("NaN;1;1;1;1;1");
         Assert.That(r.Status, Is.EqualTo(ResponseStatus.Rejected));
         Assert.That(r.Reason, Is.EqualTo(CrystalLookRules.NotANumber));
+    }
+
+    [Test]
+    public void Equality_SameValues_AreEqualWithTheSameHash()
+    {
+        var a = new CrystalLook(0.2f, 0.4f, 0.6f, 1f, 0.5f, 0.7f);
+        var b = new CrystalLook(0.2f, 0.4f, 0.6f, 1f, 0.5f, 0.7f);
+        var other = new CrystalLook(0.2f, 0.4f, 0.6f, 1f, 0.5f, 0.8f);
+        Assert.That(a.Equals(b), Is.True);
+        Assert.That(a.Equals((object)b), Is.True);
+        Assert.That(a.GetHashCode(), Is.EqualTo(b.GetHashCode()));
+        Assert.That(a.Equals(other), Is.False);
+        Assert.That(a.Equals("text"), Is.False);
     }
 }

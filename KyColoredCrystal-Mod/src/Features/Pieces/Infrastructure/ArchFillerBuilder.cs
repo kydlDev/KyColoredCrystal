@@ -22,6 +22,8 @@ namespace KyColoredCrystal.Features.Pieces.Infrastructure;
 /// </summary>
 internal static class ArchFillerBuilder
 {
+    private const int Pair = ArchFillerRules.Pair;
+    private const int Corners = ArchFillerRules.Corners;
     private const string Holder = "New";
     private static readonly string[] MeshNodes = { "High", "Low" };
 
@@ -87,21 +89,21 @@ internal static class ArchFillerBuilder
     {
         float half = spec.HalfDepth * thickness / 100f;
         float[] p = spec.Outline;
-        int count = p.Length / 2;
+        int count = p.Length / Pair;
         int[] cap = ArchFillerRules.Triangulate(p);
         var vertices = new List<Vector3>();
         var triangles = new List<int>();
         for (int i = 0; i < count; i++)
         {
-            vertices.Add(new Vector3(p[i * 2], p[i * 2 + 1], -half)); // front cap
+            vertices.Add(new Vector3(p[i * Pair], p[i * Pair + 1], -half)); // front cap
         }
 
         for (int i = 0; i < count; i++)
         {
-            vertices.Add(new Vector3(p[i * 2], p[i * 2 + 1], half)); // back cap
+            vertices.Add(new Vector3(p[i * Pair], p[i * Pair + 1], half)); // back cap
         }
 
-        for (int t = 0; t < cap.Length; t += 3)
+        for (int t = 0; t < cap.Length; t += Corners)
         {
             // Unity draws clockwise triangles: the front cap (facing -z) is reversed, the back cap is not
             triangles.Add(cap[t]);
@@ -136,7 +138,7 @@ internal static class ArchFillerBuilder
         if (RuleLog.IsOn())
         {
             ModLog.Verbose($"ArchFillerBuilder.Extrude: {spec.Id} {thickness}% has {mesh.vertexCount} vertices, " +
-                           $"{cap.Length / 3} cap triangle(s), returns (line 131)");
+                           $"{cap.Length / Corners} cap triangle(s), returns (line 131)");
         }
 
         return mesh;
@@ -197,12 +199,12 @@ internal static class ArchFillerBuilder
             }
         }
 
-        int wanted = points.Length / 3;
+        int wanted = points.Length / Corners;
         for (int i = 0; i < wanted; i++)
         {
             Transform point = i < existing.Count ? existing[i] : Object.Instantiate(existing[0], root);
             point.gameObject.SetActive(true);
-            point.localPosition = new Vector3(points[i * 3], points[i * 3 + 1], points[i * 3 + 2]);
+            point.localPosition = new Vector3(points[i * Corners], points[i * Corners + 1], points[i * Corners + 2]);
         }
 
         for (int i = wanted; i < existing.Count; i++)

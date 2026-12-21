@@ -77,4 +77,16 @@ public class CrystalPieceRulesTests
             Assert.That(CrystalPieceRules.IsOwn("crystal_wall_1x1"), Is.False);
         }
     }
+
+    [Test]
+    public void PieceVariant_Equality_ComparesSizeAndThickness()
+    {
+        var a = new PieceVariant(2f, 50);
+        Assert.That(a.Equals(new PieceVariant(2f, 50)), Is.True);
+        Assert.That(a.Equals((object)new PieceVariant(2f, 50)), Is.True);
+        Assert.That(a.GetHashCode(), Is.EqualTo(new PieceVariant(2f, 50).GetHashCode()));
+        Assert.That(a.Equals(new PieceVariant(2f, 25)), Is.False);
+        Assert.That(a.Equals(new PieceVariant(3f, 50)), Is.False);
+        Assert.That(a.Equals("text"), Is.False);
+    }
 }

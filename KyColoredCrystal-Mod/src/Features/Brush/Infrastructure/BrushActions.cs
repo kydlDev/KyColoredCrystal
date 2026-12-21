@@ -93,6 +93,10 @@ internal static class BrushActions
         {
             note = "not a crystal piece";
         }
+        else
+        {
+            // nothing in view: the note stays "no piece"
+        }
 
         if (RuleLog.IsOn())
         {

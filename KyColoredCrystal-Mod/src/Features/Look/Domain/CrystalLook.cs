@@ -1,5 +1,6 @@
 // CrystalLook.cs - the per-piece look of a crystal item: colour, glow, opacity and reflection.
 
+using System;
 using KyColoredCrystal.Core;
 
 namespace KyColoredCrystal.Features.Look.Domain;
@@ -9,7 +10,7 @@ namespace KyColoredCrystal.Features.Look.Domain;
 ///     ZDO can store it. Colour channels, opacity and reflection are each in [0, 1], glow in [0,
 ///     <see cref="CrystalLookRules.MaxGlow" />]; the vanilla crystal wall is <see cref="CrystalLookRules.Vanilla" />.
 /// </summary>
-internal readonly struct CrystalLook
+internal readonly struct CrystalLook : IEquatable<CrystalLook>
 {
     internal CrystalLook(float red, float green, float blue, float glow, float opacity, float reflection)
     {
@@ -40,4 +41,38 @@ internal readonly struct CrystalLook
 
     /// <summary>Smoothness of the surface, 1 = mirror.</summary>
     internal float Reflection { get; }
+
+    /// <summary>Two looks are equal when their stored text is the same.</summary>
+    public bool Equals(CrystalLook other)
+    {
+        bool same = CrystalLookRules.Text(this) == CrystalLookRules.Text(other);
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"CrystalLook.Equals: returns {same} (line 1)");
+        }
+
+        return same;
+    }
+
+    public override bool Equals(object obj)
+    {
+        bool same = obj is CrystalLook other && Equals(other);
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"CrystalLook.Equals(object): returns {same} (line 2)");
+        }
+
+        return same;
+    }
+
+    public override int GetHashCode()
+    {
+        int hash = CrystalLookRules.Text(this).GetHashCode();
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"CrystalLook.GetHashCode: returns {hash} (line 3)");
+        }
+
+        return hash;
+    }
 }

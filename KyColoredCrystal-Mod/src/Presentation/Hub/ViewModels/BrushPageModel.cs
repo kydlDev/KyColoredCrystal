@@ -70,6 +70,10 @@ internal static class BrushPageModel
             ModSettings.BrushOpacity.Value = draft.Opacity;
             ModSettings.BrushReflection.Value = draft.Reflection;
         }
+        else
+        {
+            // an unknown section keeps the settings
+        }
 
         if (valid)
         {

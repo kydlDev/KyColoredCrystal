@@ -16,6 +16,8 @@ namespace KyColoredCrystal.Testing.TestHooks;
 /// </summary>
 internal static class PiecesTestHooks
 {
+    private const int BoxCorners = 8;
+
     /// "walls N of M, in hammer H": how many own walls the game knows, and how many the hammer lists.
     [TestHook("KyColoredCrystal.pieces.count")]
     private static string Count()
@@ -90,27 +92,23 @@ internal static class PiecesTestHooks
         int inHammer = 0;
         int inRegistry = 0;
         int icons = 0;
+        int total = 0;
         string mesh = "no mesh";
         string support = "none";
         PieceTable table = Hammer();
-        int total = 0;
         foreach (ArchSpec spec in ArchFillerRules.Specs())
         {
             foreach (int thickness in ArchFillerRules.Thicknesses)
             {
                 total++;
                 string name = ArchFillerRules.PrefabName(spec.Id, thickness);
-                GameObject prefab = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(name) : null;
-                Piece piece = prefab != null ? prefab.GetComponent<Piece>() : null;
-                known += prefab != null ? 1 : 0;
-                inHammer += table != null && prefab != null && table.m_pieces.Contains(prefab) ? 1 : 0;
-                inRegistry += KyItems.Find(name) != null ? 1 : 0;
-                icons += piece != null && piece.m_icon != null && piece.m_icon.name == name.ToLowerInvariant() ? 1 : 0;
-                if (spec.Id == "grausten_wall" && thickness == ArchFillerRules.Thicknesses[0] && prefab != null)
-                {
-                    mesh = MeshSize(prefab);
-                    support = Structure(name);
-                }
+                GameObject prefab = Prefab(name);
+                known += Count(prefab != null);
+                inHammer += Count(table != null && prefab != null && table.m_pieces.Contains(prefab));
+                inRegistry += Count(KyItems.Find(name) != null);
+                icons += Count(HasIcon(prefab, name));
+                mesh = IsReference(spec, thickness, prefab) ? MeshSize(prefab) : mesh;
+                support = IsReference(spec, thickness, prefab) ? Structure(name) : support;
             }
         }
 
@@ -118,6 +116,36 @@ internal static class PiecesTestHooks
                         $"{mesh}, support {support}";
         ModLog.Verbose($"PiecesTestHooks.Arches: {answer}, returns (line 80)");
         return answer;
+    }
+
+    private static GameObject Prefab(string name)
+    {
+        GameObject prefab = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(name) : null;
+        ModLog.Verbose($"PiecesTestHooks.Prefab: {name} found {prefab != null}, returns (line 1)");
+        return prefab;
+    }
+
+    private static int Count(bool condition)
+    {
+        int count = condition ? 1 : 0;
+        ModLog.Verbose($"PiecesTestHooks.Count: {condition}, returns {count} (line 2)");
+        return count;
+    }
+
+    private static bool HasIcon(GameObject prefab, string name)
+    {
+        Piece piece = prefab != null ? prefab.GetComponent<Piece>() : null;
+        bool has = piece != null && piece.m_icon != null && piece.m_icon.name == name.ToLowerInvariant();
+        ModLog.Verbose($"PiecesTestHooks.HasIcon: {name} {has}, returns (line 3)");
+        return has;
+    }
+
+    // The Grausten wall arch at full thickness is the one whose mesh and structure the test reads.
+    private static bool IsReference(ArchSpec spec, int thickness, GameObject prefab)
+    {
+        bool reference = spec.Id == "grausten_wall" && thickness == ArchFillerRules.Thicknesses[0] && prefab != null;
+        ModLog.Verbose($"PiecesTestHooks.IsReference: {spec.Id} {thickness}% {reference}, returns (line 4)");
+        return reference;
     }
 
     private static string MeshSize(GameObject prefab)
@@ -169,7 +197,7 @@ internal static class PiecesTestHooks
     {
         Vector3 half = collider.size * 0.5f;
         Bounds box = new(collider.transform.TransformPoint(collider.center), Vector3.zero);
-        for (int corner = 0; corner < 8; corner++)
+        for (int corner = 0; corner < BoxCorners; corner++)
         {
             Vector3 offset = new(
                 (corner & 1) == 0 ? -half.x : half.x,

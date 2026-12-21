@@ -24,7 +24,8 @@ internal sealed class ArchSpec
         SnapPoints = snapPoints;
         if (RuleLog.IsOn())
         {
-            RuleLog.Verbose($"ArchSpec: {id} {label}, {outline.Length / 2} outline point(s), returns (line 29)");
+            RuleLog.Verbose($"ArchSpec: {id} {label}, {outline.Length / ArchFillerRules.Pair} outline point(s), " +
+                            "returns (line 29)");
         }
     }
 
@@ -45,6 +46,12 @@ internal sealed class ArchSpec
 /// <summary>The arch fillers: which exist, what they are called and cost, and the triangles of their outline.</summary>
 internal static class ArchFillerRules
 {
+    /// Floats per outline point (x, y).
+    internal const int Pair = 2;
+
+    /// Floats per snap point (x, y, z) and corners per triangle.
+    internal const int Corners = 3;
+
     internal const string Prefix = "KY_arch";
     internal const string IdPrefix = "kycoloredcrystal:arch_";
     internal const string NameKey = "kycoloredcrystal_piece_arch";
@@ -169,11 +176,11 @@ internal static class ArchFillerRules
     internal static float Area(float[] outline)
     {
         float twice = 0f;
-        int count = outline.Length / 2;
+        int count = outline.Length / Pair;
         for (int i = 0; i < count; i++)
         {
             int next = (i + 1) % count;
-            twice += outline[i * 2] * outline[next * 2 + 1] - outline[next * 2] * outline[i * 2 + 1];
+            twice += outline[i * Pair] * outline[next * Pair + 1] - outline[next * Pair] * outline[i * Pair + 1];
         }
 
         float area = twice * 0.5f;
@@ -204,7 +211,7 @@ internal static class ArchFillerRules
     /// an empty array when the outline is not a simple polygon.
     internal static int[] Triangulate(float[] outline)
     {
-        int count = outline.Length / 2;
+        int count = outline.Length / Pair;
         var remaining = new List<int>();
         for (int i = 0; i < count; i++)
         {
@@ -213,20 +220,21 @@ internal static class ArchFillerRules
 
         var triangles = new List<int>();
         int guard = count * count;
-        while (remaining.Count > 3 && guard-- > 0)
+        while (remaining.Count > Corners && guard-- > 0)
         {
             ClipOneEar(outline, remaining, triangles);
         }
 
-        if (remaining.Count == 3)
+        if (remaining.Count == Corners)
         {
             triangles.AddRange(remaining);
         }
 
-        int[] result = remaining.Count == 3 ? triangles.ToArray() : Array.Empty<int>();
+        int[] result = remaining.Count == Corners ? triangles.ToArray() : Array.Empty<int>();
         if (RuleLog.IsOn())
         {
-            RuleLog.Verbose($"ArchFillerRules.Triangulate: {count} point(s), returns {result.Length / 3} triangle(s) " +
+            RuleLog.Verbose($"ArchFillerRules.Triangulate: {count} point(s), " +
+                            $"returns {result.Length / Corners} triangle(s) " +
                             "(line 166)");
         }
 
@@ -264,8 +272,8 @@ internal static class ArchFillerRules
 
     private static bool IsEar(float[] p, List<int> remaining, int a, int b, int c)
     {
-        float cross = (p[b * 2] - p[a * 2]) * (p[c * 2 + 1] - p[a * 2 + 1]) -
-                      (p[b * 2 + 1] - p[a * 2 + 1]) * (p[c * 2] - p[a * 2]);
+        float cross = (p[b * Pair] - p[a * Pair]) * (p[c * Pair + 1] - p[a * Pair + 1]) -
+                      (p[b * Pair + 1] - p[a * Pair + 1]) * (p[c * Pair] - p[a * Pair]);
         bool ear = cross > 0f;
         foreach (int other in remaining)
         {
@@ -293,8 +301,8 @@ internal static class ArchFillerRules
 
     private static float Side(float[] p, int point, int from, int to)
     {
-        float side = (p[to * 2] - p[from * 2]) * (p[point * 2 + 1] - p[from * 2 + 1]) -
-                     (p[to * 2 + 1] - p[from * 2 + 1]) * (p[point * 2] - p[from * 2]);
+        float side = (p[to * Pair] - p[from * Pair]) * (p[point * Pair + 1] - p[from * Pair + 1]) -
+                     (p[to * Pair + 1] - p[from * Pair + 1]) * (p[point * Pair] - p[from * Pair]);
         if (RuleLog.IsOn())
         {
             RuleLog.Verbose($"ArchFillerRules.Side: point {point} of edge {from}-{to} returns {side:0.####} (line 4)");

@@ -38,8 +38,7 @@ internal static class CrystalLookRules
             RuleLog.Verbose($"CrystalLookRules.Decide(requested={RuleLog.Shown(Text(requested))})");
         }
 
-        if (!IsNumber(requested.Red) || !IsNumber(requested.Green) || !IsNumber(requested.Blue) ||
-            !IsNumber(requested.Glow) || !IsNumber(requested.Opacity) || !IsNumber(requested.Reflection))
+        if (!AllNumbers(requested))
         {
             var notANumberResponse = OperationResponse<CrystalLook>.Rejected(NotANumber);
             if (RuleLog.IsOn())
@@ -193,6 +192,22 @@ internal static class CrystalLookRules
         }
 
         return role;
+    }
+
+    private static bool AllNumbers(CrystalLook look)
+    {
+        bool all = true;
+        foreach (float value in new[] { look.Red, look.Green, look.Blue, look.Glow, look.Opacity, look.Reflection })
+        {
+            all = all && IsNumber(value);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"CrystalLookRules.AllNumbers: returns {all} (line 1)");
+        }
+
+        return all;
     }
 
     private static bool IsNumber(float value)

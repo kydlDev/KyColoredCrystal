@@ -61,21 +61,10 @@ internal static class BrushTestHooks
             var parts = new List<string>();
             for (int i = 0; i < shader.GetPropertyCount(); i++)
             {
-                string name = shader.GetPropertyName(i);
-                ShaderPropertyType type = shader.GetPropertyType(i);
-                if (type == ShaderPropertyType.Color)
+                string part = Property(shader, material, i);
+                if (part != null)
                 {
-                    parts.Add($"{name}={material.GetColor(name)}");
-                }
-                else if (type == ShaderPropertyType.Float ||
-                         type == ShaderPropertyType.Range)
-                {
-                    parts.Add($"{name}={material.GetFloat(name):0.##}");
-                }
-                else if (type == ShaderPropertyType.Texture)
-                {
-                    Texture texture = material.GetTexture(name);
-                    parts.Add($"{name}={(texture != null ? texture.name : "-")}");
+                    parts.Add(part);
                 }
             }
 
@@ -84,6 +73,30 @@ internal static class BrushTestHooks
 
         ModLog.Verbose($"BrushTestHooks.MaterialInfo: {answer}, returns (line 52)");
         return answer;
+    }
+
+    // "name=value" of a colour, number or texture property of the material, null for the other kinds.
+    private static string Property(Shader shader, Material material, int index)
+    {
+        string name = shader.GetPropertyName(index);
+        string text = null;
+        switch (shader.GetPropertyType(index))
+        {
+            case ShaderPropertyType.Color:
+                text = $"{name}={material.GetColor(name)}";
+                break;
+            case ShaderPropertyType.Float:
+            case ShaderPropertyType.Range:
+                text = $"{name}={material.GetFloat(name):0.##}";
+                break;
+            case ShaderPropertyType.Texture:
+                Texture texture = material.GetTexture(name);
+                text = $"{name}={(texture != null ? texture.name : "-")}";
+                break;
+        }
+
+        ModLog.Verbose($"BrushTestHooks.Property: {name} {text}, returns (line 1)");
+        return text;
     }
 
     /// One GameProbe screen picture (the same as the PageUp key: lands in _testruns\ <session>
