@@ -29,8 +29,7 @@ namespace KyColoredCrystal.Ui
             // same kit
             var (window, body) = UiKit.Window(UiText.English("kycoloredcrystal_menu_title"), UiText.English(
                 "kycoloredcrystal_menu_footer"), () => Debug.Log("[MenuPreview] close pressed"));
-            body.Content.Add(ExampleTabView.Build(UiText.English, new ExamplePage(5f, 0f, 10f, v => UiLog.Verbose("Me" +
-                "nuPreview: example value " + v))));
+            body.Content.Add(BrushTabView.Build(UiText.English, new BrushPage()));
             root.Add(window);
             Debug.Log("[MenuPreview] KyColoredCrystal menu shown");
         }

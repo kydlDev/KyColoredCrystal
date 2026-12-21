@@ -69,7 +69,7 @@ internal static class InGameTests
               " " + CoreGuid + " is not loaded (this mod requires it)";
     }
 
-    /// The local player exists once a world is loaded (example of a World_ test; replace with the mod's own checks).
+    /// The local player exists once a world is loaded (a World_ check).
     internal static string World_PlayerPresent()
     {
         Player p = Player.m_localPlayer;

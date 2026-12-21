@@ -15,15 +15,7 @@ internal static class UiText
     {
         { "kycoloredcrystal_menu_title", "KyColoredCrystal" },
         { "kycoloredcrystal_menu_footer", "Esc to close" },
-        { "kycoloredcrystal_tab_example", "Example" },
         { "kycoloredcrystal_tab_settings", "Settings" },
-        { "kycoloredcrystal_tab_example_section", "Example" },
-        {
-            "kycoloredcrystal_tab_example_note",
-            "This is the starting tab of the mod in the KY hub (F6). Replace its " +
-            "content in ExampleTabView."
-        },
-        { "kycoloredcrystal_tab_example_slider", "Example value" },
         { "kycoloredcrystal_tab_brush", "Brush" },
         { "kycoloredcrystal_tab_brush_colour", "Colour" },
         { "kycoloredcrystal_tab_brush_glass", "Glass" },

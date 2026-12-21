@@ -3,7 +3,6 @@
 using BepInEx.Configuration;
 using KyColoredCrystal.Core;
 using KyColoredCrystal.Features.Brush.Infrastructure;
-using KyColoredCrystal.Features.Example.Infrastructure;
 using KyColoredCrystal.Features.Look.Infrastructure;
 using KyColoredCrystal.Features.Pieces.Infrastructure;
 using KyColoredCrystal.Presentation.Hub.Registration;
@@ -48,7 +47,6 @@ internal sealed class ModInstaller
     {
         Current = this;
         bool page = HubTabs.RegisterModPage(_config);
-        Add(new ExampleFeature(Deps));
         Add(new LookFeature());
         Add(new BrushFeature());
         Add(new PiecesFeature());

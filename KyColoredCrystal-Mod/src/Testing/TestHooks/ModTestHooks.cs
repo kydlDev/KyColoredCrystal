@@ -1,9 +1,6 @@
 // ModTestHooks.cs - the DrakesTestLab hooks of the KyColoredCrystal suite.
 
 using KyColoredCrystal.Bootstrap;
-using KyColoredCrystal.Features.Example.Infrastructure;
-using KyColoredCrystal.Presentation.Hub.Commands;
-using KyColoredCrystal.Presentation.Hub.Registration;
 using KydlCore.Common;
 using KydlCore.Features.Hub.Contracts;
 
@@ -45,30 +42,10 @@ internal static class ModTestHooks
         return ModInstaller.Current != null && ModInstaller.Current.Features.IsRunning(id);
     }
 
-    /// Is the example tab registered in the KY hub right now (no stale tab after the feature stops)?
-    [TestHook("KyColoredCrystal.exampleTab")]
-    private static bool ExampleTab()
+    /// Is this tab registered in the KY hub right now (no stale tab after its feature stops)?
+    [TestHook("KyColoredCrystal.hubTab")]
+    private static bool HubTab(string id)
     {
-        return KyHub.HasTab(Plugin.ModGuid, HubTabs.ExampleId);
-    }
-
-    /// EXAMPLE: the same path as the hub slider (dispatcher -> handler -> rules -> executor). Returns the response,
-    /// e.g. "Success: clamped into range".
-    [TestHook("KyColoredCrystal.example.set")]
-    private static string ExampleSet(double value)
-    {
-        if (ModInstaller.Current == null)
-        {
-            return "Failed: mod not installed";
-        }
-
-        return ExampleCommands.SetValue(ModInstaller.Current.Deps.Commands, (float)value).ToString();
-    }
-
-    /// EXAMPLE: the current value.
-    [TestHook("KyColoredCrystal.example.value")]
-    private static double ExampleValue()
-    {
-        return ExampleFeature.Instance != null ? ExampleFeature.Instance.Value : double.NaN;
+        return KyHub.HasTab(Plugin.ModGuid, id);
     }
 }

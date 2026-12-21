@@ -20,12 +20,11 @@ namespace KyColoredCrystal.Presentation.Hub.Registration;
 /// </summary>
 internal static class HubTabs
 {
-    internal const string ExampleId = "example", SettingsId = "settings", BrushId = "brush";
+    internal const string SettingsId = "settings", BrushId = "brush";
 
-    // the brush tab sits after the example tab and before the settings tab
+    // the brush tab comes first, the settings tab last
     private const int BrushOrder = 10;
 
-    // the example tab takes the default order 0 (first); the settings tab goes last
     private const int SettingsOrder = 100;
 
     /// Once from ModInstaller.Install: the mod's title and its settings tab. Expected outcome: the settings tab is
@@ -39,16 +38,6 @@ internal static class HubTabs
             SettingsOrder);
         ModLog.Verbose("HubTabs: title + settings tab " + (settings != null ? "registered" : "FAILED"));
         return settings != null;
-    }
-
-    /// The example feature's tab (its Start). `page` builds the view model each time the tab is opened. Expected
-    /// outcome: the tab is registered.
-    internal static bool AddExampleTab(Func<ExamplePage> page)
-    {
-        KyTab tab = KyHub.AddTab(Plugin.ModGuid, ExampleId, Loc.T("kycoloredcrystal_tab_example"),
-            () => ExampleTabView.Build(k => Loc.T(k), page()));
-        ModLog.Verbose("HubTabs: example tab " + (tab != null ? "registered" : "FAILED"));
-        return tab != null;
     }
 
     /// The brush feature's tab (its Start): colour wheel, opacity, reflection. Expected outcome: the tab is registered.
@@ -65,14 +54,6 @@ internal static class HubTabs
     {
         bool removed = RemoveTab(BrushId);
         ModLog.Verbose($"HubTabs.RemoveBrushTab: returns {removed} - tab={BrushId}");
-        return removed;
-    }
-
-    /// The example feature's Stop. Expected outcome: the tab is gone (true also when it was never there).
-    internal static bool RemoveExampleTab()
-    {
-        bool removed = RemoveTab(ExampleId);
-        ModLog.Verbose($"HubTabs.RemoveExampleTab: returns {removed} - tab={ExampleId}");
         return removed;
     }
 

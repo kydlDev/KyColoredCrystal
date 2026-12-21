@@ -51,10 +51,6 @@ internal static class ModSettings
     internal static readonly Tunable<float> BrushHandRotZ = new("Brush", "HandRotationZ", 0f, -180f, 180f,
         "Brush in hand: turn around the item's Z axis (degrees)");
 
-    internal static readonly Tunable<float> ExampleSpeed = new("Example", "ExampleSpeed", 1f, 0f, 10f,
-        "Example dev-only value (0-10, with a range as PROJECT_RULES 11 asks): replace or remove. Read it with " +
-        "ModSettings.ExampleSpeed.Value.");
-
     // [General]
     internal static ConfigEntry<bool> EnableMod { get; private set; }
 
