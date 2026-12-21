@@ -46,6 +46,7 @@ internal sealed class PiecesFeature : IFeature
         ModSettings.CrystalSupport.SettingChanged -= OnSupportChanged;
         ModSettings.CrystalSupport.SettingChanged += OnSupportChanged;
         KyPrefabs.WhenVanillaAvailable(Register);
+        ApplySupport(); // after Enable Mod was off and on again the walls follow the setting again
         ModLog.State("pieces feature", "stopped", "started", "the own walls are added when the game is ready");
         return Active;
     }
