@@ -1,5 +1,5 @@
 {
-  "name": "brush-visual",
+  "name": "visual-brush",
   "description": "Pictures for the user's approval (PROJECT_RULES 52, 42): the brush in the hand, a painted wall, the brush icon in the inventory",
   "timeout": 180,
   "steps": [

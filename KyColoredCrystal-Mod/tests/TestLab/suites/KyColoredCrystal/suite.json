@@ -24,11 +24,11 @@
     "config-text",
     "feature-toggle",
     "pieces",
-    "arch-visual",
+    "visual-arch-fillers",
     "brush-item",
     "brush-paint",
     "brush-tint",
-    "brush-visual",
+    "visual-brush",
     "example-command",
     "f6-shots"
   ]

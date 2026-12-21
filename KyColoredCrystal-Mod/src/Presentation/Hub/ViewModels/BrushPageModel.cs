@@ -23,8 +23,10 @@ internal static class BrushPageModel
     {
         var draft = new Draft
         {
-            Hex = ModSettings.BrushColor.Value, TintOnly = ModSettings.BrushPaintMode.Value == BrushMode.Tint,
-            TintStrength = ModSettings.BrushTint.Value, Opacity = ModSettings.BrushOpacity.Value,
+            Hex = ModSettings.BrushColor.Value,
+            TintOnly = ModSettings.BrushPaintMode.Value == BrushMode.Tint,
+            TintStrength = ModSettings.BrushTint.Value,
+            Opacity = ModSettings.BrushOpacity.Value,
             Reflection = ModSettings.BrushReflection.Value
         };
         if (RuleLog.IsOn())
@@ -35,11 +37,18 @@ internal static class BrushPageModel
 
         return new BrushPage
         {
-            Hex = draft.Hex, TintOnly = draft.TintOnly, TintStrength = draft.TintStrength, Opacity = draft.Opacity,
-            Reflection = draft.Reflection, OnHex = hex => draft.Hex = hex,
-            OnTintOnly = on => draft.TintOnly = on, OnTintStrength = v => draft.TintStrength = v,
-            OnOpacity = v => draft.Opacity = v, OnReflection = v => draft.Reflection = v,
-            OnPreview = section => Preview(draft, section), OnSave = section => Save(draft, section)
+            Hex = draft.Hex,
+            TintOnly = draft.TintOnly,
+            TintStrength = draft.TintStrength,
+            Opacity = draft.Opacity,
+            Reflection = draft.Reflection,
+            OnHex = hex => draft.Hex = hex,
+            OnTintOnly = on => draft.TintOnly = on,
+            OnTintStrength = v => draft.TintStrength = v,
+            OnOpacity = v => draft.Opacity = v,
+            OnReflection = v => draft.Reflection = v,
+            OnPreview = section => Preview(draft, section),
+            OnSave = section => Save(draft, section)
         };
     }
 

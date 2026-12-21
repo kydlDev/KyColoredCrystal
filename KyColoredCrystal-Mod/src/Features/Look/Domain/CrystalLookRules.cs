@@ -68,8 +68,7 @@ internal static class CrystalLookRules
     }
 
     /// Expected outcome: the look as text "r;g;b;glow;opacity;reflection" with invariant culture, the form the piece's
-    /// ZDO stores. Reading it back with <see cref="Read" />
-    /// gives the same look.
+    /// ZDO stores. Reading it back with Read gives the same look.
     internal static string Text(CrystalLook look)
     {
         string text = string.Join(Separator.ToString(), Number(look.Red), Number(look.Green), Number(look.Blue),

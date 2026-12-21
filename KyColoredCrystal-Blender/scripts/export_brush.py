@@ -4,7 +4,7 @@ import os
 
 import bpy
 
-ROOT = r"E:\Projects\Valheim\KyColoredCrystal\KyColoredCrystal-Blender"
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PATH = os.path.join(ROOT, "exports", "KyBrush.fbx")
 
 os.makedirs(os.path.dirname(PATH), exist_ok=True)

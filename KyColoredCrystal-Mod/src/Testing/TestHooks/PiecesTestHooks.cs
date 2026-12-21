@@ -124,8 +124,12 @@ internal static class PiecesTestHooks
     {
         MeshFilter filter = prefab.GetComponentInChildren<MeshFilter>(true);
         Transform glass = prefab.transform.Find("New/High");
-        Mesh mesh = glass != null ? glass.GetComponent<MeshFilter>().sharedMesh :
-            filter != null ? filter.sharedMesh : null;
+        Mesh mesh = filter != null ? filter.sharedMesh : null;
+        if (glass != null)
+        {
+            mesh = glass.GetComponent<MeshFilter>().sharedMesh;
+        }
+
         string text = mesh != null
             ? $"mesh {mesh.bounds.size.x:0.00} x {mesh.bounds.size.y:0.00} x {mesh.bounds.size.z:0.00}"
             : "no mesh";

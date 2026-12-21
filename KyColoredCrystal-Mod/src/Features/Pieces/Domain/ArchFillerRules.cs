@@ -236,58 +236,70 @@ internal static class ArchFillerRules
     private static void ClipOneEar(float[] p, List<int> remaining, List<int> triangles)
     {
         int n = remaining.Count;
-        for (int i = 0; i < n; i++)
+        int ear = -1;
+        for (int i = 0; i < n && ear < 0; i++)
         {
-            int a = remaining[(i + n - 1) % n];
-            int b = remaining[i];
-            int c = remaining[(i + 1) % n];
-            if (!IsEar(p, remaining, a, b, c))
-            {
-                continue;
-            }
-
-            triangles.Add(a);
-            triangles.Add(b);
-            triangles.Add(c);
-            remaining.RemoveAt(i);
-            return;
+            bool isEar = IsEar(p, remaining, remaining[(i + n - 1) % n], remaining[i], remaining[(i + 1) % n]);
+            ear = isEar ? i : -1;
         }
 
-        remaining.Add(remaining[0]); // not a simple polygon: stops the loop through the guard
-        remaining.RemoveAt(0);
+        if (ear >= 0)
+        {
+            triangles.Add(remaining[(ear + n - 1) % n]);
+            triangles.Add(remaining[ear]);
+            triangles.Add(remaining[(ear + 1) % n]);
+            remaining.RemoveAt(ear);
+        }
+        else
+        {
+            remaining.Add(remaining[0]); // not a simple polygon: stops the loop through the guard
+            remaining.RemoveAt(0);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"ArchFillerRules.ClipOneEar: ear at {ear}, {remaining.Count} point(s) left (line 1)");
+        }
     }
 
     private static bool IsEar(float[] p, List<int> remaining, int a, int b, int c)
     {
         float cross = (p[b * 2] - p[a * 2]) * (p[c * 2 + 1] - p[a * 2 + 1]) -
                       (p[b * 2 + 1] - p[a * 2 + 1]) * (p[c * 2] - p[a * 2]);
-        if (cross <= 0f)
-        {
-            return false;
-        }
-
+        bool ear = cross > 0f;
         foreach (int other in remaining)
         {
-            if (other != a && other != b && other != c && Inside(p, other, a, b, c))
-            {
-                return false;
-            }
+            ear = ear && (other == a || other == b || other == c || !Inside(p, other, a, b, c));
         }
 
-        return true;
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"ArchFillerRules.IsEar: corner {b} cross {cross:0.####}, returns {ear} (line 2)");
+        }
+
+        return ear;
     }
 
     private static bool Inside(float[] p, int point, int a, int b, int c)
     {
-        float d1 = Side(p, point, a, b);
-        float d2 = Side(p, point, b, c);
-        float d3 = Side(p, point, c, a);
-        return d1 >= 0f && d2 >= 0f && d3 >= 0f;
+        bool inside = Side(p, point, a, b) >= 0f && Side(p, point, b, c) >= 0f && Side(p, point, c, a) >= 0f;
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"ArchFillerRules.Inside: point {point} in triangle {a},{b},{c} returns {inside} (line 3)");
+        }
+
+        return inside;
     }
 
     private static float Side(float[] p, int point, int from, int to)
     {
-        return (p[to * 2] - p[from * 2]) * (p[point * 2 + 1] - p[from * 2 + 1]) -
-               (p[to * 2 + 1] - p[from * 2 + 1]) * (p[point * 2] - p[from * 2]);
+        float side = (p[to * 2] - p[from * 2]) * (p[point * 2 + 1] - p[from * 2 + 1]) -
+                     (p[to * 2 + 1] - p[from * 2 + 1]) * (p[point * 2] - p[from * 2]);
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"ArchFillerRules.Side: point {point} of edge {from}-{to} returns {side:0.####} (line 4)");
+        }
+
+        return side;
     }
 }

@@ -91,7 +91,7 @@ namespace KyColoredCrystal.EditorTools
             try
             {
                 float depth = VanillaDepth * thickness / 100f;
-                Vector3 center = new Vector3(0f, size * 0.5f, 0f);
+                Vector3 center = new(0f, size * 0.5f, 0f);
 
                 // the game's own glass mesh (from the vanilla crystal_wall_1x1, node "High": scale 1 x 1 x 0.3)
                 var glass = new GameObject("Glass");

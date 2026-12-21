@@ -105,7 +105,8 @@ internal sealed class ColourWheel
     {
         var texture = new Texture2D(Pixels, Pixels, TextureFormat.RGBA32, false)
         {
-            wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear
+            wrapMode = TextureWrapMode.Clamp,
+            filterMode = FilterMode.Bilinear
         };
         float radius = Pixels / 2f;
         var pixels = new Color32[Pixels * Pixels];

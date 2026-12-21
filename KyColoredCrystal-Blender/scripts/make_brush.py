@@ -14,7 +14,7 @@ import numpy as np
 
 WIDTH = 0.095  # width of the band and the bristle block (x)
 BEVEL = 0.0035  # rounding of the edges
-ROOT = r"E:\Projects\Valheim\KyColoredCrystal\KyColoredCrystal-Blender"
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ATLAS_PNG = os.path.join(ROOT, "textures", "ky_brush_atlas.png")
 SIZE = 128
 

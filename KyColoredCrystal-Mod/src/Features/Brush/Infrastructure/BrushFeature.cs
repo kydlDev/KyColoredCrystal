@@ -115,7 +115,7 @@ internal sealed class BrushFeature : IFeature
             if (drop != null)
             {
                 drop.m_itemData.m_shared.m_name = BrushRules.DisplayName;
-                drop.m_itemData.m_shared.m_description = "Paints crystal pieces. Attack paints the piece you look at.";
+                drop.m_itemData.m_shared.m_description = Loc.T("kycoloredcrystal_brush_description");
                 BrushLook.Apply(prefab);
                 bool ownIcon = BrushLook.SetIcon(drop);
                 ModLog.Verbose($"BrushFeature.Register: own inventory icon {ownIcon}");

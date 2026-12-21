@@ -47,8 +47,7 @@ internal static class BrushRules
     }
 
     /// Expected outcome: the look of the settings (Success), or Rejected(BadHex) for a colour that is not "#RRGGBB".
-    /// Opacity and reflection are clamped by <see cref="CrystalLookRules.Decide" />
-    /// ; glow stays vanilla.
+    /// Opacity and reflection are clamped by CrystalLookRules.Decide; glow stays vanilla.
     internal static OperationResponse<CrystalLook> LookOf(string hex, float opacity, float reflection)
     {
         var response = OperationResponse<CrystalLook>.Rejected(BadHex);
