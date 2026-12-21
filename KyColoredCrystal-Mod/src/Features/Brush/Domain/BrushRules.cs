@@ -26,6 +26,7 @@ internal static class BrushRules
     internal const string RecipeSection = "Recipe - KY Brush";
     internal const string PaintHint = "Paint the piece you look at";
     internal const string CopyHint = "Copy the colour of the piece you look at";
+    internal const string SetHint = "Switch between painting and set copy";
     internal const string LockedText = "kycoloredcrystal_brush_locked";
     internal const string BadHex = "colour is not #RRGGBB";
     internal const string Made = "look made from the brush settings";

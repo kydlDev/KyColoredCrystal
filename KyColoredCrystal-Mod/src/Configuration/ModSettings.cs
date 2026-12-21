@@ -73,6 +73,22 @@ internal static class ModSettings
     internal static ConfigEntry<float> BrushTint { get; private set; }
     internal static KyKey CopyColorKey { get; private set; }
 
+    internal static KyKey SetModeKey { get; private set; }
+
+    internal static KyKey SetConnectedKey { get; private set; }
+
+    internal static KyKey SetCarryKey { get; private set; }
+
+    internal static KyKey SetTurnLeftKey { get; private set; }
+
+    internal static KyKey SetTurnRightKey { get; private set; }
+
+    internal static KyKey SetMoreKey { get; private set; }
+
+    internal static KyKey SetFewerKey { get; private set; }
+
+    internal static KyKey SetDirectionKey { get; private set; }
+
     // [General]: the server's say over who may paint (admin-only entry, decided by the server)
     internal static ConfigEntry<bool> AllowPlayerPaint { get; private set; }
 
@@ -213,11 +229,38 @@ internal static class ModSettings
         CopyColorKey = KyKey.Bind(c, "General", "Brush copy colour key", new KeyboardShortcut(KeyCode.V),
                 "Copies the look of the crystal piece you look at into the brush settings (hold the brush)")
             .Context("brush");
-        object[] entries = { BrushColor, BrushOpacity, BrushReflection, CopyColorKey, BrushPaintMode, BrushTint };
+        SetModeKey = SetKey(c, "Set copy mode key", KeyCode.B,
+            "Switches the brush between painting and copying a set of crystal pieces (hold the brush)");
+        SetConnectedKey = SetKey(c, "Set copy connected key", KeyCode.H,
+            "Set copy: selects every crystal piece joined to the one you look at");
+        SetCarryKey = SetKey(c, "Set copy carry key", KeyCode.G,
+            "Set copy: picks up the selection as a preview; press again to go back to selecting");
+        SetTurnLeftKey = SetKey(c, "Set copy turn left key", KeyCode.LeftArrow, "Set copy: turns the preview left");
+        SetTurnRightKey = SetKey(c, "Set copy turn right key", KeyCode.RightArrow, "Set copy: turns the preview right");
+        SetMoreKey = SetKey(c, "Set copy more copies key", KeyCode.UpArrow, "Set copy: one more copy in the preview");
+        SetFewerKey = SetKey(c, "Set copy fewer copies key", KeyCode.DownArrow, "Set copy: one copy fewer");
+        SetDirectionKey = SetKey(c, "Set copy direction key", KeyCode.U,
+            "Set copy: copies go side by side or on top of each other");
+        object[] entries =
+        {
+            BrushColor, BrushOpacity, BrushReflection, CopyColorKey, BrushPaintMode, BrushTint, SetModeKey,
+            SetConnectedKey, SetCarryKey, SetTurnLeftKey, SetTurnRightKey, SetMoreKey, SetFewerKey, SetDirectionKey
+        };
         bool bound = Array.TrueForAll(entries, entry => entry != null);
         if (RuleLog.IsOn())
         {
             ModLog.Verbose($"ModSettings.BindBrush: returns {bound} (line 135)");
+        }
+
+        return bound;
+    }
+
+    private static KyKey SetKey(ConfigFile c, string name, KeyCode key, string description)
+    {
+        KyKey bound = KyKey.Bind(c, "General", name, new KeyboardShortcut(key), description).Context("brush");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"ModSettings.SetKey: bound '{name}' to {key}");
         }
 
         return bound;

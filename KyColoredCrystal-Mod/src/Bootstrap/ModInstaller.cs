@@ -5,6 +5,7 @@ using KyColoredCrystal.Core;
 using KyColoredCrystal.Features.Brush.Infrastructure;
 using KyColoredCrystal.Features.Look.Infrastructure;
 using KyColoredCrystal.Features.Pieces.Infrastructure;
+using KyColoredCrystal.Features.Sets.Infrastructure;
 using KyColoredCrystal.Presentation.Hub.Registration;
 using KydlCore.Common;
 using KydlCore.Core;
@@ -49,6 +50,7 @@ internal sealed class ModInstaller
         bool page = HubTabs.RegisterModPage(_config);
         Add(new LookFeature());
         Add(new BrushFeature());
+        Add(new SetFeature());
         Add(new PiecesFeature());
         bool started = Refresh();
         ModLog.Verbose("ModInstaller: installed " + Features.Count + " feature(s), hub page " + page + ", " +

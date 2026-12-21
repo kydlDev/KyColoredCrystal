@@ -48,7 +48,7 @@ public class SetRulesTests
     [Test]
     public void Cost_SumsPerItem_TimesTheCopies_AndNamesWhatIsMissing()
     {
-        var needs = new[]
+        KeyValuePair<string, int>[] needs = new[]
         {
             new KeyValuePair<string, int>("Crystal", 2), new KeyValuePair<string, int>("Wood", 1),
             new KeyValuePair<string, int>("Crystal", 1)
@@ -64,7 +64,7 @@ public class SetRulesTests
     [Test]
     public void Anchor_IsUnderTheMiddle_AndSizeIsTheBox()
     {
-        var points = new[] { new SetPoint(1f, 2f, 3f), new SetPoint(5f, 4f, -1f), new SetPoint(2f, 6f, 0f) };
+        SetPoint[] points = new[] { new SetPoint(1f, 2f, 3f), new SetPoint(5f, 4f, -1f), new SetPoint(2f, 6f, 0f) };
         SetPoint anchor = SetGeometry.Anchor(points);
         SetPoint size = SetGeometry.Size(points);
         Assert.That(anchor.ToString(), Is.EqualTo("(3, 2, 1)"));
@@ -106,8 +106,8 @@ public class SetRulesTests
     [Test]
     public void SnapShift_TakesTheClosestPairInRange()
     {
-        var moving = new[] { new SetPoint(0f, 0f, 0f), new SetPoint(1f, 0f, 0f) };
-        var fixedPoints = new[] { new SetPoint(0f, 0.4f, 0f), new SetPoint(1f, 0.2f, 0f) };
+        SetPoint[] moving = new[] { new SetPoint(0f, 0f, 0f), new SetPoint(1f, 0f, 0f) };
+        SetPoint[] fixedPoints = new[] { new SetPoint(0f, 0.4f, 0f), new SetPoint(1f, 0.2f, 0f) };
         Assert.That(SetGeometry.SnapShift(moving, fixedPoints, 0.5f).ToString(), Is.EqualTo("(0, 0.2, 0)"));
         Assert.That(SetGeometry.SnapShift(moving, fixedPoints, 0.1f).ToString(), Is.EqualTo("(0, 0, 0)"));
     }

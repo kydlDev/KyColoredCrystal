@@ -6,6 +6,7 @@ using KyColoredCrystal.Bootstrap;
 using KyColoredCrystal.Configuration;
 using KyColoredCrystal.Core;
 using KyColoredCrystal.Features.Brush.Domain;
+using KyColoredCrystal.Features.Sets.Infrastructure;
 using KyColoredCrystal.Presentation.Hub.Registration;
 using KyColoredCrystal.Presentation.Hub.ViewModels;
 using KydlCore.Common;
@@ -73,7 +74,10 @@ internal sealed class BrushFeature : IFeature
             if (BrushRules.StrokeDue(Time.time, _lastStroke, StrokeSeconds))
             {
                 _lastStroke = Time.time;
-                BrushActions.Paint(BrushActions.LookedAt());
+                if (!SetFeature.Active || !SetMode.Attack(Player.m_localPlayer))
+                {
+                    BrushActions.Paint(BrushActions.LookedAt());
+                }
             }
 
             allow = false;
@@ -91,8 +95,13 @@ internal sealed class BrushFeature : IFeature
     internal static void OnPlayerUpdate(Player player)
     {
         bool copied = false;
+        if (Active && player == Player.m_localPlayer && SetFeature.Active)
+        {
+            SetMode.Update(player);
+        }
+
         if (Active && player == Player.m_localPlayer && ModSettings.CopyColorKey.Pressed() &&
-            BrushActions.Holds(player))
+            BrushActions.Holds(player) && !SetMode.On)
         {
             copied = BrushActions.Copy(BrushActions.LookedAt());
         }
@@ -147,7 +156,8 @@ internal sealed class BrushFeature : IFeature
     {
         bool added = KyKeyHints.Add(BrushRules.ItemPrefab,
             new KyKeyHint { Button = "Attack", GamepadButton = "Attack", Hint = BrushRules.PaintHint },
-            new KyKeyHint { Shortcut = ModSettings.CopyColorKey, Hint = BrushRules.CopyHint });
+            new KyKeyHint { Shortcut = ModSettings.CopyColorKey, Hint = BrushRules.CopyHint },
+            new KyKeyHint { Shortcut = ModSettings.SetModeKey, Hint = BrushRules.SetHint });
         if (RuleLog.IsOn())
         {
             ModLog.Verbose($"BrushFeature.AddKeyHints: returns {added} (line 150)");

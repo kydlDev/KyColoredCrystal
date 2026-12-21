@@ -86,13 +86,12 @@ internal static class SetGeometry
         return difference;
     }
 
-    /// Expected outcome: the offset of repeat number <paramref name="index" /> (0 = the first copy, no offset). The
-    /// copies stand side by side along the set's own longest horizontal axis, or on top of each other.
+    /// Expected outcome: the offset of copy "index" (0 = no offset): side by side along the set's longest side, or up.
     internal static SetPoint RepeatOffset(SetPoint size, int index, bool upwards)
     {
         float wide = size.X >= size.Z ? size.X : 0f;
         float deep = size.X >= size.Z ? 0f : size.Z;
-        var step = upwards ? new SetPoint(0f, size.Y, 0f) : new SetPoint(wide, 0f, deep);
+        SetPoint step = upwards ? new SetPoint(0f, size.Y, 0f) : new SetPoint(wide, 0f, deep);
         var offset = new SetPoint(step.X * index, step.Y * index, step.Z * index);
         if (RuleLog.IsOn())
         {
@@ -102,8 +101,7 @@ internal static class SetGeometry
         return offset;
     }
 
-    /// Expected outcome: the shift that puts the closest moving snap point onto a fixed one, or (0, 0, 0) when no pair
-    /// is nearer than <paramref name="range" />.
+    /// Expected outcome: the shift that puts the closest moving point onto a fixed one; none when no pair is in range.
     internal static SetPoint SnapShift(IReadOnlyList<SetPoint> moving, IReadOnlyList<SetPoint> fixedPoints,
         float range)
     {
@@ -131,8 +129,7 @@ internal static class SetGeometry
         return shift;
     }
 
-    /// Expected outcome: the indices of every piece joined to <paramref name="start" /> through touching snap points
-    /// (the start included), at most <paramref name="max" />.
+    /// Expected outcome: the pieces joined to the start one through touching snap points, at most max.
     internal static List<int> Connected(IReadOnlyList<IReadOnlyList<SetPoint>> pieces, int start, int max)
     {
         var found = new List<int>();
