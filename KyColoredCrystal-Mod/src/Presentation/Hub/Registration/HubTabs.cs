@@ -21,18 +21,20 @@ namespace KyColoredCrystal.Presentation.Hub.Registration;
 internal static class HubTabs
 {
     internal const string SettingsId = "settings", BrushId = "brush";
-
-    // the brush tab comes first, the settings tab last
-    private const int BrushOrder = 10;
+    private const string BrushGroup = "Brush", AdminGroup = "Admin";
 
     private const int SettingsOrder = 100;
+
+    /// True while the brush page is registered (test hooks).
+    internal static bool HasBrushPage { get; private set; }
 
     /// Once from ModInstaller.Install: the mod's title and its settings tab. Expected outcome: the settings tab is
     /// registered.
     internal static bool RegisterModPage(ConfigFile config)
     {
         KyHub.SetModTitle(Plugin.ModGuid, Plugin.ModName);
-        KyConfigText.RegisterTabs("Settings", "Brush"); // the tab title is translatable through English.json (1.3.0)
+        KyConfigText.RegisterTabs("Settings", BrushGroup, AdminGroup); // tab titles come from English.json (1.3.0)
+        KyHub.SetGroupVisible(Plugin.ModGuid, AdminGroup, AdminTabShown);
         KyTab settings = KyHub.AddTab(Plugin.ModGuid, SettingsId, Loc.T("kycoloredcrystal_tab_settings"),
             () => KyHub.ConfigEntries(config),
             SettingsOrder);
@@ -40,21 +42,31 @@ internal static class HubTabs
         return settings != null;
     }
 
-    /// The brush feature's tab (its Start): colour wheel, opacity, reflection. Expected outcome: the tab is registered.
+    /// The brush feature's page (its Start): the colour wheel, tint and glass sit at the top of the "Brush" category
+    /// tab of the settings, so there is one Brush tab. Expected outcome: the page is registered.
     internal static bool AddBrushTab(Func<BrushPage> page)
     {
-        KyTab tab = KyHub.AddTab(Plugin.ModGuid, BrushId, Loc.T("kycoloredcrystal_tab_brush"),
-            () => BrushTabView.Build(k => Loc.T(k), page()), BrushOrder);
-        ModLog.Verbose("HubTabs: brush tab " + (tab != null ? "registered" : "FAILED"));
-        return tab != null;
+        HasBrushPage = KyHub.SetGroupPanel(Plugin.ModGuid, BrushGroup,
+            () => BrushTabView.Build(k => Loc.T(k), page()), null, true);
+        ModLog.Verbose("HubTabs: brush page " + (HasBrushPage ? "registered" : "FAILED"));
+        return HasBrushPage;
     }
 
-    /// The brush feature's Stop. Expected outcome: the tab is gone (true also when it was never there).
+    /// The brush feature's Stop. Expected outcome: the page is gone (true also when it was never there).
     internal static bool RemoveBrushTab()
     {
-        bool removed = RemoveTab(BrushId);
-        ModLog.Verbose($"HubTabs.RemoveBrushTab: returns {removed} - tab={BrushId}");
-        return removed;
+        bool removed = KyHub.RemoveGroupPanel(Plugin.ModGuid, BrushGroup);
+        HasBrushPage = false;
+        ModLog.Verbose($"HubTabs.RemoveBrushTab: page removed {removed}");
+        return !HasBrushPage;
+    }
+
+    /// The "Admin" category tab is left out for players of a server who are not its admins.
+    private static bool AdminTabShown()
+    {
+        bool shown = ZNet.instance == null || KyAdmin.IsLocalAdmin;
+        ModLog.Verbose($"HubTabs.AdminTabShown: returns {shown}");
+        return shown;
     }
 
     /// Mod unload: every tab of this mod is removed. Expected outcome: the settings tab is gone.

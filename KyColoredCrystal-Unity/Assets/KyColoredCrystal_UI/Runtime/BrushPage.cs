@@ -18,6 +18,8 @@ internal sealed class BrushPage
     internal float TintStrength { get; set; }
     internal float Opacity { get; set; }
     internal float Reflection { get; set; }
+    internal bool ShowOpacity { get; set; } = true;
+    internal bool ShowReflection { get; set; } = true;
     internal Action<string> OnHex { get; set; } = _ => { };
     internal Action<bool> OnTintOnly { get; set; } = _ => { };
     internal Action<float> OnTintStrength { get; set; } = _ => { };

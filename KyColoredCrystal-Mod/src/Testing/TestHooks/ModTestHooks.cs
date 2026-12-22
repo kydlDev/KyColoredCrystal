@@ -1,6 +1,7 @@
 // ModTestHooks.cs - the DrakesTestLab hooks of the KyColoredCrystal suite.
 
 using KyColoredCrystal.Bootstrap;
+using KyColoredCrystal.Presentation.Hub.Registration;
 using KydlCore.Common;
 using KydlCore.Features.Hub.Contracts;
 
@@ -46,6 +47,6 @@ internal static class ModTestHooks
     [TestHook("KyColoredCrystal.hubTab")]
     private static bool HubTab(string id)
     {
-        return KyHub.HasTab(Plugin.ModGuid, id);
+        return id == HubTabs.BrushId ? HubTabs.HasBrushPage : KyHub.HasTab(Plugin.ModGuid, id);
     }
 }

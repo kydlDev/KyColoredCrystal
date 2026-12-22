@@ -23,7 +23,7 @@ internal static class BrushRules
     internal const string Wood = "Wood";
     internal const int LeatherScrapsCount = 2;
     internal const int WoodCount = 2;
-    internal const string RecipeSection = "Recipe - KY Brush";
+    internal const string RecipeSection = "Admin - KY Brush recipe";
     internal const string PaintHint = "Paint the piece you look at";
     internal const string CopyHint = "Copy the colour of the piece you look at";
     internal const string SetHint = "Switch between painting and set copy";
@@ -95,6 +95,20 @@ internal static class BrushRules
         }
 
         return mixed;
+    }
+
+    /// Expected outcome: the stroke result, with the piece's own opacity / reflection where its switch is off.
+    internal static CrystalLook Keep(CrystalLook result, CrystalLook own, bool opacity, bool reflection)
+    {
+        var kept = new CrystalLook(result.Red, result.Green, result.Blue, result.Glow,
+            opacity ? result.Opacity : own.Opacity, reflection ? result.Reflection : own.Reflection);
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"BrushRules.Keep(opacity={opacity}, reflection={reflection}): returns " +
+                            $"{CrystalLookRules.Text(kept)}");
+        }
+
+        return kept;
     }
 
     /// Expected outcome: true when this player may paint: the server allows players to, or the player is an admin.

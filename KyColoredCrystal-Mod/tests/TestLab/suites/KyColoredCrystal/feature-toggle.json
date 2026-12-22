@@ -56,8 +56,8 @@
       "args": {
         "mod": "com.kydldev.KyColoredCrystal"
       },
-      "notContains": "brush",
-      "label": "hub lists no brush tab"
+      "contains": "settings",
+      "label": "the settings tab stays"
     },
     {
       "do": "setConfig",
@@ -87,6 +87,7 @@
     { "do": "cleanArena" }
   ],
   "asserts": [
+    { "check": "noErrors", "source": "Unity Log" },
     { "check": "hook", "name": "kc.errorsThisTest", "expect": "errors 0" },
     {
       "check": "noErrors",

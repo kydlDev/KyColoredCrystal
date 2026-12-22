@@ -4,7 +4,7 @@
   "timeout": 120,
   "steps": [
     { "do": "hook", "name": "KyColoredCrystal.arena", "contains": "arena at", "label": "start on the arena spot" },
-    { "do": "setConfig", "values": { "General/Colour": "#33AAFF" } },
+    { "do": "setConfig", "values": { "Brush/Colour": "#33AAFF" } },
     { "do": "spawn", "prefab": "Piece_grausten_wall_arch", "dx": 1.5, "dz": 3.5, "as": "arch" },
     { "do": "spawn", "prefab": "KY_arch_grausten_wall", "dx": 1.5, "dz": 3.5, "as": "filler" },
     { "do": "spawn", "prefab": "Piece_grausten_wall_arch", "dx": 5, "dz": 3.5, "as": "arch2" },
@@ -42,6 +42,7 @@
     { "do": "cleanArena" }
   ],
   "asserts": [
+    { "check": "noErrors", "source": "Unity Log" },
     { "check": "hook", "name": "kc.errorsThisTest", "expect": "errors 0" },
     { "check": "noErrors", "source": "KyColoredCrystal" },
     { "check": "noErrors", "source": "KydlCore" }

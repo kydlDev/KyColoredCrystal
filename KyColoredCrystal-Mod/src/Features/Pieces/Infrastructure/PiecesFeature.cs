@@ -3,6 +3,7 @@
 
 using System;
 using System.Collections.Generic;
+using HarmonyLib;
 using KyColoredCrystal.Configuration;
 using KyColoredCrystal.Core;
 using KyColoredCrystal.Features.Pieces.Domain;
@@ -22,6 +23,7 @@ internal sealed class PiecesFeature : IFeature
 {
     internal const string FeatureId = "pieces";
     private static readonly List<GameObject> Walls = new();
+    private static readonly List<GameObject> Arches = new();
     private static bool _registered;
 
     internal static bool Active { get; private set; }
@@ -45,6 +47,8 @@ internal sealed class PiecesFeature : IFeature
         Active = true;
         ModSettings.CrystalSupport.SettingChanged -= OnSupportChanged;
         ModSettings.CrystalSupport.SettingChanged += OnSupportChanged;
+        ModSettings.EnableArchFillers.SettingChanged -= OnArchSwitchChanged;
+        ModSettings.EnableArchFillers.SettingChanged += OnArchSwitchChanged;
         KyPrefabs.WhenVanillaAvailable(Register);
         ApplySupport(); // after Enable Mod was off and on again the walls follow the setting again
         ModLog.State("pieces feature", "stopped", "started", "the own walls are added when the game is ready");
@@ -55,6 +59,7 @@ internal sealed class PiecesFeature : IFeature
     {
         Active = false;
         ModSettings.CrystalSupport.SettingChanged -= OnSupportChanged;
+        ModSettings.EnableArchFillers.SettingChanged -= OnArchSwitchChanged;
         ApplySupport();
         ModLog.State("pieces feature", "started", "stopped", "the own walls stay registered until the game restarts");
         return !Active;
@@ -99,6 +104,7 @@ internal sealed class PiecesFeature : IFeature
             }
 
             ApplySupport();
+            ApplyArchSwitch();
             _registered = failed.Count == 0;
             if (failed.Count > 0)
             {
@@ -130,6 +136,7 @@ internal sealed class PiecesFeature : IFeature
                 }
 
                 Walls.Add(prefab);
+                Arches.Add(prefab);
                 KyResult result = KyItems.Contribute(ArchFillerBuilder.Contribution(prefab, spec, thickness));
                 accepted += result.Accepted ? 1 : 0;
                 if (!result.Accepted)
@@ -146,6 +153,37 @@ internal sealed class PiecesFeature : IFeature
         }
 
         return (accepted, total);
+    }
+
+    private static void OnArchSwitchChanged(object sender, EventArgs e)
+    {
+        int changed = ApplyArchSwitch();
+        ModLog.Verbose($"PiecesFeature.OnArchSwitchChanged: {changed} filler(s) follow the setting");
+    }
+
+    // Off: the hammer leaves the fillers out of its build menu (placed ones stay). Returns how many were set.
+    private static int ApplyArchSwitch()
+    {
+        bool on = ModSettings.EnableArchFillers.Value;
+        int set = 0;
+        foreach (GameObject prefab in Arches)
+        {
+            Piece piece = prefab != null ? prefab.GetComponent<Piece>() : null;
+            if (piece != null)
+            {
+                piece.m_enabled = on;
+                set++;
+            }
+        }
+
+        Player player = Player.m_localPlayer;
+        if (player != null)
+        {
+            AccessTools.Method(typeof(Player), "UpdateAvailablePiecesList").Invoke(player, null);
+        }
+
+        ModLog.Verbose($"PiecesFeature.ApplyArchSwitch: on={on}, returns {set}");
+        return set;
     }
 
     private static void OnSupportChanged(object sender, EventArgs e)

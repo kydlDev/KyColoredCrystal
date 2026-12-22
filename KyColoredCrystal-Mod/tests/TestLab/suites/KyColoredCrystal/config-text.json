@@ -52,6 +52,7 @@
     }
   ],
   "asserts": [
+    { "check": "noErrors", "source": "Unity Log" },
     {
       "check": "hook",
       "name": "kc.errorsThisTest",

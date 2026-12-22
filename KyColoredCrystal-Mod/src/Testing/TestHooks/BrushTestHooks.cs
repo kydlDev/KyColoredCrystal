@@ -23,7 +23,7 @@ namespace KyColoredCrystal.Testing.TestHooks;
 /// </summary>
 internal static class BrushTestHooks
 {
-    /// How many settings the brush recipe page ("Recipe - KY Brush") holds: station, level, amount, resources = 4.
+    /// How many brush recipe settings the Admin category holds: station, level, amount, resources = 4.
     [TestHook("KyColoredCrystal.brush.recipeSettings")]
     private static int RecipeSettings()
     {

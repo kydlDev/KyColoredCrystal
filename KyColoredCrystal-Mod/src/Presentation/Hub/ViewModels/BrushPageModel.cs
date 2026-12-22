@@ -42,6 +42,8 @@ internal static class BrushPageModel
             TintStrength = draft.TintStrength,
             Opacity = draft.Opacity,
             Reflection = draft.Reflection,
+            ShowOpacity = ModSettings.EnableOpacity.Value,
+            ShowReflection = ModSettings.EnableReflection.Value,
             OnHex = hex => draft.Hex = hex,
             OnTintOnly = on => draft.TintOnly = on,
             OnTintStrength = v => draft.TintStrength = v,
@@ -109,7 +111,8 @@ internal static class BrushPageModel
                 strength = draft.TintStrength;
             }
 
-            shown = BrushPreview.Show(BrushRules.Mix(own, brush.Value, mode, strength));
+            shown = BrushPreview.Show(BrushRules.Keep(BrushRules.Mix(own, brush.Value, mode, strength), own,
+                ModSettings.EnableOpacity.Value, ModSettings.EnableReflection.Value));
         }
 
         if (!shown)

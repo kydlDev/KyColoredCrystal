@@ -19,7 +19,7 @@ internal sealed class SetFeature : IFeature
 
     public bool IsEnabled()
     {
-        bool enabled = ModSettings.FeatureOn(null);
+        bool enabled = ModSettings.FeatureOn(ModSettings.EnableCopyPaste);
         if (ModLog.IsDue("SetFeature.IsEnabled", RuleLog.DetailSeconds))
         {
             ModLog.Every("SetFeature.IsEnabled", RuleLog.DetailSeconds, $"SetFeature.IsEnabled: returns {enabled}");
@@ -31,6 +31,7 @@ internal sealed class SetFeature : IFeature
     public bool Start()
     {
         Active = true;
+        KyKeyHints.Redraw(); // the set copy row of the brush hints shows again
         ModLog.State("set copy feature", "stopped", "started", "the KY Brush can copy sets of crystal pieces");
         return Active;
     }
@@ -39,6 +40,7 @@ internal sealed class SetFeature : IFeature
     {
         SetMode.Leave();
         Active = false;
+        KyKeyHints.Redraw();
         ModLog.State("set copy feature", "started", "stopped", "selection and preview dropped");
         return !Active;
     }

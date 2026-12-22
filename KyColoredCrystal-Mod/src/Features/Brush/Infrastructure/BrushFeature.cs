@@ -157,7 +157,12 @@ internal sealed class BrushFeature : IFeature
         bool added = KyKeyHints.Add(BrushRules.ItemPrefab,
             new KyKeyHint { Button = "Attack", GamepadButton = "Attack", Hint = BrushRules.PaintHint },
             new KyKeyHint { Shortcut = ModSettings.CopyColorKey, Hint = BrushRules.CopyHint },
-            new KyKeyHint { Shortcut = ModSettings.SetModeKey, Hint = BrushRules.SetHint });
+            new KyKeyHint
+            {
+                Shortcut = ModSettings.SetModeKey,
+                Hint = BrushRules.SetHint,
+                Visible = () => SetFeature.Active
+            });
         if (RuleLog.IsOn())
         {
             ModLog.Verbose($"BrushFeature.AddKeyHints: returns {added} (line 150)");

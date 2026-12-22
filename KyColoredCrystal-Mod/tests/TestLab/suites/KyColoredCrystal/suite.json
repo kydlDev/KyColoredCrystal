@@ -8,12 +8,18 @@
   "configOverrides": [
     { "guid": "com.kydldev.KyColoredCrystal", "section": "General", "key": "Enable Mod", "value": "true" },
     { "guid": "com.kydldev.KyColoredCrystal", "section": "DebugLog", "key": "Enable", "value": "true" },
-    { "guid": "com.kydldev.KyColoredCrystal", "section": "General", "key": "Colour", "value": "#FFFFFF" },
-    { "guid": "com.kydldev.KyColoredCrystal", "section": "General", "key": "Opacity", "value": "0.376" },
-    { "guid": "com.kydldev.KyColoredCrystal", "section": "General", "key": "Reflection", "value": "0.9" },
-    { "guid": "com.kydldev.KyColoredCrystal", "section": "General", "key": "Paint mode", "value": "Replace" },
-    { "guid": "com.kydldev.KyColoredCrystal", "section": "General", "key": "Tint strength", "value": "0.35" },
-    { "guid": "com.kydldev.KyColoredCrystal", "section": "General", "key": "Players can change designs", "value": "true" },
+    { "guid": "com.kydldev.KyColoredCrystal", "section": "General", "key": "Enable Arch Fillers", "value": "true" },
+    { "guid": "com.kydldev.KyColoredCrystal", "section": "General", "key": "Enable Copy-Paste", "value": "true" },
+    { "guid": "com.kydldev.KyColoredCrystal", "section": "General", "key": "Enable Textures", "value": "true" },
+    { "guid": "com.kydldev.KyColoredCrystal", "section": "General", "key": "Enable Opacity Adjustments", "value": "true" },
+    { "guid": "com.kydldev.KyColoredCrystal", "section": "General", "key": "Enable Reflection Adjustments", "value": "true" },
+    { "guid": "com.kydldev.KyColoredCrystal", "section": "Brush", "key": "Colour", "value": "#FFFFFF" },
+    { "guid": "com.kydldev.KyColoredCrystal", "section": "Brush", "key": "Colour RGB code", "value": "255, 255, 255" },
+    { "guid": "com.kydldev.KyColoredCrystal", "section": "Brush", "key": "Opacity", "value": "0.376" },
+    { "guid": "com.kydldev.KyColoredCrystal", "section": "Brush", "key": "Reflection", "value": "0.9" },
+    { "guid": "com.kydldev.KyColoredCrystal", "section": "Brush", "key": "Paint Mode", "value": "Replace" },
+    { "guid": "com.kydldev.KyColoredCrystal", "section": "Brush", "key": "Tint Strength", "value": "0.35" },
+    { "guid": "com.kydldev.KyColoredCrystal", "section": "Admin", "key": "Players can change designs", "value": "true" },
     { "guid": "com.kydldev.KyColoredCrystal", "section": "General", "key": "Crystal walls bear weight", "value": "true" }
   ],
   "setup": { "timeOfDay": 0.5, "freezeTime": 1, "god": 1, "hideUnlockPopups": 1 },
@@ -23,6 +29,7 @@
     "hub-page",
     "config-text",
     "feature-toggle",
+    "config-switches",
     "pieces",
     "visual-arch-fillers",
     "brush-item",
@@ -30,6 +37,7 @@
     "brush-tint",
     "set-copy",
     "visual-brush",
+    "visual-sets",
     "f6-shots"
   ]
 }

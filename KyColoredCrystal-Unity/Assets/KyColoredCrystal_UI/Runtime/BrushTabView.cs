@@ -47,15 +47,33 @@ internal static class BrushTabView
             UiControls.Slider(0f, 1f, page.TintStrength, SliderFormat, page.OnTintStrength)));
         c.Add(Buttons(text, page, BrushPage.Tint));
 
-        c.Add(UiControls.Heading(text("kycoloredcrystal_tab_brush_glass")));
-        c.Add(UiControls.Row(text("kycoloredcrystal_tab_brush_opacity"),
-            UiControls.Slider(0f, 1f, page.Opacity, SliderFormat, page.OnOpacity)));
-        c.Add(UiControls.Row(text("kycoloredcrystal_tab_brush_reflection"),
-            UiControls.Slider(0f, 1f, page.Reflection, SliderFormat, page.OnReflection)));
-        c.Add(Buttons(text, page, BrushPage.Glass));
+        if (page.ShowOpacity || page.ShowReflection)
+        {
+            AddGlass(c, text, page);
+        }
+
         c.Add(UiControls.Note(text("kycoloredcrystal_tab_brush_note")));
         UiLog.Verbose("BrushTabView: built");
         return c;
+    }
+
+    private static void AddGlass(VisualElement c, Func<string, string> text, BrushPage page)
+    {
+        c.Add(UiControls.Heading(text("kycoloredcrystal_tab_brush_glass")));
+        if (page.ShowOpacity)
+        {
+            c.Add(UiControls.Row(text("kycoloredcrystal_tab_brush_opacity"),
+                UiControls.Slider(0f, 1f, page.Opacity, SliderFormat, page.OnOpacity)));
+        }
+
+        if (page.ShowReflection)
+        {
+            c.Add(UiControls.Row(text("kycoloredcrystal_tab_brush_reflection"),
+                UiControls.Slider(0f, 1f, page.Reflection, SliderFormat, page.OnReflection)));
+        }
+
+        c.Add(Buttons(text, page, BrushPage.Glass));
+        UiLog.Verbose("BrushTabView.AddGlass: built");
     }
 
     private static VisualElement Buttons(Func<string, string> text, BrushPage page, string section)

@@ -68,4 +68,18 @@ public class BrushRulesTests
         CrystalLook look = BrushRules.LookOf(hex, 0.4f, 0.4f).Value;
         Assert.That(BrushRules.HexOf(look), Is.EqualTo(hex));
     }
+
+    [TestCase(true, true, 1f, 1f)]
+    [TestCase(false, true, 0.25f, 1f)]
+    [TestCase(true, false, 1f, 0.5f)]
+    public void Keep_SwitchedOffValuesStayThePiecesOwn(bool opacity, bool reflection, float wantOpacity,
+        float wantReflection)
+    {
+        var own = new CrystalLook(0f, 0f, 0f, 0f, 0.25f, 0.5f);
+        var painted = new CrystalLook(1f, 1f, 1f, 0f, 1f, 1f);
+
+        CrystalLook kept = BrushRules.Keep(painted, own, opacity, reflection);
+
+        Assert.That(kept, Is.EqualTo(new CrystalLook(1f, 1f, 1f, 0f, wantOpacity, wantReflection)));
+    }
 }

@@ -37,7 +37,7 @@
       "args": {
         "mod": "com.kydldev.KyColoredCrystal"
       },
-      "contains": "brush",
+      "contains": "Brush",
       "label": "brush tab"
     },
     {
@@ -71,6 +71,7 @@
     { "do": "cleanArena" }
   ],
   "asserts": [
+    { "check": "noErrors", "source": "Unity Log" },
     { "check": "hook", "name": "kc.errorsThisTest", "expect": "errors 0" },
     {
       "check": "noErrors",

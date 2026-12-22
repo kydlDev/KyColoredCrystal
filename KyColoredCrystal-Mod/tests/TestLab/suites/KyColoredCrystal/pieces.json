@@ -14,6 +14,7 @@
     { "do": "cleanArena" }
   ],
   "asserts": [
+    { "check": "noErrors", "source": "Unity Log" },
     { "check": "hook", "name": "kc.errorsThisTest", "expect": "errors 0" },
     { "check": "noErrors", "source": "KyColoredCrystal" },
     { "check": "noErrors", "source": "KydlCore" }

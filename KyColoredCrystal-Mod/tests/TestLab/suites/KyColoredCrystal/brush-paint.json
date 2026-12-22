@@ -4,7 +4,7 @@
   "timeout": 120,
   "steps": [
     { "do": "hook", "name": "KyColoredCrystal.arena", "contains": "arena at", "label": "start on the arena spot" },
-    { "do": "setConfig", "values": { "General/Colour": "#FF0000" } },
+    { "do": "setConfig", "values": { "Brush/Colour": "#FF0000" } },
     { "do": "spawn", "prefab": "crystal_wall_1x1", "dz": 3, "as": "wall" },
     { "do": "give", "prefab": "KY_Brush", "count": 1, "equip": true },
     { "do": "hook", "name": "KyColoredCrystal.look.stored", "args": { "piece": "wall" }, "expect": "", "label": "not painted yet" },
@@ -23,6 +23,7 @@
     { "do": "cleanArena" }
   ],
   "asserts": [
+    { "check": "noErrors", "source": "Unity Log" },
     { "check": "hook", "name": "kc.errorsThisTest", "expect": "errors 0" },
     { "check": "noErrors", "source": "KyColoredCrystal" },
     { "check": "noErrors", "source": "KydlCore" }

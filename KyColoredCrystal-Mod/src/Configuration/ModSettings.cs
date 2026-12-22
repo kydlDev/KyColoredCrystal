@@ -67,6 +67,7 @@ internal static class ModSettings
 
     // [Brush]: what the KY Brush paints (D-008: colour, opacity and reflection are the player's; glow waits, D-012).
     internal static ConfigEntry<string> BrushColor { get; private set; }
+    internal static ConfigEntry<string> BrushColorRgb { get; private set; }
     internal static ConfigEntry<float> BrushOpacity { get; private set; }
     internal static ConfigEntry<float> BrushReflection { get; private set; }
     internal static ConfigEntry<BrushMode> BrushPaintMode { get; private set; }
@@ -89,7 +90,14 @@ internal static class ModSettings
 
     internal static KyKey SetDirectionKey { get; private set; }
 
-    // [General]: the server's say over who may paint (admin-only entry, decided by the server)
+    // [General]: one switch per functionality (PROJECT_RULES 11), read where used
+    internal static ConfigEntry<bool> EnableArchFillers { get; private set; }
+    internal static ConfigEntry<bool> EnableCopyPaste { get; private set; }
+    internal static ConfigEntry<bool> EnableTextures { get; private set; }
+    internal static ConfigEntry<bool> EnableOpacity { get; private set; }
+    internal static ConfigEntry<bool> EnableReflection { get; private set; }
+
+    // [Admin]: the server's say over who may paint (admin-only entry, decided by the server)
     internal static ConfigEntry<bool> AllowPlayerPaint { get; private set; }
 
     /// On: crystal walls carry weight like stone_wall_4x2 (R8). Off: vanilla, no support.
@@ -175,11 +183,7 @@ internal static class ModSettings
             ConfigOrder.First(
                 "Switches the whole mod on / off while playing. Off: no effects from this mod; things already built " +
                 "stay in the world."));
-        AllowPlayerPaint = c.Bind("General", "Players can change designs", true,
-            new ConfigDescription(
-                "On a server: when off, only admins can change the design (colour, opacity, reflection) of built " +
-                "pieces with the KY Brush. Players still see every design. Decided by the server.", null,
-                new KyAttributes { IsAdminOnly = true }));
+        BindSwitches(c);
         CrystalSupport = c.Bind("General", "Crystal walls bear weight", true,
             new ConfigDescription(
                 "Crystal walls (the vanilla one and this mod's own) hold up a building like stone walls do. Off: " +
@@ -187,6 +191,11 @@ internal static class ModSettings
                 "carry nothing, as in vanilla. Pieces already placed change after the world is reloaded. Decided by " +
                 "the server.", null, new KyAttributes { IsAdminOnly = true }));
         BindBrush(c);
+        AllowPlayerPaint = c.Bind("Admin", "Players can change designs", true,
+            new ConfigDescription(
+                "On a server: when off, only admins can change the design (colour, opacity, reflection) of built " +
+                "pieces with the KY Brush. Players still see every design. Decided by the server.", null,
+                new KyAttributes { IsAdminOnly = true }));
         DebugLog = c.Bind("DebugLog", "Enable", false,
             "Writes detailed lines about everything the mod does to the BepInEx log (for bug reports). Leave off " +
             "while playing normally.");
@@ -202,27 +211,57 @@ internal static class ModSettings
         return EnableMod != null && DebugLog != null;
     }
 
+    /// Expected outcome: the five functionality switches are bound (returns that check).
+    private static bool BindSwitches(ConfigFile c)
+    {
+        EnableArchFillers = Switch(c, "Enable Arch Fillers",
+            "Shows the arch filler pieces in the hammer. Off: they are hidden there; placed ones stay.");
+        EnableCopyPaste = Switch(c, "Enable Copy-Paste",
+            "The KY Brush can copy a set of placed crystal pieces and build it again.");
+        EnableTextures = Switch(c, "Enable Textures", "The KY Brush can paint own textures on crystal pieces.");
+        EnableOpacity = Switch(c, "Enable Opacity Adjustments",
+            "The KY Brush changes how solid the glass is. Off: a stroke keeps the piece's own opacity.");
+        EnableReflection = Switch(c, "Enable Reflection Adjustments",
+            "The KY Brush changes how shiny the glass is. Off: a stroke keeps the piece's own reflection.");
+        bool bound = EnableArchFillers != null && EnableCopyPaste != null && EnableTextures != null &&
+                     EnableOpacity != null && EnableReflection != null;
+        ModLog.Verbose($"ModSettings.BindSwitches: returns {bound}");
+        return bound;
+    }
+
+    private static ConfigEntry<bool> Switch(ConfigFile c, string name, string description)
+    {
+        ConfigEntry<bool> entry = c.Bind("General", name, true, description);
+        ModLog.Verbose($"ModSettings.Switch: '{name}' = {entry.Value}");
+        return entry;
+    }
+
     /// Expected outcome: the four [Brush] entries are bound (returns that check).
     private static bool BindBrush(ConfigFile c)
     {
         // The brush values are edited on the Brush tab of the hub (one tab, user 2026-12-21), so the generic settings
         // page hides them (Browsable = false).
         var onBrushTab = new KyAttributes { Browsable = false };
-        BrushColor = c.Bind("General", "Colour", "#FFFFFF",
+        BrushColor = c.Bind("Brush", "Colour", "#FFFFFF",
             new ConfigDescription(
                 "The colour the KY Brush paints, as #RRGGBB (for example #FF0000 is red). White keeps the vanilla " +
                 "colour.", null, onBrushTab));
-        BrushOpacity = c.Bind("General", "Opacity", VanillaOpacity,
+        BrushColorRgb = c.Bind("Brush", "Colour RGB code", "255, 255, 255",
+            new ConfigDescription(
+                "The same colour as red, green, blue, each from 0 to 255 (for example 255, 0, 0 is red). Follows " +
+                "Colour, and Colour follows it. When both were changed in the file, Colour counts.", null, onBrushTab));
+        LinkColours();
+        BrushOpacity = c.Bind("Brush", "Opacity", VanillaOpacity,
             new ConfigDescription("How solid the painted glass is: 0 is invisible, 1 is fully solid. Vanilla is 0.38.",
                 new AcceptableValueRange<float>(0f, 1f), onBrushTab));
-        BrushReflection = c.Bind("General", "Reflection", VanillaReflection,
+        BrushReflection = c.Bind("Brush", "Reflection", VanillaReflection,
             new ConfigDescription("How shiny the painted glass is: 0 is dull, 1 is a mirror. Vanilla is 0.9.",
                 new AcceptableValueRange<float>(0f, 1f), onBrushTab));
-        BrushPaintMode = c.Bind("General", "Paint mode", BrushMode.Replace,
+        BrushPaintMode = c.Bind("Brush", "Paint Mode", BrushMode.Replace,
             new ConfigDescription(
                 "Replace: the brush puts its colour on the piece. Tint: the brush only moves the piece's own colour " +
-                "towards its colour (a share set by Tint strength), so strokes build up.", null, onBrushTab));
-        BrushTint = c.Bind("General", "Tint strength", DefaultTint,
+                "towards its colour (a share set by Tint Strength), so strokes build up.", null, onBrushTab));
+        BrushTint = c.Bind("Brush", "Tint Strength", DefaultTint,
             new ConfigDescription("How far one tint stroke moves the piece towards the brush colour: 0 changes " +
                                   "nothing, 1 replaces it. Only used in Tint mode.",
                 new AcceptableValueRange<float>(0f, 1f), onBrushTab));
@@ -243,8 +282,9 @@ internal static class ModSettings
             "Set copy: copies go side by side or on top of each other");
         object[] entries =
         {
-            BrushColor, BrushOpacity, BrushReflection, CopyColorKey, BrushPaintMode, BrushTint, SetModeKey,
-            SetConnectedKey, SetCarryKey, SetTurnLeftKey, SetTurnRightKey, SetMoreKey, SetFewerKey, SetDirectionKey
+            BrushColor, BrushColorRgb, BrushOpacity, BrushReflection, CopyColorKey, BrushPaintMode, BrushTint,
+            SetModeKey, SetConnectedKey, SetCarryKey, SetTurnLeftKey, SetTurnRightKey, SetMoreKey, SetFewerKey,
+            SetDirectionKey
         };
         bool bound = Array.TrueForAll(entries, entry => entry != null);
         if (RuleLog.IsOn())
@@ -253,6 +293,43 @@ internal static class ModSettings
         }
 
         return bound;
+    }
+
+    // Colour and Colour RGB code are one colour in two spellings: a change of one is written into the other.
+    private static void LinkColours()
+    {
+        BrushColor.Value = BrushColourCode.StartHex(BrushColor.Value, BrushColorRgb.Value);
+        FollowColour();
+        BrushColor.SettingChanged += (_, _) => FollowColour();
+        BrushColorRgb.SettingChanged += (_, _) => FollowRgb();
+        ModLog.Verbose($"ModSettings.LinkColours: {BrushColor.Value} = {BrushColorRgb.Value}");
+    }
+
+    private static void FollowColour()
+    {
+        string rgb = BrushColourCode.RgbOf(BrushColor.Value);
+        if (rgb.Length > 0)
+        {
+            BrushColorRgb.Value = rgb;
+        }
+
+        ModLog.Verbose($"ModSettings.FollowColour: {BrushColor.Value} -> '{rgb}'");
+    }
+
+    // A code that cannot be read goes back to the colour in use.
+    private static void FollowRgb()
+    {
+        string hex = BrushColourCode.HexOf(BrushColorRgb.Value);
+        if (hex.Length > 0)
+        {
+            BrushColor.Value = hex;
+        }
+        else
+        {
+            FollowColour();
+        }
+
+        ModLog.Verbose($"ModSettings.FollowRgb: '{BrushColorRgb.Value}' -> '{hex}'");
     }
 
     private static KyKey SetKey(ConfigFile c, string name, KeyCode key, string description)

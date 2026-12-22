@@ -46,6 +46,17 @@ internal static class SetsTestHooks
         return answer;
     }
 
+    /// Hides ("off") or shows ("on") the grass so test pictures show the pieces.
+    [TestHook("KyColoredCrystal.sets.grass")]
+    private static string Grass(string mode)
+    {
+        ClutterSystem.instance.enabled = mode == "on";
+        ClutterSystem.instance.ClearAll();
+        string answer = $"grass {mode}";
+        ModLog.Verbose($"SetsTestHooks.Grass: {answer}");
+        return answer;
+    }
+
     /// "walls N, red R": the placed crystal pieces near the player and how many of them are painted pure red.
     [TestHook("KyColoredCrystal.sets.walls")]
     private static string Walls()

@@ -82,6 +82,19 @@ internal static class PiecesTestHooks
         return answer;
     }
 
+    /// "N shown, M hidden": how many arch fillers the hammer's build menu offers (Enable Arch Fillers).
+    [TestHook("KyColoredCrystal.pieces.archesInHammer")]
+    private static string ArchesInHammer()
+    {
+        var pieces = ArchFillerRules.Specs()
+            .SelectMany(spec => ArchFillerRules.Thicknesses.Select(t => Prefab(ArchFillerRules.PrefabName(spec.Id, t))))
+            .Where(prefab => prefab != null).Select(prefab => prefab.GetComponent<Piece>()).ToList();
+        int shown = pieces.Count(piece => piece.m_enabled);
+        string answer = $"{shown} shown, {pieces.Count - shown} hidden";
+        ModLog.Verbose($"PiecesTestHooks.ArchesInHammer: {answer}");
+        return answer;
+    }
+
     /// "arches N of M, hammer H, registry R, icons I, mesh W x H x D, support S": the arch fillers in the game, the
     /// hammer, KydlCore's registry, with their Unity icon, the glass mesh size of the full one (two decimals) and the
     /// structure settings (material/supports) of that one.

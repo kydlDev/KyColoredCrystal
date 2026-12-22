@@ -1,0 +1,39 @@
+{
+  "name": "visual-sets",
+  "description": "Pictures for the user's approval (PROJECT_RULES 52): the outline of selected pieces and the carried preview",
+  "timeout": 150,
+  "steps": [
+    { "do": "hook", "name": "KyColoredCrystal.arena", "contains": "arena at", "label": "start on the arena spot" },
+    { "do": "setConfig", "values": { "Brush/Colour": "#33AAFF" } },
+    { "do": "hook", "name": "KyColoredCrystal.sets.grass", "args": { "mode": "off" }, "contains": "grass off" },
+    { "do": "spawn", "prefab": "crystal_wall_1x1", "dz": 3, "as": "wall" },
+    { "do": "spawn", "prefab": "crystal_wall_1x1", "dz": 3, "dx": 1, "as": "wall2" },
+    { "do": "give", "prefab": "KY_Brush", "count": 1, "equip": true },
+    { "do": "wait", "seconds": 2 },
+    { "do": "lookAt", "target": "wall", "up": 0.3 },
+    { "do": "pressKey", "button": "Attack", "frames": 3 },
+    { "do": "wait", "seconds": 1 },
+    { "do": "pressKey", "key": "B", "frames": 3 },
+    { "do": "wait", "seconds": 1 },
+    { "do": "pressKey", "key": "H", "frames": 3 },
+    { "do": "wait", "seconds": 2 },
+    { "do": "hook", "name": "KyColoredCrystal.brush.shot", "contains": "requested", "label": "picture sets-selected-outline" },
+    { "do": "wait", "seconds": 3 },
+    { "do": "pressKey", "key": "G", "frames": 3 },
+    { "do": "wait", "seconds": 1 },
+    { "do": "lookAt", "target": "wall", "left": 2.5, "up": -0.8 },
+    { "do": "wait", "seconds": 2 },
+    { "do": "hook", "name": "KyColoredCrystal.brush.shot", "contains": "requested", "label": "picture sets-carried-preview" },
+    { "do": "wait", "seconds": 3 },
+    { "do": "pressKey", "key": "B", "frames": 3 },
+    { "do": "hook", "name": "KyColoredCrystal.sets.grass", "args": { "mode": "on" }, "contains": "grass on" },
+    { "do": "clearInventory" },
+    { "do": "cleanArena" }
+  ],
+  "asserts": [
+    { "check": "noErrors", "source": "Unity Log" },
+    { "check": "hook", "name": "kc.errorsThisTest", "expect": "errors 0" },
+    { "check": "noErrors", "source": "KyColoredCrystal" },
+    { "check": "noErrors", "source": "KydlCore" }
+  ]
+}
