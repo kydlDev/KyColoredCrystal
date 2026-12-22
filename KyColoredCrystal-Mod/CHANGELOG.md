@@ -14,9 +14,10 @@
 - Crystal walls bear weight like stone walls and can be stacked 16 m high in every size and thickness (setting, on by default; pieces already built change after a world reload).
 - A broken crystal piece returns what was paid when it was built.
 - Switches in the config for arch fillers, set copy, textures, glow, opacity and reflection; all keys can be changed.
+- Gamepad support: every action of the brush has a gamepad combo (hold LT + LB and press a button), in its own config category and F6 tab. Not tested with a real controller yet.
 - Admin options: players can change designs (off: only admins repaint) and free crafting of this mod's pieces for everybody.
 - The mod has to be on the server or host and is optional for the other players: those without it see the vanilla wall.
 - Unit tests: 192
-- Integration tests: 92
-- TestLab tests: 20
+- Integration tests: 100
+- TestLab tests: 21
 - Visual tests: 4

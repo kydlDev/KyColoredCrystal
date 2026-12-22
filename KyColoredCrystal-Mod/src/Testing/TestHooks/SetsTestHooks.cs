@@ -29,6 +29,15 @@ internal static class SetsTestHooks
         return answer;
     }
 
+    /// "turn 22.5, copies 2, up True" of the carried preview, or "none".
+    [TestHook("KyColoredCrystal.sets.preview")]
+    private static string Preview()
+    {
+        string answer = SetMode.Preview;
+        ModLog.Verbose($"SetsTestHooks.Preview: {answer}");
+        return answer;
+    }
+
     /// "free True/False": the lab builds for free; "pay" makes building cost materials, "restore" undoes that.
     [TestHook("KyColoredCrystal.sets.cost")]
     private static string Cost(string mode)

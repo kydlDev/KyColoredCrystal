@@ -17,6 +17,7 @@ Update this file with every feature and every new test.
 | Eight textures | PatternRulesTests | - | textures | looks approved by the user 2026-12-22 | Automated |
 | Glow on / off per piece | PatternRulesTests | - | glow | looks approved by the user 2026-12-22 | Automated |
 | Set copy | SetRulesTests | - | set-copy, visual-sets | outline and preview look approved by the user 2026-12-22 | Automated |
+| Gamepad combos | - | SettingsTests (every key has one, all different) | gamepad (simulated presses) | a real controller | Automated + Manual |
 | Enable switches | - | SettingsTests | config-switches | - | Automated |
 | Stacking to 16 m | SupportRulesTests | - | stack-height | - | Automated |
 | Refund, free crafting | PaidCostRulesTests | - | refund | - | Automated |

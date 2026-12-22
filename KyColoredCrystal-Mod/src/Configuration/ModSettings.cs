@@ -32,6 +32,12 @@ internal static class ModSettings
     // Old(...) takes its arguments as (section, key) pairs.
     private const int SectionKeyPair = 2;
 
+    /// The category (and F6 tab) of the gamepad buttons, user 2026-12-22.
+    internal const string PadSection = "Gamepad controls";
+
+    // every KydlDev mod: hold LT + LB and press a button
+    private const string PadHold = "JoyLTrigger+JoyLBumper+";
+
     // --- dev-only fixed values (Tunables): not in the config file, KydlTools changes them for testing how the brush
     // sits in the hand: the defaults are the user's chosen fit (2026-12-21); KydlTools F7 still changes them
     internal static readonly Tunable<float> BrushHandX = new("Brush", "HandOffsetX", 0.024f, -0.15f, 0.15f,
@@ -52,15 +58,11 @@ internal static class ModSettings
     internal static readonly Tunable<float> BrushHandRotZ = new("Brush", "HandRotationZ", 0f, -180f, 180f,
         "Brush in hand: turn around the item's Z axis (degrees)");
 
-    // [General]
+    // The global switch of the mod: [General] Enable Mod
     internal static ConfigEntry<bool> EnableMod { get; private set; }
 
-    // no MenuKey: the mod's menu is a set of tabs in the KY hub (F6, KydlCore), see
-    // src/Presentation/Hub/Registration/HubTabs.cs One functionality = one [General] switch "Enable <Category>"
-    // (PROJECT_RULES 11), only when the mod has several of them, e.g.:
-    //   public static ConfigEntry<bool> ColoursEnable; // bound in General as "Enable Colours" with the value of the
-    //   old Colours Enable entry; on only when On && ColoursEnable.Value
-    // [DebugLog]
+    // No MenuKey: the menu is a set of tabs in the KY hub (F6), see HubTabs. One functionality has one [General] switch
+    // "Enable <Category>" (PROJECT_RULES 11).
     internal static ConfigEntry<bool> DebugLog { get; private set; }
 
     /// Is the mod switched on ([General] Enable Mod)? Off = inert: no effects; nothing built is removed.
@@ -74,23 +76,23 @@ internal static class ModSettings
     internal static ConfigEntry<float> BrushTint { get; private set; }
     internal static ConfigEntry<CrystalPattern> BrushTexture { get; private set; }
     internal static ConfigEntry<bool> BrushGlow { get; private set; }
-    internal static KyKey CopyColorKey { get; private set; }
+    internal static ActionKey CopyColorKey { get; private set; }
 
-    internal static KyKey SetModeKey { get; private set; }
+    internal static ActionKey SetModeKey { get; private set; }
 
-    internal static KyKey SetConnectedKey { get; private set; }
+    internal static ActionKey SetConnectedKey { get; private set; }
 
-    internal static KyKey SetCarryKey { get; private set; }
+    internal static ActionKey SetCarryKey { get; private set; }
 
-    internal static KyKey SetTurnLeftKey { get; private set; }
+    internal static ActionKey SetTurnLeftKey { get; private set; }
 
-    internal static KyKey SetTurnRightKey { get; private set; }
+    internal static ActionKey SetTurnRightKey { get; private set; }
 
-    internal static KyKey SetMoreKey { get; private set; }
+    internal static ActionKey SetMoreKey { get; private set; }
 
-    internal static KyKey SetFewerKey { get; private set; }
+    internal static ActionKey SetFewerKey { get; private set; }
 
-    internal static KyKey SetDirectionKey { get; private set; }
+    internal static ActionKey SetDirectionKey { get; private set; }
 
     // [General]: one switch per functionality (PROJECT_RULES 11), read where used
     internal static ConfigEntry<bool> EnableArchFillers { get; private set; }
@@ -153,8 +155,7 @@ internal static class ModSettings
     /// </summary>
     private static IDictionary Orphans(ConfigFile c)
     {
-        // OrphanedEntries is not a public member of every BepInEx 5 build (ConfigTools.DropRemoved reaches it the same
-        // way)
+        // OrphanedEntries is not public in every BepInEx 5 build (ConfigTools.DropRemoved reaches it the same way)
         PropertyInfo orphans = AccessTools.Property(typeof(ConfigFile), "OrphanedEntries");
         IDictionary dict = orphans != null ? orphans.GetValue(c, null) as IDictionary : null;
         if (RuleLog.IsOn())
@@ -193,10 +194,8 @@ internal static class ModSettings
         CrystalSupport = c.Bind("General", "Crystal walls bear weight", true,
             new ConfigDescription(
                 "Crystal walls (the vanilla one and this mod's own) hold up a building like stone walls do and can " +
-                "be stacked 16 m high. Off: " +
-                "they " +
-                "carry nothing, as in vanilla. Pieces already placed change after the world is reloaded. Decided by " +
-                "the server.", null, new KyAttributes { IsAdminOnly = true }));
+                "be stacked 16 m high. Off: they carry nothing, as in vanilla. Pieces already placed change after " +
+                "the world is reloaded. Decided by the server.", null, new KyAttributes { IsAdminOnly = true }));
         BindBrush(c);
         AllowPlayerPaint = c.Bind("Admin", "Players can change designs", true,
             new ConfigDescription(
@@ -261,8 +260,7 @@ internal static class ModSettings
         BrushColor = c.Bind("Brush", "Colour", "#FFFFFF",
             new ConfigDescription(
                 "The colour the KY Brush paints, as a HEX value #RRGGBB (for example #FF0000 is red). White keeps " +
-                "the vanilla " +
-                "colour."));
+                "the vanilla colour."));
         BrushOpacity = c.Bind("Brush", "Opacity", VanillaOpacity,
             new ConfigDescription("How solid the painted glass is: 0 is invisible, 1 is solid (not see-through at " +
                                   "all). Vanilla is 0.38.",
@@ -280,24 +278,26 @@ internal static class ModSettings
                 new AcceptableValueRange<float>(0f, 1f)));
         BrushTexture = c.Bind("Brush", "Texture", CrystalPattern.None,
             new ConfigDescription("The texture the KY Brush puts on crystal. Bubbles and Stars move. It is light " +
-                                  "on dark " +
-                                  "crystal and dark on bright crystal."));
+                                  "on dark crystal and dark on bright crystal."));
         BrushGlow = c.Bind("Brush", "Glow", false,
             new ConfigDescription("Painted crystal glows a little in its own colour. It lights up nothing around it."));
-        CopyColorKey = KyKey.Bind(c, "Controls", "Brush copy colour key", new KeyboardShortcut(KeyCode.V),
-                "Copies the look of the crystal piece you look at into the brush settings (hold the brush)")
-            .Context("brush");
-        SetModeKey = SetKey(c, "Set copy mode key", KeyCode.B,
+        CopyColorKey = Action(c, "Brush copy colour key", KeyCode.V, "Copy design", "JoyButtonX",
+            "Copies the look of the crystal piece you look at into the brush settings (hold the brush)");
+        SetModeKey = Action(c, "Set copy mode key", KeyCode.B, "Set copy mode", "JoyButtonY",
             "Switches the brush between painting and copying a set of crystal pieces (hold the brush)");
-        SetConnectedKey = SetKey(c, "Set copy connected key", KeyCode.H,
+        SetConnectedKey = Action(c, "Set copy connected key", KeyCode.H, "Set copy connected", "JoyButtonA",
             "Set copy: selects every crystal piece joined to the one you look at");
-        SetCarryKey = SetKey(c, "Set copy carry key", KeyCode.G,
+        SetCarryKey = Action(c, "Set copy carry key", KeyCode.G, "Set copy carry", "JoyButtonB",
             "Set copy: picks up the selection as a preview; press again to go back to selecting");
-        SetTurnLeftKey = SetKey(c, "Set copy turn left key", KeyCode.LeftArrow, "Set copy: turns the preview left");
-        SetTurnRightKey = SetKey(c, "Set copy turn right key", KeyCode.RightArrow, "Set copy: turns the preview right");
-        SetMoreKey = SetKey(c, "Set copy more copies key", KeyCode.UpArrow, "Set copy: one more copy in the preview");
-        SetFewerKey = SetKey(c, "Set copy fewer copies key", KeyCode.DownArrow, "Set copy: one copy fewer");
-        SetDirectionKey = SetKey(c, "Set copy direction key", KeyCode.U,
+        SetTurnLeftKey = Action(c, "Set copy turn left key", KeyCode.LeftArrow, "Set copy turn left", "JoyDPadLeft",
+            "Set copy: turns the preview left");
+        SetTurnRightKey = Action(c, "Set copy turn right key", KeyCode.RightArrow, "Set copy turn right",
+            "JoyDPadRight", "Set copy: turns the preview right");
+        SetMoreKey = Action(c, "Set copy more copies key", KeyCode.UpArrow, "Set copy more copies", "JoyDPadUp",
+            "Set copy: one more copy in the preview");
+        SetFewerKey = Action(c, "Set copy fewer copies key", KeyCode.DownArrow, "Set copy fewer copies",
+            "JoyDPadDown", "Set copy: one copy fewer");
+        SetDirectionKey = Action(c, "Set copy direction key", KeyCode.U, "Set copy direction", "JoyRStick",
             "Set copy: copies go side by side or on top of each other");
         object[] entries =
         {
@@ -314,14 +314,17 @@ internal static class ModSettings
         return bound;
     }
 
-    private static KyKey SetKey(ConfigFile c, string name, KeyCode key, string description)
+    // One action of the brush: its keyboard key in [Controls] and its gamepad buttons in [Gamepad controls].
+    private static ActionKey Action(ConfigFile c, string keyName, KeyCode key, string padName, string padButton,
+        string what)
     {
-        KyKey bound = KyKey.Bind(c, "Controls", name, new KeyboardShortcut(key), description).Context("brush");
+        KyKey keyboard = KyKey.Bind(c, "Controls", keyName, new KeyboardShortcut(key), what).Context("brush");
+        var pad = KyPadCombo.Bind(c, PadSection, padName, PadHold + padButton, what);
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"ModSettings.SetKey: bound '{name}' to {key}");
+            ModLog.Verbose($"ModSettings.Action: '{keyName}' is {key}, '{padName}' is {pad.Shown}");
         }
 
-        return bound;
+        return new ActionKey(keyboard, pad);
     }
 }

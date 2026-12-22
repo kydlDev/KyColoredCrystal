@@ -3,6 +3,7 @@
 using System;
 using BepInEx.Configuration;
 using KyColoredCrystal.Bootstrap;
+using KyColoredCrystal.Configuration;
 using KyColoredCrystal.Ui;
 using KydlCore.Common;
 using KydlCore.Features.Hub.Contracts;
@@ -10,13 +11,11 @@ using KydlCore.Features.Hub.Contracts;
 namespace KyColoredCrystal.Presentation.Hub.Registration;
 
 /// <summary>
-///     What this mod puts into the KY hub of KydlCore (F6) - the mod DECLARES its page here, KydlCore draws it . There
+///     What this mod puts into the KY hub of KydlCore (F6) - the mod DECLARES its page here, KydlCore draws it. There
 ///     is NO menu key, window or input lock in this mod: KydlCore owns them. Row 1 of the hub shows this mod
 ///     (SetModTitle), row 2 its tabs. The settings tab is always there; a feature's own tab is added by its Start and
 ///     removed by its Stop (FeatureRegistry), so a feature that is switched off leaves no stale tab behind. What a tab
-///     DRAWS is a view in the Unity project
-///     (KyColoredCrystal-Unity/Assets/KyColoredCrystal_UI/Runtime);
-///     what it SHOWS (values, callbacks) comes from src/Presentation/Hub/ViewModels.
+///     DRAWS is a view in the Unity project (KyColoredCrystal_UI/Runtime), what it SHOWS comes from the view models.
 /// </summary>
 internal static class HubTabs
 {
@@ -29,13 +28,12 @@ internal static class HubTabs
     /// True while the brush page is registered (test hooks).
     internal static bool HasBrushPage { get; private set; }
 
-    /// Once from ModInstaller.Install: the mod's title and its settings tab. Expected outcome: the settings tab is
-    /// registered.
+    /// Once from ModInstaller.Install: the mod's title and settings tab. Expected outcome: the tab is registered.
     internal static bool RegisterModPage(ConfigFile config)
     {
         KyHub.SetModTitle(Plugin.ModGuid, Plugin.ModName);
-        KyConfigText.RegisterTabs("Settings", BrushGroup, "Controls",
-            AdminGroup); // tab titles come from English.json (1.3.0)
+        // the tab titles come from English.json
+        KyConfigText.RegisterTabs("Settings", BrushGroup, "Controls", ModSettings.PadSection, AdminGroup);
         KyHub.SetGroupVisible(Plugin.ModGuid, AdminGroup, AdminTabShown);
         KyTab settings = KyHub.AddTab(Plugin.ModGuid, SettingsId, Loc.T("kycoloredcrystal_tab_settings"),
             () => KyHub.ConfigEntries(config),
@@ -45,8 +43,7 @@ internal static class HubTabs
     }
 
     /// The brush feature's page (its Start): the colour wheel, tint and glass sit at the top of the "Brush" category
-    /// tab of the settings and draw all its settings, so there is one Brush tab. Expected outcome: the page is
-    /// registered.
+    /// tab of the settings and draw all its settings, so there is one Brush tab. Returns whether it was added.
     internal static bool AddBrushTab(Func<BrushPage> page)
     {
         HasBrushPage = KyHub.SetGroupPanel(Plugin.ModGuid, BrushGroup,
@@ -86,8 +83,7 @@ internal static class HubTabs
         bool gone = !KyHub.HasTab(Plugin.ModGuid, id);
         ModLog.Verbose("HubTabs: tab '" + id + "' " + (removed
             ? "removed"
-            : "was not " +
-              "registered") + (gone ? "" : " - STILL THERE"));
+            : "was not registered") + (gone ? "" : " - STILL THERE"));
         return gone;
     }
 }

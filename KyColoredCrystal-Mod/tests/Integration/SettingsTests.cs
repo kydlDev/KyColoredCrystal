@@ -156,6 +156,29 @@ public class SettingsTests
     }
 
     [Test]
+    public void PlayerConfig_EveryKeyHasItsOwnGamepadCombo()
+    {
+        // user, 2026-12-22: gamepad support in a category of its own
+        string src = File.ReadAllText(Path.Combine(TestPaths.Src, "Configuration", "ModSettings.cs"));
+        MatchCollection actions = Regex.Matches(src,
+            @"Action\(c, ""(?<key>[^""]+)"", KeyCode\.\w+,\s*""(?<name>[^""]+)"",\s*""(?<button>Joy\w+)""");
+        var names = new HashSet<string>();
+        var buttons = new HashSet<string>();
+        foreach (Match m in actions)
+        {
+            Assert.That(names.Add(m.Groups["name"].Value), Is.True, m.Value);
+            Assert.That(buttons.Add(m.Groups["button"].Value), Is.True, "used twice: " + m.Value);
+        }
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(src, Does.Contain("PadSection = \"Gamepad controls\""));
+            Assert.That(Regex.Matches(src, "KyKey ").Count, Is.EqualTo(1), "a key is bound without a gamepad combo");
+            Assert.That(names, Has.Count.EqualTo(Regex.Matches(src, "static ActionKey ").Count - 1));
+        }
+    }
+
+    [Test]
     public void PlayerConfig_HasNoMenuKey()
     {
         string src = File.ReadAllText(Path.Combine(TestPaths.Src, "Configuration", "ModSettings.cs"));

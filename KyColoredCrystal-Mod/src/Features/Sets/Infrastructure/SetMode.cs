@@ -1,5 +1,6 @@
 // SetMode.cs - the brush's set copy mode: pick pieces, carry them, place them. Only the local player uses it.
 
+using System;
 using System.Collections.Generic;
 using KyColoredCrystal.Configuration;
 using KyColoredCrystal.Core;
@@ -29,6 +30,11 @@ internal static class SetMode
     internal static bool Carrying => _ghost != null;
 
     internal static int Selected => Selection.Pieces.Count;
+
+    /// "turn 22.5, copies 2, up True" of the carried preview, "none" without one (test hook).
+    internal static string Preview => _ghost == null
+        ? "none"
+        : FormattableString.Invariant($"turn {_ghost.Turn}, copies {_ghost.Copies}, up {_ghost.Upwards}");
 
     /// The brush's attack while set copy is on. Expected outcome: true when the attack was used by set copy.
     internal static bool Attack(Player player)

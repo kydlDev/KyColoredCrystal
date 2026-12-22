@@ -69,10 +69,16 @@ internal static class BrushItem
                 GamepadButton = "SecondaryAttack",
                 Hint = BrushRules.PieceHint
             },
-            new KyKeyHint { Shortcut = ModSettings.CopyColorKey, Hint = BrushRules.CopyHint },
             new KyKeyHint
             {
-                Shortcut = ModSettings.SetModeKey,
+                Shortcut = ModSettings.CopyColorKey.Key,
+                PadCombo = ModSettings.CopyColorKey.Pad,
+                Hint = BrushRules.CopyHint
+            },
+            new KyKeyHint
+            {
+                Shortcut = ModSettings.SetModeKey.Key,
+                PadCombo = ModSettings.SetModeKey.Pad,
                 Hint = BrushRules.SetHint,
                 Visible = () => SetFeature.Active
             });

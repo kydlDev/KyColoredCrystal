@@ -50,6 +50,21 @@ In set copy:
 
 The keys can be changed in F6, Controls tab. The mouse buttons follow the game's own attack and secondary attack.
 
+### Gamepad
+Painting and the menu for one piece use the game's own attack and secondary attack buttons. For everything else hold **LT + LB** and press:
+
+| Button | What it does |
+|--------|--------------|
+| X | Copies the design of the piece you look at |
+| Y | Switches between painting and set copy |
+| A | Selects every crystal piece joined to the one you look at |
+| B | Carries the selection, or goes back to selecting |
+| D-pad left / right | Turns the preview |
+| D-pad up / down | One copy more / fewer |
+| R3 (right stick) | Copies side by side or on top of each other |
+
+The buttons can be changed in F6, Gamepad controls tab; `None` switches one off. Other KydlDev mods use some of the same buttons: if two of them react to one combo, change one. Gamepad support has not been tested with a real controller yet, so please report anything that feels wrong.
+
 ## Configuration
 `BepInEx/config/com.kydldev.KyColoredCrystal.cfg`, or the F6 menu:
 
@@ -65,6 +80,7 @@ The keys can be changed in F6, Controls tab. The mouse buttons follow the game's
 | General | Crystal walls bear weight | true | Crystal walls carry weight like stone walls, up to 16 m high |
 | Brush | Colour, Opacity, Reflection, Paint Mode, Tint Strength, Texture, Glow | | The design of the brush, edited on the Brush tab |
 | Controls | | see above | Every key of the mod |
+| Gamepad controls | | see above | Every gamepad combo of the mod |
 | Admin | Players can change designs | true | Off stops other players from repainting built pieces |
 | Admin | Free crafting for everybody | false | The walls and arch fillers of this mod cost nothing |
 | Admin - KY Brush recipe | Crafting station, Station level, Amount, Resources | none, 1, 1, LeatherScraps:2, Wood:2 | The recipe of the brush |
