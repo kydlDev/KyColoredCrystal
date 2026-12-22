@@ -9,7 +9,8 @@ This mod is inspired by `ColoredCrystalGlass` by `bid`, but it does not contain 
 - **Many pieces or just one**: choose a colour in F6 and paint piece after piece with Mouse-1, or press Mouse-3 on a piece to design only that one.
 - **Replace or Tint**: give a piece the brush colour, or tint the original glass as strong as you like. Tinting again never adds more colour.
 - **Eight textures**: Bubbles and Stars (both move), Frosted, Cracked, Chipped, Faceted, Stained crystal and Honeycomb. They are light on dark crystal and dark on bright crystal, and run on over neighbouring pieces.
-- **Copy design**: look at a painted piece and press `V` to take its colour, opacity, reflection and texture into the brush.
+- **Glow**: crystal can glow a little in its own colour, switched on or off per piece. It is not a light source, so it stays cheap.
+- **Copy design**: look at a painted piece and press `V` to take its colour, opacity, reflection, glow and texture into the brush.
 - **Set copy**: select placed crystal pieces, carry them as a preview, turn and multiply them, and build them again for their normal cost.
 - **17 new crystal walls**: 4, 3, 2, 1, 0.5 and 0.25 m squares in full, half and quarter thickness.
 - **Arch fillers**: a glass filler for each of the 8 vanilla arches (Grausten wall, small Grausten pillar, Grausten pillar, stone, black marble, ashwood wall, big ashwood, darkwood), in three thicknesses.
@@ -58,10 +59,11 @@ The keys can be changed in F6, Controls tab. The mouse buttons follow the game's
 | General | Enable Arch Fillers | true | Shows the arch fillers in the hammer |
 | General | Enable Copy-Paste | true | Set copy with the brush |
 | General | Enable Textures | true | The brush puts textures on crystal |
+| General | Enable Glow | true | The brush can make crystal glow |
 | General | Enable Opacity Adjustments | true | The brush changes the opacity |
 | General | Enable Reflection Adjustments | true | The brush changes the reflection |
 | General | Crystal walls bear weight | true | Crystal walls carry weight like stone walls, up to 16 m high |
-| Brush | Colour, Opacity, Reflection, Paint Mode, Tint Strength, Texture | | The design of the brush, edited on the Brush tab |
+| Brush | Colour, Opacity, Reflection, Paint Mode, Tint Strength, Texture, Glow | | The design of the brush, edited on the Brush tab |
 | Controls | | see above | Every key of the mod |
 | Admin | Players can change designs | true | Off stops other players from repainting built pieces |
 | Admin | Free crafting for everybody | false | The walls and arch fillers of this mod cost nothing |

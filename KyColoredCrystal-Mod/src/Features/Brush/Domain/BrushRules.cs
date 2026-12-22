@@ -104,9 +104,9 @@ internal static class BrushRules
     /// Expected outcome: the stroke result, with the piece's own opacity, reflection or texture where its switch is
     /// off.
     internal static CrystalLook Keep(CrystalLook result, CrystalLook own, bool opacity, bool reflection,
-        bool texture = true)
+        bool texture = true, bool glow = true)
     {
-        var kept = new CrystalLook(result.Red, result.Green, result.Blue, result.Glow,
+        var kept = new CrystalLook(result.Red, result.Green, result.Blue, glow ? result.Glow : own.Glow,
             opacity ? result.Opacity : own.Opacity, reflection ? result.Reflection : own.Reflection,
             texture ? result.Pattern : own.Pattern);
         if (RuleLog.IsOn())

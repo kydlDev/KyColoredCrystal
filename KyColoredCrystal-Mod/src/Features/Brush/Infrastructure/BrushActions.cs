@@ -84,7 +84,8 @@ internal static class BrushActions
             Reflection = ModSettings.BrushReflection.Value,
             Mode = ModSettings.BrushPaintMode.Value,
             Strength = ModSettings.BrushTint.Value,
-            Pattern = ModSettings.BrushTexture.Value
+            Pattern = ModSettings.BrushTexture.Value,
+            Glow = ModSettings.BrushGlow.Value
         };
         if (RuleLog.IsOn())
         {
@@ -112,9 +113,9 @@ internal static class BrushActions
             {
                 ZNetView view = piece.GetComponent<ZNetView>();
                 CrystalLook own = OwnLook(view);
-                CrystalLook result = BrushRules.Keep(BrushRules.Mix(look.Value.With(design.Pattern), design.Mode,
+                CrystalLook result = BrushRules.Keep(BrushRules.Mix(look.Value.With(design.Pattern).WithGlow(design.Glow), design.Mode,
                         design.Strength), own, ModSettings.EnableOpacity.Value, ModSettings.EnableReflection.Value,
-                    ModSettings.EnableTextures.Value);
+                    ModSettings.EnableTextures.Value, ModSettings.EnableGlow.Value);
                 painted = LookStorage.Write(view, CrystalLookRules.Text(result));
             }
             else
@@ -153,6 +154,7 @@ internal static class BrushActions
                 ModSettings.BrushOpacity.Value = look.Value.Opacity;
                 ModSettings.BrushReflection.Value = look.Value.Reflection;
                 ModSettings.BrushTexture.Value = look.Value.Pattern;
+                ModSettings.BrushGlow.Value = look.Value.Glows;
                 copied = true;
                 BrushMenus.Remember();
                 Tell(Loc.T("kycoloredcrystal_brush_copied") + ModSettings.BrushColor.Value);

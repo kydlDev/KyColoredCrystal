@@ -35,7 +35,7 @@ internal readonly struct CrystalLook : IEquatable<CrystalLook>
 
     internal float Blue { get; }
 
-    /// <summary>Strength of the emission, 1 = the vanilla glow.</summary>
+    /// <summary>1 = as in the game (no glow), more = the piece glows.</summary>
     internal float Glow { get; }
 
     /// <summary>Alpha of the glass, 1 = fully solid.</summary>
@@ -46,6 +46,22 @@ internal readonly struct CrystalLook : IEquatable<CrystalLook>
 
     /// <summary>The texture drawn over the crystal.</summary>
     internal CrystalPattern Pattern { get; }
+
+    /// <summary>Does the piece glow a little in its own colour?</summary>
+    internal bool Glows => Glow > CrystalLookRules.VanillaGlow;
+
+    /// <summary>The same look with the glow switched on or off.</summary>
+    internal CrystalLook WithGlow(bool on)
+    {
+        var look = new CrystalLook(Red, Green, Blue, on ? CrystalLookRules.GlowOn : CrystalLookRules.VanillaGlow,
+            Opacity, Reflection, Pattern);
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"CrystalLook.WithGlow({on}): returns {CrystalLookRules.Text(look)}");
+        }
+
+        return look;
+    }
 
     /// <summary>The same look with another texture.</summary>
     internal CrystalLook With(CrystalPattern pattern)

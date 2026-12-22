@@ -1,6 +1,7 @@
 // LookRenderers.cs - puts a crystal look onto the renderers of one piece (colour, opacity, reflection).
 
 using System.Collections.Generic;
+using System.Linq;
 using KyColoredCrystal.Core;
 using KyColoredCrystal.Features.Look.Domain;
 using KydlCore.Common;
@@ -41,35 +42,47 @@ internal static class LookRenderers
         return changed;
     }
 
-    // The texture is one more material at the end: the game draws the crystal mesh a second time with it.
+    // Glow and texture are extra materials at the end: the game draws the crystal mesh once more for each of them.
     private static void Layer(Renderer renderer, CrystalLook look)
     {
-        Material wanted = PatternMaterials.For(look.Pattern);
+        Material glow = look.Glows ? PatternMaterials.Glow() : null;
+        Material pattern = PatternMaterials.For(look.Pattern);
         var materials = new List<Material>(renderer.sharedMaterials);
-        bool same = materials.FindAll(PatternMaterials.IsPattern).Count == (wanted != null ? 1 : 0) &&
-                    (wanted == null || materials[materials.Count - 1] == wanted);
+        var layers = new List<Material> { glow, pattern };
+        layers.RemoveAll(layer => layer == null);
+        bool same = materials.FindAll(PatternMaterials.IsLayer).SequenceEqual(layers);
         if (!same)
         {
-            materials.RemoveAll(PatternMaterials.IsPattern);
-            if (wanted != null)
-            {
-                materials.Add(wanted);
-            }
-
+            materials.RemoveAll(PatternMaterials.IsLayer);
+            materials.AddRange(layers);
             renderer.sharedMaterials = materials.ToArray();
         }
 
-        if (wanted != null)
+        if (glow != null)
         {
-            (float red, float green, float blue) = PatternRules.Colour(look);
-            Block.Clear();
-            Block.SetColor(ColorId, new Color(red, green, blue, 1f));
-            renderer.SetPropertyBlock(Block, materials.Count - 1);
+            Tint(renderer, materials.IndexOf(glow), (look.Red, look.Green, look.Blue));
+        }
+
+        if (pattern != null)
+        {
+            Tint(renderer, materials.IndexOf(pattern), PatternRules.Colour(look));
         }
 
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"LookRenderers.Layer: {look.Pattern}, changed={!same}, {materials.Count} material(s)");
+            ModLog.Verbose($"LookRenderers.Layer: {look.Pattern}, glow {look.Glows}, changed={!same}, " +
+                           $"{materials.Count} material(s)");
+        }
+    }
+
+    private static void Tint(Renderer renderer, int slot, (float Red, float Green, float Blue) colour)
+    {
+        Block.Clear();
+        Block.SetColor(ColorId, new Color(colour.Red, colour.Green, colour.Blue, 1f));
+        renderer.SetPropertyBlock(Block, slot);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"LookRenderers.Tint: slot {slot} {colour}");
         }
     }
 

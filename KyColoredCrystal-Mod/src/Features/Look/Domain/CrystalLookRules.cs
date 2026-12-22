@@ -14,6 +14,8 @@ namespace KyColoredCrystal.Features.Look.Domain;
 internal static class CrystalLookRules
 {
     internal const float MaxGlow = 4f;
+    internal const float VanillaGlow = 1f;
+    internal const float GlowOn = 2f;
     internal const string NotANumber = "not a number", Clamped = "clamped into range", InRange = "in range";
     internal const string BadText = "stored text is not a crystal look", Stored = "stored text read";
     internal const string VanillaBack = "vanilla look put back";

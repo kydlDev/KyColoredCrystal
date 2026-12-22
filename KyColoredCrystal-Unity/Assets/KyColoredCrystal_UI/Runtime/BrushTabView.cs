@@ -48,7 +48,7 @@ internal static class BrushTabView
             UiControls.Slider(0f, 1f, page.TintStrength, SliderFormat, page.OnTintStrength)));
         AddButtons(c, text, page, BrushPage.Tint);
 
-        if (page.ShowOpacity || page.ShowReflection)
+        if (page.ShowOpacity || page.ShowReflection || page.ShowGlow)
         {
             AddGlass(c, text, page);
         }
@@ -118,6 +118,11 @@ internal static class BrushTabView
         {
             c.Add(UiControls.Row(text("kycoloredcrystal_tab_brush_reflection"),
                 UiControls.Slider(0f, 1f, page.Reflection, SliderFormat, page.OnReflection)));
+        }
+
+        if (page.ShowGlow)
+        {
+            c.Add(UiControls.Toggle(text("kycoloredcrystal_tab_brush_glow"), page.Glow, page.OnGlow));
         }
 
         AddButtons(c, text, page, BrushPage.Glass);

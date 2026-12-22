@@ -16,9 +16,41 @@ namespace KyColoredCrystal.Features.Look.Infrastructure;
 internal static class PatternMaterials
 {
     private const string ShaderName = "KyColoredCrystal/Pattern";
-    private const string NamePrefix = "KCC_Pattern_";
+    private const string GlowShader = "KyColoredCrystal/Glow";
+    private const string LayerPrefix = "KCC_";
+    private const string NamePrefix = LayerPrefix + "Pattern_";
+    private const string GlowName = LayerPrefix + "Glow";
     private static readonly int PatternId = Shader.PropertyToID("_Pattern");
     private static readonly Material[] Made = new Material[PatternRules.Last + 1];
+    private static Material _glow;
+
+    /// Expected outcome: the one glow material every glowing piece shares; null when its shader cannot be used.
+    internal static Material Glow()
+    {
+        if (_glow == null)
+        {
+            _glow = Make(GlowShader, GlowName);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"PatternMaterials.Glow: returns {RuleLog.Shown(_glow)}");
+        }
+
+        return _glow;
+    }
+
+    /// Expected outcome: true for any layer this mod draws over the crystal (texture or glow).
+    internal static bool IsLayer(Material material)
+    {
+        bool layer = material != null && material.name.StartsWith(LayerPrefix);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"PatternMaterials.IsLayer: returns {layer}");
+        }
+
+        return layer;
+    }
 
     /// Expected outcome: the material of the texture; null for None and when the shader cannot be used.
     internal static Material For(CrystalPattern pattern)
@@ -26,7 +58,11 @@ internal static class PatternMaterials
         int index = (int)pattern;
         if (pattern != CrystalPattern.None && Made[index] == null)
         {
-            Made[index] = Make(pattern);
+            Made[index] = Make(ShaderName, NamePrefix + pattern);
+            if (Made[index] != null)
+            {
+                Made[index].SetFloat(PatternId, index - 1);
+            }
         }
 
         if (RuleLog.IsOn())
@@ -49,24 +85,23 @@ internal static class PatternMaterials
         return pattern;
     }
 
-    private static Material Make(CrystalPattern pattern)
+    private static Material Make(string shaderName, string name)
     {
         Shader shader = Plugin.Bundle == null
             ? null
-            : Plugin.Bundle.LoadAllAssets<Shader>().FirstOrDefault(found => found.name == ShaderName);
+            : Plugin.Bundle.LoadAllAssets<Shader>().FirstOrDefault(found => found.name == shaderName);
         Material material = null;
         if (shader != null && shader.isSupported)
         {
-            material = new Material(shader) { name = NamePrefix + pattern, enableInstancing = true };
-            material.SetFloat(PatternId, (int)pattern - 1);
+            material = new Material(shader) { name = name, enableInstancing = true };
         }
         else
         {
-            ModLog.Warn($"PatternMaterials.Make: no usable shader for {pattern} (found {shader != null}), " +
+            ModLog.Warn($"PatternMaterials.Make: no usable shader for {name} (found {shader != null}), " +
                         "plain crystal is shown");
         }
 
-        ModLog.Verbose($"PatternMaterials.Make({pattern}): returns {RuleLog.Shown(material)}");
+        ModLog.Verbose($"PatternMaterials.Make({name}): returns {RuleLog.Shown(material)}");
         return material;
     }
 }

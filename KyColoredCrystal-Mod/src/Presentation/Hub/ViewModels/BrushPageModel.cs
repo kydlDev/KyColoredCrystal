@@ -29,7 +29,8 @@ internal static class BrushPageModel
             TintStrength = ModSettings.BrushTint.Value,
             Opacity = ModSettings.BrushOpacity.Value,
             Reflection = ModSettings.BrushReflection.Value,
-            Pattern = ModSettings.BrushTexture.Value
+            Pattern = ModSettings.BrushTexture.Value,
+            Glow = ModSettings.BrushGlow.Value
         };
         if (RuleLog.IsOn())
         {
@@ -47,6 +48,9 @@ internal static class BrushPageModel
             HasTarget = BrushMenus.Target != null,
             ShowOpacity = ModSettings.EnableOpacity.Value,
             ShowReflection = ModSettings.EnableReflection.Value,
+            ShowGlow = ModSettings.EnableGlow.Value,
+            Glow = draft.Glow,
+            OnGlow = on => draft.Glow = on,
             ShowTexture = ModSettings.EnableTextures.Value,
             Texture = draft.Pattern.ToString(),
             Textures = Enum.GetNames(typeof(CrystalPattern)),
@@ -100,6 +104,7 @@ internal static class BrushPageModel
         {
             ModSettings.BrushOpacity.Value = draft.Opacity;
             ModSettings.BrushReflection.Value = draft.Reflection;
+            ModSettings.BrushGlow.Value = draft.Glow;
         }
         else if (section == BrushPage.TextureSection)
         {
@@ -133,9 +138,10 @@ internal static class BrushPageModel
         {
             Piece piece = BrushMenus.Target != null ? BrushMenus.Target : BrushActions.LookedAt();
             CrystalLook own = BrushActions.OwnLook(piece != null ? piece.GetComponent<ZNetView>() : null);
-            shown = BrushPreview.Show(piece, BrushRules.Keep(BrushRules.Mix(brush.Value.With(design.Pattern),
+            shown = BrushPreview.Show(piece, BrushRules.Keep(BrushRules.Mix(brush.Value.With(design.Pattern).WithGlow(design.Glow),
                     design.Mode, design.Strength), own, ModSettings.EnableOpacity.Value,
-                ModSettings.EnableReflection.Value, ModSettings.EnableTextures.Value));
+                ModSettings.EnableReflection.Value, ModSettings.EnableTextures.Value,
+                ModSettings.EnableGlow.Value));
         }
 
         if (!shown)
@@ -167,6 +173,7 @@ internal static class BrushPageModel
             Strength = (tint ? drafted : saved).Strength,
             Opacity = (glass ? drafted : saved).Opacity,
             Reflection = (glass ? drafted : saved).Reflection,
+            Glow = (glass ? drafted : saved).Glow,
             Pattern = (piece || section == BrushPage.TextureSection ? drafted : saved).Pattern
         };
     }
@@ -176,6 +183,7 @@ internal static class BrushPageModel
         internal string Hex;
         internal float Opacity;
         internal CrystalPattern Pattern;
+        internal bool Glow;
         internal float Reflection;
         internal bool TintOnly;
         internal float TintStrength;
@@ -190,7 +198,8 @@ internal static class BrushPageModel
                 Reflection = Reflection,
                 Mode = TintOnly ? BrushMode.Tint : BrushMode.Replace,
                 Strength = TintStrength,
-                Pattern = Pattern
+                Pattern = Pattern,
+                Glow = Glow
             };
         }
     }

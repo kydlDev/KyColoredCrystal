@@ -30,6 +30,18 @@ public class PatternRulesTests
         Assert.That(CrystalLookRules.Read(want).Value.Pattern, Is.EqualTo(pattern));
     }
 
+    [TestCase(true, "0.5;0.5;0.5;2;0.4;0.9")]
+    [TestCase(false, "0.5;0.5;0.5;1;0.4;0.9")]
+    public void Glow_IsStoredAndReadBack(bool on, string want)
+    {
+        CrystalLook look = new CrystalLook(0.5f, 0.5f, 0.5f, 1f, 0.4f, 0.9f).WithGlow(on);
+
+        Assert.That(CrystalLookRules.Text(look), Is.EqualTo(want));
+        Assert.That(CrystalLookRules.Read(want).Value.Glows, Is.EqualTo(on));
+        Assert.That(BrushRules.Keep(look, CrystalLookRules.Vanilla, true, true, true, false).Glows, Is.False);
+        Assert.That(BrushRules.Mix(look, BrushMode.Tint, 0.5f).Glows, Is.EqualTo(on));
+    }
+
     [TestCase(9f)]
     [TestCase(-1f)]
     [TestCase(0.2f)]

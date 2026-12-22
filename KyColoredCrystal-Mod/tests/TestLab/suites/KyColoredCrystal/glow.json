@@ -1,0 +1,43 @@
+{
+  "name": "glow",
+  "description": "Glow on and off per piece, together with a texture, kept while Enable Glow is off; pictures by day and at night",
+  "timeout": 150,
+  "steps": [
+    { "do": "hook", "name": "KyColoredCrystal.arena", "contains": "arena at", "label": "start on the arena spot" },
+    { "do": "hook", "name": "KyColoredCrystal.sets.hoe", "contains": "levelled" },
+    { "do": "setConfig", "values": { "Brush/Colour": "#C01830", "Brush/Opacity": "0.75", "Brush/Glow": "true", "Brush/Texture": "Stars" } },
+    { "do": "spawn", "prefab": "crystal_wall_1x1", "dz": 3, "as": "wall" },
+    { "do": "give", "prefab": "KY_Brush", "count": 1, "equip": true },
+    { "do": "wait", "seconds": 2 },
+    { "do": "lookAt", "target": "wall" },
+    { "do": "pressKey", "button": "Attack", "frames": 3 },
+    { "do": "wait", "until": { "check": "hook", "name": "KyColoredCrystal.look.layers", "args": { "piece": "wall" }, "expect": "KCC_Glow, KCC_Pattern_Stars" }, "timeout": 8 },
+    { "do": "setConfig", "values": { "General/Enable Glow": "false", "Brush/Glow": "false", "Brush/Texture": "None" } },
+    { "do": "wait", "seconds": 1 },
+    { "do": "pressKey", "button": "Attack", "frames": 3 },
+    { "do": "wait", "until": { "check": "hook", "name": "KyColoredCrystal.look.layers", "args": { "piece": "wall" }, "expect": "KCC_Glow" }, "timeout": 8 },
+    { "do": "setConfig", "values": { "General/Enable Glow": "true" } },
+    { "do": "wait", "seconds": 1 },
+    { "do": "pressKey", "button": "Attack", "frames": 3 },
+    { "do": "wait", "until": { "check": "hook", "name": "KyColoredCrystal.look.layers", "args": { "piece": "wall" }, "expect": "" }, "timeout": 8 },
+    { "do": "hook", "name": "KyColoredCrystal.pieces.clear", "contains": "cleared" },
+    { "do": "hook", "name": "KyColoredCrystal.look.showcase", "expect": "built 8", "label": "upper row glows, lower row does not" },
+    { "do": "wait", "seconds": 2 },
+    { "do": "hook", "name": "KyColoredCrystal.brush.shot", "contains": "requested", "label": "picture glow-day" },
+    { "do": "wait", "seconds": 2 },
+    { "do": "hook", "name": "KyColoredCrystal.look.time", "args": { "day": 0.0 }, "contains": "time" },
+    { "do": "wait", "seconds": 8 },
+    { "do": "hook", "name": "KyColoredCrystal.brush.shot", "contains": "requested", "label": "picture glow-night" },
+    { "do": "wait", "seconds": 3 },
+    { "do": "hook", "name": "KyColoredCrystal.look.time", "args": { "day": 0.5 }, "contains": "time" },
+    { "do": "hook", "name": "KyColoredCrystal.pieces.clear", "contains": "cleared" },
+    { "do": "clearInventory" },
+    { "do": "cleanArena" }
+  ],
+  "asserts": [
+    { "check": "noErrors", "source": "Unity Log" },
+    { "check": "hook", "name": "kc.errorsThisTest", "expect": "errors 0" },
+    { "check": "noErrors", "source": "KyColoredCrystal" },
+    { "check": "noErrors", "source": "KydlCore" }
+  ]
+}

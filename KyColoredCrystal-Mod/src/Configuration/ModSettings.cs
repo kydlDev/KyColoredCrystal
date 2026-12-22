@@ -73,6 +73,7 @@ internal static class ModSettings
     internal static ConfigEntry<BrushMode> BrushPaintMode { get; private set; }
     internal static ConfigEntry<float> BrushTint { get; private set; }
     internal static ConfigEntry<CrystalPattern> BrushTexture { get; private set; }
+    internal static ConfigEntry<bool> BrushGlow { get; private set; }
     internal static KyKey CopyColorKey { get; private set; }
 
     internal static KyKey SetModeKey { get; private set; }
@@ -95,6 +96,7 @@ internal static class ModSettings
     internal static ConfigEntry<bool> EnableArchFillers { get; private set; }
     internal static ConfigEntry<bool> EnableCopyPaste { get; private set; }
     internal static ConfigEntry<bool> EnableTextures { get; private set; }
+    internal static ConfigEntry<bool> EnableGlow { get; private set; }
     internal static ConfigEntry<bool> EnableOpacity { get; private set; }
     internal static ConfigEntry<bool> EnableReflection { get; private set; }
 
@@ -230,11 +232,13 @@ internal static class ModSettings
             "The KY Brush can copy a set of placed crystal pieces and build it again.");
         EnableTextures = Switch(c, "Enable Textures", "The KY Brush can put textures on crystal. Off: a stroke " +
                                                       "keeps the piece's own texture.");
+        EnableGlow = Switch(c, "Enable Glow",
+            "The KY Brush can make crystal glow a little. Off: a stroke keeps the piece as it is, glowing or not.");
         EnableOpacity = Switch(c, "Enable Opacity Adjustments",
             "The KY Brush changes how solid the glass is. Off: a stroke keeps the piece's own opacity.");
         EnableReflection = Switch(c, "Enable Reflection Adjustments",
             "The KY Brush changes how shiny the glass is. Off: a stroke keeps the piece's own reflection.");
-        bool bound = EnableArchFillers != null && EnableCopyPaste != null && EnableTextures != null &&
+        bool bound = EnableArchFillers != null && EnableCopyPaste != null && EnableTextures != null && EnableGlow != null &&
                      EnableOpacity != null && EnableReflection != null;
         ModLog.Verbose($"ModSettings.BindSwitches: returns {bound}");
         return bound;
@@ -277,6 +281,9 @@ internal static class ModSettings
             new ConfigDescription("The texture the KY Brush puts on crystal. Bubbles and Stars move. It is light " +
                                   "on dark " +
                                   "crystal and dark on bright crystal.", null, onBrushTab));
+        BrushGlow = c.Bind("Brush", "Glow", false,
+            new ConfigDescription("Painted crystal glows a little in its own colour. It lights up nothing around it.",
+                null, onBrushTab));
         CopyColorKey = KyKey.Bind(c, "Controls", "Brush copy colour key", new KeyboardShortcut(KeyCode.V),
                 "Copies the look of the crystal piece you look at into the brush settings (hold the brush)")
             .Context("brush");
@@ -294,7 +301,7 @@ internal static class ModSettings
             "Set copy: copies go side by side or on top of each other");
         object[] entries =
         {
-            BrushColor, BrushOpacity, BrushReflection, CopyColorKey, BrushPaintMode, BrushTint, BrushTexture,
+            BrushColor, BrushOpacity, BrushReflection, CopyColorKey, BrushPaintMode, BrushTint, BrushTexture, BrushGlow,
             SetModeKey, SetConnectedKey, SetCarryKey, SetTurnLeftKey, SetTurnRightKey, SetMoreKey, SetFewerKey,
             SetDirectionKey
         };

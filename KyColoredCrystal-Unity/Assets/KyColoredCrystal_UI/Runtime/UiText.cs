@@ -20,6 +20,7 @@ internal static class UiText
         { "kycoloredcrystal_tab_brush_colour", "Colour" },
         { "kycoloredcrystal_tab_brush_glass", "Glass" },
         { "kycoloredcrystal_tab_brush_opacity", "Opacity" },
+        { "kycoloredcrystal_tab_brush_glow", "Glow a little in its own colour" },
         { "kycoloredcrystal_tab_brush_texture", "Texture" },
         {
             "kycoloredcrystal_tab_brush_texture_note",

@@ -28,6 +28,9 @@ internal sealed class BrushPage
 
     internal bool ShowOpacity { get; set; } = true;
     internal bool ShowReflection { get; set; } = true;
+    internal bool ShowGlow { get; set; } = true;
+    internal bool Glow { get; set; }
+    internal Action<bool> OnGlow { get; set; } = _ => { };
     internal bool ShowTexture { get; set; } = true;
 
     /// The chosen texture and all of them, as names ("None", "Bubbles", ...); the shown text is

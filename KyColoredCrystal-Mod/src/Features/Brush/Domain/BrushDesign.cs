@@ -13,4 +13,5 @@ internal sealed class BrushDesign
     internal BrushMode Mode { get; set; }
     internal float Strength { get; set; }
     internal CrystalPattern Pattern { get; set; }
+    internal bool Glow { get; set; }
 }
