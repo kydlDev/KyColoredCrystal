@@ -58,6 +58,25 @@ internal static class ArchFillerRules
 
     internal static readonly int[] Thicknesses = { 100, 50, 25 };
 
+    /// Expected outcome: the height of the filled opening in metres.
+    internal static float HeightOf(ArchSpec spec)
+    {
+        float low = float.MaxValue;
+        float high = float.MinValue;
+        for (int i = 1; i < spec.Outline.Length; i += Pair)
+        {
+            low = Math.Min(low, spec.Outline[i]);
+            high = Math.Max(high, spec.Outline[i]);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"ArchFillerRules.HeightOf({spec.Id}): returns {high - low}");
+        }
+
+        return high - low;
+    }
+
     /// Expected outcome: the fillers of the vanilla arch pieces measured so far.
     internal static IReadOnlyList<ArchSpec> Specs()
     {

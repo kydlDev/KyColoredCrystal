@@ -49,6 +49,8 @@ internal sealed class PiecesFeature : IFeature
         ModSettings.CrystalSupport.SettingChanged += OnSupportChanged;
         ModSettings.EnableArchFillers.SettingChanged -= OnArchSwitchChanged;
         ModSettings.EnableArchFillers.SettingChanged += OnArchSwitchChanged;
+        ModSettings.FreeCrafting.SettingChanged -= OnFreeChanged;
+        ModSettings.FreeCrafting.SettingChanged += OnFreeChanged;
         KyPrefabs.WhenVanillaAvailable(Register);
         ApplySupport(); // after Enable Mod was off and on again the walls follow the setting again
         ModLog.State("pieces feature", "stopped", "started", "the own walls are added when the game is ready");
@@ -60,6 +62,8 @@ internal sealed class PiecesFeature : IFeature
         Active = false;
         ModSettings.CrystalSupport.SettingChanged -= OnSupportChanged;
         ModSettings.EnableArchFillers.SettingChanged -= OnArchSwitchChanged;
+        ModSettings.FreeCrafting.SettingChanged -= OnFreeChanged;
+        ApplyFreeCrafting();
         ApplySupport();
         ModLog.State("pieces feature", "started", "stopped", "the own walls stay registered until the game restarts");
         return !Active;
@@ -83,6 +87,7 @@ internal sealed class PiecesFeature : IFeature
                 }
 
                 Walls.Add(prefab);
+                CrystalStrength.Mark(prefab, SupportRules.VerticalLoss(variant.Size));
                 KyResult result = KyItems.Contribute(CrystalPieceBuilder.Contribution(prefab, variant));
                 if (result.Accepted)
                 {
@@ -101,6 +106,7 @@ internal sealed class PiecesFeature : IFeature
             if (vanilla != null)
             {
                 Walls.Add(vanilla);
+                CrystalStrength.Mark(vanilla, SupportRules.VerticalLoss(1f));
             }
 
             ApplySupport();
@@ -137,6 +143,7 @@ internal sealed class PiecesFeature : IFeature
 
                 Walls.Add(prefab);
                 Arches.Add(prefab);
+                CrystalStrength.Mark(prefab, SupportRules.VerticalLoss(ArchFillerRules.HeightOf(spec)));
                 KyResult result = KyItems.Contribute(ArchFillerBuilder.Contribution(prefab, spec, thickness));
                 accepted += result.Accepted ? 1 : 0;
                 if (!result.Accepted)
@@ -153,6 +160,22 @@ internal sealed class PiecesFeature : IFeature
         }
 
         return (accepted, total);
+    }
+
+    private static void OnFreeChanged(object sender, EventArgs e)
+    {
+        int changed = ApplyFreeCrafting();
+        ModLog.Verbose($"PiecesFeature.OnFreeChanged: {changed} piece(s) follow the setting");
+    }
+
+    /// Expected outcome: how many of the mod's own pieces (not the game's crystal wall) follow the admin's switch.
+    internal static int ApplyFreeCrafting()
+    {
+        bool free = Active && ModSettings.FreeCrafting.Value;
+        int changed = FreeCrafting.Apply(Walls.FindAll(wall =>
+            wall != null && wall.name != CrystalPieceRules.VanillaName), free);
+        ModLog.Verbose($"PiecesFeature.ApplyFreeCrafting: free={free}, returns {changed}");
+        return changed;
     }
 
     private static void OnArchSwitchChanged(object sender, EventArgs e)
