@@ -120,9 +120,9 @@ public class SetRulesTests
             new[] { new SetPoint(1.01f, 0f, 0f), new SetPoint(2f, 0f, 0f) },
             new[] { new SetPoint(9f, 0f, 0f) }
         };
-        Assert.That(Joined(pieces, 0, 10), Is.EqualTo(new[] { 0, 2, 1 }));
-        Assert.That(Joined(pieces, 0, 2), Is.EqualTo(new[] { 0, 2 }));
-        Assert.That(Joined(pieces, 3, 10), Is.EqualTo(new[] { 3 }));
+        Assert.That(SetGeometry.Connected(pieces, 0, 10), Is.EqualTo(new[] { 0, 2, 1 }));
+        Assert.That(SetGeometry.Connected(pieces, 0, 2), Is.EqualTo(new[] { 0, 2 }));
+        Assert.That(SetGeometry.Connected(pieces, 3, 10), Is.EqualTo(new[] { 3 }));
     }
 
     [TestCase(1f, 2f, 3f, true)]
@@ -137,11 +137,5 @@ public class SetRulesTests
         Assert.That(point.Equals((object)other), Is.EqualTo(same));
         Assert.That(point.GetHashCode() == other.GetHashCode(), Is.EqualTo(same));
         Assert.That(point.Equals("(1, 2, 3)"), Is.False);
-    }
-
-    private static List<int> Joined(SetPoint[][] pieces, int start, int max)
-    {
-        return SetGeometry.Connected(pieces.Length, start, max,
-            (one, other) => SetGeometry.Touch(pieces[one], pieces[other]));
     }
 }

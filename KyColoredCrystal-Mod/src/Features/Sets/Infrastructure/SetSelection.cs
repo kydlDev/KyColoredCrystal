@@ -51,8 +51,7 @@ internal sealed class SetSelection
 
             int from = near.IndexOf(start);
             List<int> joined = from >= 0
-                ? SetGeometry.Connected(points.Count, from, SetRules.MaxPieces,
-                    (one, other) => SetGeometry.Touch(points[one], points[other]))
+                ? SetGeometry.Connected(points, from, SetRules.MaxPieces)
                 : new List<int>();
             foreach (int index in joined)
             {

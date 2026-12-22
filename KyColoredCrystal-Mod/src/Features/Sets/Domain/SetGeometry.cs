@@ -109,11 +109,14 @@ internal static class SetGeometry
     {
         var shift = new SetPoint(0f, 0f, 0f);
         float best = range * range;
+        var grid = new PointGrid(fixedPoints, range);
+        var near = new List<int>();
         foreach (SetPoint from in moving)
         {
-            foreach (SetPoint to in fixedPoints)
+            grid.Near(from, near);
+            foreach (int number in near)
             {
-                SetPoint gap = Subtract(to, from);
+                SetPoint gap = Subtract(fixedPoints[number], from);
                 float distance = Squared(gap);
                 if (distance < best)
                 {
@@ -131,10 +134,22 @@ internal static class SetGeometry
         return shift;
     }
 
-    /// Expected outcome: the numbers (0 to count - 1) of the pieces joined to the start one, at most max. "joined" says
-    /// whether two pieces touch.
-    internal static List<int> Connected(int count, int start, int max, Func<int, int, bool> joined)
+    /// Expected outcome: the numbers of the pieces joined to the start one, at most max. Every piece is given by its
+    /// snap points; two pieces are joined when a point of one lies on a point of the other.
+    internal static List<int> Connected(IReadOnlyList<IReadOnlyList<SetPoint>> pieces, int start, int max)
     {
+        var points = new List<SetPoint>();
+        var owners = new List<int>();
+        for (int i = 0; i < pieces.Count; i++)
+        {
+            foreach (SetPoint point in pieces[i])
+            {
+                points.Add(point);
+                owners.Add(i);
+            }
+        }
+
+        var grid = new PointGrid(points, Touching);
         var found = new List<int>();
         var seen = new HashSet<int> { start };
         var queue = new Queue<int>();
@@ -143,11 +158,10 @@ internal static class SetGeometry
         {
             int current = queue.Dequeue();
             found.Add(current);
-            for (int other = 0; other < count; other++)
+            foreach (int other in Neighbours(pieces[current], grid, points, owners))
             {
-                if (!seen.Contains(other) && joined(current, other))
+                if (seen.Add(other))
                 {
-                    seen.Add(other);
                     queue.Enqueue(other);
                 }
             }
@@ -161,24 +175,30 @@ internal static class SetGeometry
         return found;
     }
 
-    /// Expected outcome: true when a snap point of one piece lies on a snap point of the other.
-    internal static bool Touch(IReadOnlyList<SetPoint> first, IReadOnlyList<SetPoint> second)
+    // Expected outcome: the numbers of the pieces with a snap point on one of these, lowest number first.
+    private static SortedSet<int> Neighbours(IReadOnlyList<SetPoint> own, PointGrid grid, List<SetPoint> points,
+        List<int> owners)
     {
-        bool touch = false;
-        for (int i = 0; i < first.Count && !touch; i++)
+        var neighbours = new SortedSet<int>();
+        var near = new List<int>();
+        foreach (SetPoint from in own)
         {
-            for (int j = 0; j < second.Count && !touch; j++)
+            grid.Near(from, near);
+            foreach (int number in near)
             {
-                touch = Squared(Subtract(first[i], second[j])) <= Touching * Touching;
+                if (Squared(Subtract(points[number], from)) <= Touching * Touching)
+                {
+                    neighbours.Add(owners[number]);
+                }
             }
         }
 
         if (RuleLog.IsOn())
         {
-            RuleLog.Verbose($"SetGeometry.Touch: returns {touch}");
+            RuleLog.Verbose($"SetGeometry.Neighbours: returns {neighbours.Count} piece(s)");
         }
 
-        return touch;
+        return neighbours;
     }
 
     private static float Squared(SetPoint p)
