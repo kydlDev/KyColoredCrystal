@@ -238,8 +238,8 @@ internal static class ModSettings
             "The KY Brush changes how solid the glass is. Off: a stroke keeps the piece's own opacity.");
         EnableReflection = Switch(c, "Enable Reflection Adjustments",
             "The KY Brush changes how shiny the glass is. Off: a stroke keeps the piece's own reflection.");
-        bool bound = EnableArchFillers != null && EnableCopyPaste != null && EnableTextures != null && EnableGlow != null &&
-                     EnableOpacity != null && EnableReflection != null;
+        bool bound = EnableArchFillers != null && EnableCopyPaste != null && EnableTextures != null &&
+                     EnableGlow != null && EnableOpacity != null && EnableReflection != null;
         ModLog.Verbose($"ModSettings.BindSwitches: returns {bound}");
         return bound;
     }

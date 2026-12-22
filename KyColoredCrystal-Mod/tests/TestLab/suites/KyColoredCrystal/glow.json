@@ -29,7 +29,7 @@
     { "do": "wait", "seconds": 8 },
     { "do": "hook", "name": "KyColoredCrystal.brush.shot", "contains": "requested", "label": "picture glow-night" },
     { "do": "wait", "seconds": 3 },
-    { "do": "hook", "name": "KyColoredCrystal.look.time", "args": { "day": 0.5 }, "contains": "time" },
+    { "do": "hook", "name": "KyColoredCrystal.look.time", "args": { "day": -1 }, "contains": "time" },
     { "do": "hook", "name": "KyColoredCrystal.pieces.clear", "contains": "cleared" },
     { "do": "clearInventory" },
     { "do": "cleanArena" }

@@ -138,8 +138,9 @@ internal static class BrushPageModel
         {
             Piece piece = BrushMenus.Target != null ? BrushMenus.Target : BrushActions.LookedAt();
             CrystalLook own = BrushActions.OwnLook(piece != null ? piece.GetComponent<ZNetView>() : null);
-            shown = BrushPreview.Show(piece, BrushRules.Keep(BrushRules.Mix(brush.Value.With(design.Pattern).WithGlow(design.Glow),
-                    design.Mode, design.Strength), own, ModSettings.EnableOpacity.Value,
+            CrystalLook wanted = brush.Value.With(design.Pattern).WithGlow(design.Glow);
+            shown = BrushPreview.Show(piece, BrushRules.Keep(
+                BrushRules.Mix(wanted, design.Mode, design.Strength), own, ModSettings.EnableOpacity.Value,
                 ModSettings.EnableReflection.Value, ModSettings.EnableTextures.Value,
                 ModSettings.EnableGlow.Value));
         }
@@ -180,10 +181,10 @@ internal static class BrushPageModel
 
     private sealed class Draft
     {
+        internal bool Glow;
         internal string Hex;
         internal float Opacity;
         internal CrystalPattern Pattern;
-        internal bool Glow;
         internal float Reflection;
         internal bool TintOnly;
         internal float TintStrength;

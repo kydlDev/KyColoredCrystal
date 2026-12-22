@@ -58,11 +58,11 @@ internal static class BrushTestHooks
         return answer;
     }
 
-    /// Sets the time of day (0 = midnight, 0.5 = noon) for a picture.
+    /// Sets the time of day (0 = midnight, 0.5 = noon) for a picture; below 0 = the game's own time again.
     [TestHook("KyColoredCrystal.look.time")]
     private static string Time(float day)
     {
-        EnvMan.instance.m_debugTimeOfDay = true;
+        EnvMan.instance.m_debugTimeOfDay = day >= 0f;
         EnvMan.instance.m_debugTime = day;
         ModLog.Verbose($"BrushTestHooks.Time: {day}");
         return $"time {day}";
