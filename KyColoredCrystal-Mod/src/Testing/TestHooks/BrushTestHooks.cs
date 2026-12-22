@@ -37,6 +37,18 @@ internal static class BrushTestHooks
         return count;
     }
 
+    /// The texture material drawn on the piece ("" = plain crystal).
+    [TestHook("KyColoredCrystal.look.texture")]
+    private static string Texture(GameObject piece)
+    {
+        string answer = piece == null
+            ? "<no piece>"
+            : string.Join(", ", piece.GetComponentsInChildren<Renderer>(true).SelectMany(r => r.sharedMaterials)
+                .Where(PatternMaterials.IsPattern).Select(material => material.name).Distinct());
+        ModLog.Verbose($"BrushTestHooks.Texture: '{answer}'");
+        return answer;
+    }
+
     /// Does left click have a colour to paint with?
     [TestHook("KyColoredCrystal.brush.chosen")]
     private static bool Chosen()

@@ -12,7 +12,8 @@ namespace KyColoredCrystal.Features.Look.Domain;
 /// </summary>
 internal readonly struct CrystalLook : IEquatable<CrystalLook>
 {
-    internal CrystalLook(float red, float green, float blue, float glow, float opacity, float reflection)
+    internal CrystalLook(float red, float green, float blue, float glow, float opacity, float reflection,
+        CrystalPattern pattern = CrystalPattern.None)
     {
         Red = red;
         Green = green;
@@ -20,6 +21,7 @@ internal readonly struct CrystalLook : IEquatable<CrystalLook>
         Glow = glow;
         Opacity = opacity;
         Reflection = reflection;
+        Pattern = pattern;
         if (RuleLog.IsOn())
         {
             RuleLog.Verbose($"CrystalLook: made r={Red} g={Green} b={Blue} glow={Glow} opacity={Opacity} " +
@@ -41,6 +43,21 @@ internal readonly struct CrystalLook : IEquatable<CrystalLook>
 
     /// <summary>Smoothness of the surface, 1 = mirror.</summary>
     internal float Reflection { get; }
+
+    /// <summary>The texture drawn over the crystal.</summary>
+    internal CrystalPattern Pattern { get; }
+
+    /// <summary>The same look with another texture.</summary>
+    internal CrystalLook With(CrystalPattern pattern)
+    {
+        var look = new CrystalLook(Red, Green, Blue, Glow, Opacity, Reflection, pattern);
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"CrystalLook.With({pattern}): returns {CrystalLookRules.Text(look)}");
+        }
+
+        return look;
+    }
 
     /// <summary>Two looks are equal when their stored text is the same.</summary>
     public bool Equals(CrystalLook other)

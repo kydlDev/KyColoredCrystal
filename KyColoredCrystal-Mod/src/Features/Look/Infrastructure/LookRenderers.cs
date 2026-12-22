@@ -1,5 +1,6 @@
 // LookRenderers.cs - puts a crystal look onto the renderers of one piece (colour, opacity, reflection).
 
+using System.Collections.Generic;
 using KyColoredCrystal.Core;
 using KyColoredCrystal.Features.Look.Domain;
 using KydlCore.Common;
@@ -40,6 +41,38 @@ internal static class LookRenderers
         return changed;
     }
 
+    // The texture is one more material at the end: the game draws the crystal mesh a second time with it.
+    private static void Layer(Renderer renderer, CrystalLook look)
+    {
+        Material wanted = PatternMaterials.For(look.Pattern);
+        var materials = new List<Material>(renderer.sharedMaterials);
+        bool same = materials.FindAll(PatternMaterials.IsPattern).Count == (wanted != null ? 1 : 0) &&
+                    (wanted == null || materials[materials.Count - 1] == wanted);
+        if (!same)
+        {
+            materials.RemoveAll(PatternMaterials.IsPattern);
+            if (wanted != null)
+            {
+                materials.Add(wanted);
+            }
+
+            renderer.sharedMaterials = materials.ToArray();
+        }
+
+        if (wanted != null)
+        {
+            (float red, float green, float blue) = PatternRules.Colour(look);
+            Block.Clear();
+            Block.SetColor(ColorId, new Color(red, green, blue, 1f));
+            renderer.SetPropertyBlock(Block, materials.Count - 1);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"LookRenderers.Layer: {look.Pattern}, changed={!same}, {materials.Count} material(s)");
+        }
+    }
+
     private static int ApplyToRenderer(Renderer renderer, CrystalLook look)
     {
         if (RuleLog.IsOn())
@@ -76,6 +109,11 @@ internal static class LookRenderers
             Block.SetColor(ColorId, new Color(look.Red, look.Green, look.Blue, look.Opacity));
             renderer.SetPropertyBlock(Block, slot);
             changed++;
+        }
+
+        if (changed > 0)
+        {
+            Layer(renderer, look);
         }
 
         if (RuleLog.IsOn())

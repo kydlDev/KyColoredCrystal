@@ -28,6 +28,7 @@ internal static class CrystalLookRules
 
     private const char Separator = ';';
     private const int FieldCount = 6;
+    private const int FieldsWithPattern = 7;
 
     /// <summary>The vanilla crystal_wall_1x1: white, 38 % opaque, vanilla glow, smooth (rip, game 1.0.30).</summary>
     internal static readonly CrystalLook Vanilla = new(1f, 1f, 1f, 1f, 0.376f, 0.9f);
@@ -53,7 +54,8 @@ internal static class CrystalLookRules
         }
 
         var limited = new CrystalLook(Limit(requested.Red, 1f), Limit(requested.Green, 1f), Limit(requested.Blue, 1f),
-            Limit(requested.Glow, MaxGlow), Limit(requested.Opacity, 1f), Limit(requested.Reflection, 1f));
+            Limit(requested.Glow, MaxGlow), Limit(requested.Opacity, 1f), Limit(requested.Reflection, 1f),
+            requested.Pattern);
         string reason = InRange;
         if (Text(limited) != Text(requested))
         {
@@ -70,11 +72,16 @@ internal static class CrystalLookRules
     }
 
     /// Expected outcome: the look as text "r;g;b;glow;opacity;reflection" with invariant culture, the form the piece's
-    /// ZDO stores. Reading it back with Read gives the same look.
+    /// ZDO stores; a texture adds its number at the end. Reading it back with Read gives the same look.
     internal static string Text(CrystalLook look)
     {
         string text = string.Join(Separator.ToString(), Number(look.Red), Number(look.Green), Number(look.Blue),
             Number(look.Glow), Number(look.Opacity), Number(look.Reflection));
+        if (look.Pattern != CrystalPattern.None)
+        {
+            text += Separator + Number((int)look.Pattern);
+        }
+
         if (RuleLog.IsOn())
         {
             RuleLog.Verbose($"CrystalLookRules.Text: returns {RuleLog.Shown(text)} (line 75)");
@@ -98,9 +105,9 @@ internal static class CrystalLookRules
             parts = text.Split(Separator);
         }
 
-        float[] values = new float[FieldCount];
-        bool valid = parts.Length == FieldCount;
-        for (int i = 0; valid && i < FieldCount; i++)
+        float[] values = new float[FieldsWithPattern];
+        bool valid = parts.Length == FieldCount || parts.Length == FieldsWithPattern;
+        for (int i = 0; valid && i < parts.Length; i++)
         {
             valid = float.TryParse(parts[i], NumberStyles.Float, CultureInfo.InvariantCulture, out values[i]);
         }
@@ -117,7 +124,7 @@ internal static class CrystalLookRules
         }
 
         OperationResponse<CrystalLook> decided = Decide(new CrystalLook(values[0], values[1], values[2], values[3],
-            values[4], values[5]));
+            values[4], values[5], PatternRules.Of(values[6])));
         OperationResponse<CrystalLook> readResponse = decided;
         if (decided.Status == ResponseStatus.Success)
         {

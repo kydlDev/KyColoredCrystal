@@ -90,7 +90,8 @@ internal static class BrushRules
         float t = mode == BrushMode.Tint ? Math.Max(0f, Math.Min(1f, strength)) : 1f;
         CrystalLook glass = CrystalLookRules.Vanilla;
         var mixed = new CrystalLook(Lerp(glass.Red, brush.Red, t), Lerp(glass.Green, brush.Green, t),
-            Lerp(glass.Blue, brush.Blue, t), brush.Glow, brush.Opacity, brush.Reflection);
+            Lerp(glass.Blue, brush.Blue, t), brush.Glow, brush.Opacity, brush.Reflection,
+            brush.Pattern);
         if (RuleLog.IsOn())
         {
             RuleLog.Verbose($"BrushRules.Mix(mode={mode}, strength={strength}): returns " +
@@ -100,11 +101,14 @@ internal static class BrushRules
         return mixed;
     }
 
-    /// Expected outcome: the stroke result, with the piece's own opacity / reflection where its switch is off.
-    internal static CrystalLook Keep(CrystalLook result, CrystalLook own, bool opacity, bool reflection)
+    /// Expected outcome: the stroke result, with the piece's own opacity, reflection or texture where its
+    /// switch is off.
+    internal static CrystalLook Keep(CrystalLook result, CrystalLook own, bool opacity, bool reflection,
+        bool texture = true)
     {
         var kept = new CrystalLook(result.Red, result.Green, result.Blue, result.Glow,
-            opacity ? result.Opacity : own.Opacity, reflection ? result.Reflection : own.Reflection);
+            opacity ? result.Opacity : own.Opacity, reflection ? result.Reflection : own.Reflection,
+            texture ? result.Pattern : own.Pattern);
         if (RuleLog.IsOn())
         {
             RuleLog.Verbose($"BrushRules.Keep(opacity={opacity}, reflection={reflection}): returns " +

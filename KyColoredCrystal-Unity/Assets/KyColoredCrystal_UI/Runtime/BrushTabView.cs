@@ -53,6 +53,11 @@ internal static class BrushTabView
             AddGlass(c, text, page);
         }
 
+        if (page.ShowTexture)
+        {
+            AddTexture(c, text, page);
+        }
+
         if (page.HasTarget)
         {
             c.Add(Buttons(text, page, BrushPage.Piece));
@@ -87,6 +92,17 @@ internal static class BrushTabView
         }
 
         UiLog.Verbose($"BrushTabView.AddButtons: {section}, shown {!page.HasTarget}");
+    }
+
+    private static void AddTexture(VisualElement c, Func<string, string> text, BrushPage page)
+    {
+        c.Add(UiControls.Heading(text("kycoloredcrystal_tab_brush_texture")));
+        c.Add(UiControls.Row(text("kycoloredcrystal_tab_brush_texture"),
+            UiControls.Dropdown(page.Textures, page.Texture,
+                name => text("kycoloredcrystal_texture_" + name.ToLowerInvariant()), page.OnTexture)));
+        c.Add(UiControls.Note(text("kycoloredcrystal_tab_brush_texture_note")));
+        AddButtons(c, text, page, BrushPage.TextureSection);
+        UiLog.Verbose($"BrushTabView.AddTexture: {page.Texture} of {page.Textures.Length}");
     }
 
     private static void AddGlass(VisualElement c, Func<string, string> text, BrushPage page)

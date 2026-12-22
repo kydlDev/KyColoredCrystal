@@ -1,5 +1,5 @@
-// KCC_Pattern.shader - the crystal patterns (Bubbles, Frosted, Cracked, Faceted, Stars), drawn as a second layer over the
-// game's crystal material. Everything is computed from the position in the world, in metres: no texture, the same size on
+// KCC_Pattern.shader - the crystal patterns (Bubbles, Frosted, Cracked, Faceted, Stars, Stained crystal, Chipped,
+// Honeycomb), drawn as a second layer over the game's crystal material. Everything is computed from the position in the world, in metres: no texture, the same size on
 // every piece, and the pattern runs on over neighbouring pieces. Bubbles and Stars move by the shader's own clock, so the
 // movement costs no CPU time.
 Shader "KyColoredCrystal/Pattern"
@@ -7,7 +7,7 @@ Shader "KyColoredCrystal/Pattern"
     Properties
     {
         _Color ("Pattern colour", Color) = (1, 1, 1, 1)
-        _Pattern ("0 Bubbles, 1 Frosted, 2 Cracked, 3 Faceted, 4 Stars", Float) = 0
+        _Pattern ("0 Bubbles, 1 Frosted, 2 Cracked, 3 Faceted, 4 Stars, 5 Stained, 6 Chipped, 7 Honeycomb", Float) = 0
         _Strength ("Strength", Range(0, 1)) = 0.8
         _TimeShift ("Extra seconds (previews)", Float) = 0
     }
@@ -157,13 +157,62 @@ Shader "KyColoredCrystal/Pattern"
                 return sum;
             }
 
+            // six-sided cells: x = distance to the wall (0 at the wall, 0.5 in the middle), yz = random of the cell
+            float3 hexagons(float2 p, int salt)
+            {
+                const float2 s = float2(1, 1.7320508);
+                float4 c = floor(float4(p, p - float2(0.5, 1)) / s.xyxy) + 0.5;
+                float4 r = float4(p - c.xy * s, p - (c.zw + 0.5) * s);
+                bool first = dot(r.xy, r.xy) < dot(r.zw, r.zw);
+                float2 at = first ? r.xy : r.zw;
+                int2 id = first ? int2(floor(c.xy)) * 2 : int2(floor(c.zw)) * 2 + 1;
+                float2 a = abs(at);
+                return float3(0.5 - max(dot(a, s * 0.5), a.x), hash2(id, salt));
+            }
+
             // x = how much of the pattern colour, y = -1..1 darker or lighter than it (facets)
             float2 pattern(float2 p, float t, float wide)
             {
                 int kind = int(_Pattern + 0.5);
+                float2 drawn = 0;
+                if (kind == 4)
+                {
+                    drawn = float2(max(starLayer(p, 0.42, float2(0.018, 0.010), t, 81),
+                        0.8 * starLayer(p + 5.3, 0.20, float2(-0.012, 0.016), t, 91)), 0);
+                }
+                if (kind == 5)
+                {
+                    // stained crystal: panes of different shades between lead lines
+                    float3 cut = cells(p * 4.2, 71);
+                    float line1 = 1 - smoothstep(0.012, 0.035 + wide * 8, cut.x);
+                    float sheen = dot(cut.yz * 2 - 1, normalize(float2(0.5, 0.8)));
+                    drawn = float2(saturate(max(abs(sheen) * 0.55, line1 * 0.8)), line1 > 0.5 ? 1 : sheen);
+                }
+                if (kind == 6)
+                {
+                    // chipped: a net of breaks, some fields splintered into small ones
+                    float2 bent = p + 0.06 * (float2(noise(p * 5), noise(p * 5 + 9)) - 0.5);
+                    float3 big = cells(bent * 2.4, 51);
+                    float3 small = cells(bent * 7.5, 61);
+                    float line1 = 1 - smoothstep(0.010, 0.026 + wide * 4.8, big.x);
+                    float line2 = (1 - smoothstep(0.012, 0.035 + wide * 15, small.x)) * step(0.62, big.y);
+                    float veil = 0.13 * big.z * (1 - smoothstep(0, 0.35, big.x));
+                    drawn = float2(saturate(max(line1, 0.6 * line2) + veil), 0);
+                }
+                if (kind == 7)
+                {
+                    // honeycomb: thick wax walls, cells that get deeper to the middle, some of them filled
+                    const float size = 0.17;
+                    float3 cell = hexagons(p / size + 0.05 * (float2(noise(p * 9), noise(p * 9 + 13)) - 0.5), 101);
+                    float soft = wide / size * 1.5;
+                    float wall = 1 - smoothstep(0.075, 0.105 + soft, cell.x);
+                    float rim = (1 - smoothstep(0.105, 0.24, cell.x)) * 0.30;
+                    float filled = step(0.66, cell.y) * (0.24 + 0.16 * cell.z);
+                    drawn = float2(saturate(max(wall * 0.95, max(rim, filled))), 0);
+                }
                 if (kind == 0)
                 {
-                    return float2(max(bubbleLayer(p, 0.34, 0.10, t, wide, 11),
+                    drawn = float2(max(bubbleLayer(p, 0.34, 0.10, t, wide, 11),
                         0.75 * bubbleLayer(p + 3.7, 0.17, 0.065, t, wide, 23)), 0);
                 }
                 if (kind == 1)
@@ -172,7 +221,7 @@ Shader "KyColoredCrystal/Pattern"
                     float grain = noise(p * 160);
                     float3 ice = cells(p * 26, 41);
                     float needles = 1 - smoothstep(0, 0.10, ice.x);
-                    return float2(saturate(0.34 + 0.38 * cloud + 0.16 * grain + 0.16 * needles * cloud), 0);
+                    drawn = float2(saturate(0.34 + 0.38 * cloud + 0.16 * grain + 0.16 * needles * cloud), 0);
                 }
                 if (kind == 2)
                 {
@@ -188,7 +237,7 @@ Shader "KyColoredCrystal/Pattern"
                     float line1 = alive * (1 - smoothstep(width1, width1 + wide * 1.8 + 0.002, big.x));
                     float line2 = fine * (1 - smoothstep(width2, width2 + wide * 5.5 + 0.004, small.x));
                     float veil = 0.30 * alive * pow(saturate(1 - big.x * 5), 3) * noise(p * 17);
-                    return float2(saturate(max(line1, 0.65 * line2) + veil), 0);
+                    drawn = float2(saturate(max(line1, 0.65 * line2) + veil), 0);
                 }
                 if (kind == 3)
                 {
@@ -204,10 +253,9 @@ Shader "KyColoredCrystal/Pattern"
                     float line1 = 1 - smoothstep(0.006, 0.014 + wide * 3.6, edge);
                     float across = dot(bary, float3(0.9, 0.2, -0.6)) * 0.35; // the light runs over each face
                     float sheen = (rnd.x * 2 - 1) * 0.8 + across;
-                    return float2(saturate(max(abs(sheen) * 0.62, line1 * 0.55)), line1 > 0.4 ? 1 : sheen);
+                    drawn = float2(saturate(max(abs(sheen) * 0.62, line1 * 0.55)), line1 > 0.4 ? 1 : sheen);
                 }
-                return float2(max(starLayer(p, 0.42, float2(0.018, 0.010), t, 81),
-                    0.8 * starLayer(p + 5.3, 0.20, float2(-0.012, 0.016), t, 91)), 0);
+                return drawn;
             }
 
             fixed4 frag(v2f i) : SV_Target
@@ -221,6 +269,7 @@ Shader "KyColoredCrystal/Pattern"
                 // facets that turn away from the light go the other way (dark on a light pattern and back)
                 float bright = dot(colour.rgb, float3(0.299, 0.587, 0.114));
                 float3 other = bright > 0.5 ? colour.rgb * 0.12 : lerp(colour.rgb, 1, 0.85);
+                if (int(_Pattern + 0.5) == 5) other = 1 - colour.rgb; // stained panes take the opposite colour
                 float3 paint = drawn.y < 0 ? other : colour.rgb;
                 float3 normal = normalize(i.normal);
                 float3 light = max(0, ShadeSH9(float4(normal, 1))) +

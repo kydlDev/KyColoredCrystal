@@ -1,4 +1,4 @@
-// KyPatternPreview.cs - editor tool: pictures of every crystal pattern on dark, bright and original crystal, for approval.
+// KyPatternPreview.cs - editor tool: pictures of every crystal pattern on dark, bright and original crystal.
 
 using System.IO;
 using UnityEditor;
@@ -12,7 +12,8 @@ namespace KyColoredCrystal.EditorTools
         private const string Normal = "Assets/KyWalls/Source/crystal_window_n.png";
         private const string ShaderPath = "Assets/KyPatterns/KCC_Pattern.shader";
         private const string Photos = "E:/Projects/Valheim/Photos/KyColoredCrystal/";
-        private static readonly string[] Names = { "bubbles", "frosted", "cracked", "faceted", "stars" };
+        private static readonly string[] Names = { "bubbles", "frosted", "cracked", "faceted", "stars", "stained-crystal",
+            "chipped", "honeycomb" };
 
         // original glass, dark, middle, bright, solid dark
         private static readonly Color[] Crystals =
@@ -42,7 +43,8 @@ namespace KyColoredCrystal.EditorTools
             {
                 for (int frame = 0; frame < 72; frame++)
                 {
-                    Shoot(pattern, frame / 18f, 1200, 414, Path.Combine(folder, Names[pattern] + "_" + frame.ToString("00") + ".jpg"));
+                    string file = Names[pattern] + "_" + frame.ToString("00") + ".jpg";
+                    Shoot(pattern, frame / 18f, 1200, 414, Path.Combine(folder, file));
                 }
             }
 

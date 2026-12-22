@@ -7,6 +7,7 @@ using BepInEx.Configuration;
 using HarmonyLib;
 using KyColoredCrystal.Core;
 using KyColoredCrystal.Features.Brush.Domain;
+using KyColoredCrystal.Features.Look.Domain;
 using KydlCore.Common;
 using UnityEngine;
 using KyAttributes = KydlCore.Common.ConfigurationManagerAttributes;
@@ -71,6 +72,7 @@ internal static class ModSettings
     internal static ConfigEntry<float> BrushReflection { get; private set; }
     internal static ConfigEntry<BrushMode> BrushPaintMode { get; private set; }
     internal static ConfigEntry<float> BrushTint { get; private set; }
+    internal static ConfigEntry<CrystalPattern> BrushTexture { get; private set; }
     internal static KyKey CopyColorKey { get; private set; }
 
     internal static KyKey SetModeKey { get; private set; }
@@ -226,7 +228,8 @@ internal static class ModSettings
             "Shows the arch filler pieces in the hammer. Off: they are hidden there; placed ones stay.");
         EnableCopyPaste = Switch(c, "Enable Copy-Paste",
             "The KY Brush can copy a set of placed crystal pieces and build it again.");
-        EnableTextures = Switch(c, "Enable Textures", "The KY Brush can paint own textures on crystal pieces.");
+        EnableTextures = Switch(c, "Enable Textures", "The KY Brush can put textures on crystal. Off: a stroke " +
+        "keeps the piece's own texture.");
         EnableOpacity = Switch(c, "Enable Opacity Adjustments",
             "The KY Brush changes how solid the glass is. Off: a stroke keeps the piece's own opacity.");
         EnableReflection = Switch(c, "Enable Reflection Adjustments",
@@ -270,6 +273,10 @@ internal static class ModSettings
             new ConfigDescription("How strong Tint colours the original glass: 0 is untouched, 1 is the full " +
                                   "brush colour. Only used in Tint mode.",
                 new AcceptableValueRange<float>(0f, 1f), onBrushTab));
+        BrushTexture = c.Bind("Brush", "Texture", CrystalPattern.None,
+            new ConfigDescription("The texture the KY Brush puts on crystal. Bubbles and Stars move. It is light " +
+            "on dark " +
+                                  "crystal and dark on bright crystal.", null, onBrushTab));
         CopyColorKey = KyKey.Bind(c, "Controls", "Brush copy colour key", new KeyboardShortcut(KeyCode.V),
                 "Copies the look of the crystal piece you look at into the brush settings (hold the brush)")
             .Context("brush");
@@ -287,7 +294,7 @@ internal static class ModSettings
             "Set copy: copies go side by side or on top of each other");
         object[] entries =
         {
-            BrushColor, BrushOpacity, BrushReflection, CopyColorKey, BrushPaintMode, BrushTint,
+            BrushColor, BrushOpacity, BrushReflection, CopyColorKey, BrushPaintMode, BrushTint, BrushTexture,
             SetModeKey, SetConnectedKey, SetCarryKey, SetTurnLeftKey, SetTurnRightKey, SetMoreKey, SetFewerKey,
             SetDirectionKey
         };

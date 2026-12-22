@@ -77,7 +77,7 @@ public class CrystalLookRulesTests
     [TestCase(null)]
     [TestCase("")]
     [TestCase("1;1;1;1;1")]
-    [TestCase("1;1;1;1;1;1;1")]
+    [TestCase("1;1;1;1;1;1;1;1")]
     [TestCase("1;1;x;1;1;1")]
     public void Read_TextThatIsNotALook_IsRejected(string text)
     {

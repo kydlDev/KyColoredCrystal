@@ -11,7 +11,8 @@ namespace KyColoredCrystal.Ui;
 /// </summary>
 internal sealed class BrushPage
 {
-    internal const string Colour = "colour", Tint = "tint", Glass = "glass", Piece = "piece";
+    internal const string Colour = "colour", Tint = "tint", Glass = "glass", Piece = "piece",
+        TextureSection = "texture";
 
     internal string Hex { get; set; } = "#FFFFFF";
     internal bool TintOnly { get; set; }
@@ -24,6 +25,14 @@ internal sealed class BrushPage
 
     internal bool ShowOpacity { get; set; } = true;
     internal bool ShowReflection { get; set; } = true;
+    internal bool ShowTexture { get; set; } = true;
+
+    /// The chosen texture and all of them, as names ("None", "Bubbles", ...); the shown text is
+    /// kycoloredcrystal_texture_(name in lower case).
+    internal string Texture { get; set; } = "None";
+
+    internal string[] Textures { get; set; } = { "None" };
+    internal Action<string> OnTexture { get; set; } = _ => { };
     internal Action<string> OnHex { get; set; } = _ => { };
     internal Action<bool> OnTintOnly { get; set; } = _ => { };
     internal Action<float> OnTintStrength { get; set; } = _ => { };
