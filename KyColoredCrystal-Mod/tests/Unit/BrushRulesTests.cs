@@ -83,12 +83,4 @@ public class BrushRulesTests
         Assert.That(kept, Is.EqualTo(new CrystalLook(1f, 1f, 1f, 0f, wantOpacity, wantReflection)));
     }
 
-    [TestCase(true, false, true, true)]
-    [TestCase(false, false, true, false)]
-    [TestCase(true, true, true, false)]
-    [TestCase(true, false, false, false)]
-    public void ClickOpensTab_OnlyTheFirstClickOnAPaintablePiece(bool wanted, bool before, bool paintable, bool want)
-    {
-        Assert.That(BrushRules.ClickOpensTab(wanted, before, paintable), Is.EqualTo(want));
-    }
 }

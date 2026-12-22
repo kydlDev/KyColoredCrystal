@@ -32,6 +32,7 @@ internal sealed class BrushFeature : IFeature
 
     // the game starts a queued attack again shortly after a click: only a new press or a held button is a stroke
     private static bool _pressed;
+    private static bool _pressedMiddle;
 
     /// True while the feature runs; the Harmony patches read it before anything else (rule 38: no work when off).
     internal static bool Active { get; private set; }
@@ -52,6 +53,7 @@ internal sealed class BrushFeature : IFeature
     public bool Start()
     {
         Active = true;
+        BrushMenus.Start();
         bool tab = HubTabs.AddBrushTab(BrushPageModel.Build);
         KyPrefabs.WhenVanillaAvailable(Register);
         ModLog.State("brush feature", "stopped", "started",
@@ -62,6 +64,7 @@ internal sealed class BrushFeature : IFeature
     public bool Stop()
     {
         Active = false;
+        BrushMenus.Stop();
         bool gone = HubTabs.RemoveBrushTab();
         ModLog.State("brush feature", "started", "stopped",
             $"the brush item stays registered but does nothing, hub tab removed {gone}");
@@ -70,20 +73,18 @@ internal sealed class BrushFeature : IFeature
 
     /// Called from the attack patch. Expected outcome: false when the attack was taken over (the brush painted), true
     /// when the game may swing as usual.
-    internal static bool AllowAttack(Humanoid humanoid)
+    internal static bool AllowAttack(Humanoid humanoid, bool middle)
     {
         bool allow = true;
         if (Active && humanoid != null && humanoid == Player.m_localPlayer && BrushActions.Holds(humanoid))
         {
-            bool asked = _pressed || ZInput.GetButton("Attack") || ZInput.GetButton("JoyAttack");
-            if (asked && !KyHub.IsOpen && BrushRules.StrokeDue(Time.time, _lastStroke, StrokeSeconds))
+            if (middle)
             {
-                _pressed = false;
-                _lastStroke = Time.time;
-                if (!SetFeature.Active || !SetMode.Attack(Player.m_localPlayer))
-                {
-                    PaintOrPick(BrushActions.LookedAt());
-                }
+                Design();
+            }
+            else
+            {
+                Stroke();
             }
 
             allow = false;
@@ -97,17 +98,32 @@ internal sealed class BrushFeature : IFeature
         return allow;
     }
 
-    private static void PaintOrPick(Piece piece)
+    // Left click: selects in set copy, otherwise paints with the colour chosen in F6.
+    private static void Stroke()
     {
-        bool picked = BrushPicker.Click(piece);
-        if (!picked)
+        bool asked = _pressed || ZInput.GetButton("Attack") || ZInput.GetButton("JoyAttack");
+        if (asked && !KyHub.IsOpen && BrushRules.StrokeDue(Time.time, _lastStroke, StrokeSeconds))
         {
-            BrushActions.Paint(piece);
+            _pressed = false;
+            _lastStroke = Time.time;
+            if (!SetFeature.Active || !SetMode.Attack(Player.m_localPlayer))
+            {
+                Piece piece = BrushActions.LookedAt();
+                bool painted = BrushMenus.ReadyToPaint(piece) && BrushActions.Paint(piece);
+                ModLog.Verbose($"BrushFeature.Stroke: painted={painted}");
+            }
         }
+    }
 
+    // Middle click: the menu for the piece in view, once per press.
+    private static void Design()
+    {
+        bool asked = _pressedMiddle && !KyHub.IsOpen && !SetMode.On;
+        _pressedMiddle = false;
+        bool opened = asked && BrushMenus.OpenFor(BrushActions.LookedAt());
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"BrushFeature.PaintOrPick: tab opened={picked}");
+            ModLog.Verbose($"BrushFeature.Design: asked={asked}, opened={opened}");
         }
     }
 
@@ -115,16 +131,14 @@ internal sealed class BrushFeature : IFeature
     internal static void OnPlayerUpdate(Player player)
     {
         bool copied = false;
-        _pressed = _pressed || ZInput.GetButtonDown("Attack") || ZInput.GetButtonDown("JoyAttack");
+        if (Active && player == Player.m_localPlayer)
+        {
+            ReadButtons(BrushActions.Holds(player));
+        }
+
         if (Active && player == Player.m_localPlayer && SetFeature.Active)
         {
             SetMode.Update(player);
-        }
-
-        if (Active && player == Player.m_localPlayer && !BrushActions.Holds(player))
-        {
-            _pressed = false;
-            BrushPicker.PutAway();
         }
 
         if (Active && player == Player.m_localPlayer && ModSettings.CopyColorKey.Pressed() &&
@@ -136,6 +150,20 @@ internal sealed class BrushFeature : IFeature
         if (copied && RuleLog.IsOn())
         {
             ModLog.Verbose($"BrushFeature.OnPlayerUpdate: copied={copied} for {RuleLog.Shown(player)}");
+        }
+    }
+
+    private static void ReadButtons(bool brushInHand)
+    {
+        _pressed = brushInHand &&
+                   (_pressed || ZInput.GetButtonDown("Attack") || ZInput.GetButtonDown("JoyAttack"));
+        _pressedMiddle = brushInHand && (_pressedMiddle || ZInput.GetButtonDown("SecondaryAttack") ||
+                                         ZInput.GetButtonDown("JoySecondaryAttack"));
+        BrushMenus.Watch(brushInHand);
+        if (ModLog.IsDue("BrushFeature.ReadButtons", RuleLog.DetailSeconds))
+        {
+            ModLog.Every("BrushFeature.ReadButtons", RuleLog.DetailSeconds,
+                $"BrushFeature.ReadButtons: brush={brushInHand}, pressed={_pressed}, middle={_pressedMiddle}");
         }
     }
 
@@ -183,6 +211,12 @@ internal sealed class BrushFeature : IFeature
     {
         bool added = KyKeyHints.Add(BrushRules.ItemPrefab,
             new KyKeyHint { Button = "Attack", GamepadButton = "Attack", Hint = BrushRules.PaintHint },
+            new KyKeyHint
+            {
+                Button = "SecondaryAttack",
+                GamepadButton = "SecondaryAttack",
+                Hint = BrushRules.PieceHint
+            },
             new KyKeyHint { Shortcut = ModSettings.CopyColorKey, Hint = BrushRules.CopyHint },
             new KyKeyHint
             {

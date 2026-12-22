@@ -16,9 +16,9 @@ namespace KyColoredCrystal.Integrations.Harmony;
 internal static class HumanoidStartAttackBrushPatch
 {
     [HarmonyPrefix]
-    private static bool Prefix(Humanoid __instance)
+    private static bool Prefix(Humanoid __instance, bool secondaryAttack)
     {
-        bool allow = BrushFeature.AllowAttack(__instance);
+        bool allow = BrushFeature.AllowAttack(__instance, secondaryAttack);
         if (RuleLog.IsOn())
         {
             ModLog.Verbose($"HumanoidStartAttackBrushPatch.Prefix: returns {allow} (line 21)");

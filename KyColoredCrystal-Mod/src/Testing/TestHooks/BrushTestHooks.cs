@@ -10,6 +10,9 @@ using HarmonyLib;
 using KyColoredCrystal.Bootstrap;
 using KyColoredCrystal.Features.Brush.Domain;
 using KyColoredCrystal.Features.Look.Infrastructure;
+using KyColoredCrystal.Features.Brush.Infrastructure;
+using KyColoredCrystal.Presentation.Hub.ViewModels;
+using KyColoredCrystal.Ui;
 using KydlCore.Common;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -32,6 +35,25 @@ internal static class BrushTestHooks
             : Plugin.Instance.Config.Keys.Count(d => d.Section == BrushRules.RecipeSection);
         ModLog.Verbose($"BrushTestHooks.RecipeSettings: {count} setting(s) in [{BrushRules.RecipeSection}]");
         return count;
+    }
+
+    /// Does left click have a colour to paint with?
+    [TestHook("KyColoredCrystal.brush.chosen")]
+    private static bool Chosen()
+    {
+        ModLog.Verbose($"BrushTestHooks.Chosen: returns {BrushMenus.Chosen}");
+        return BrushMenus.Chosen;
+    }
+
+    /// Picks a colour in the open menu of one piece and presses its Save.
+    [TestHook("KyColoredCrystal.brush.savePiece")]
+    private static bool SavePiece(string hex)
+    {
+        BrushPage page = BrushPageModel.Build();
+        page.OnHex(hex);
+        page.OnSave(BrushPage.Piece);
+        ModLog.Verbose($"BrushTestHooks.SavePiece: {hex}, one piece {page.HasTarget}");
+        return page.HasTarget;
     }
 
     /// The crystal materials the piece shows near and far, e.g. "crystal_window_lod" when both are the solid one.

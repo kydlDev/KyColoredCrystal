@@ -22,21 +22,36 @@ internal static class UiText
         { "kycoloredcrystal_tab_brush_opacity", "Opacity" },
         { "kycoloredcrystal_tab_brush_reflection", "Reflection" },
         { "kycoloredcrystal_tab_brush_tint", "Tint" },
-        { "kycoloredcrystal_tab_brush_tint_only", "Only tint: keep the piece's own colour, move it towards this one" },
+        { "kycoloredcrystal_tab_brush_tint_only", "Tint: colour the original glass, as strong as set below" },
         { "kycoloredcrystal_tab_brush_tint_strength", "Tint strength" },
         { "kycoloredcrystal_tab_brush_preview", "Preview" },
         { "kycoloredcrystal_tab_brush_save", "Save" },
-        { "kycoloredcrystal_tab_brush_save_paint", "Save and paint this piece" },
+        { "kycoloredcrystal_tab_brush_save_paint", "Save on this piece" },
         { "kycoloredcrystal_tab_brush_how", "How the brush works" },
         { "kycoloredcrystal_tab_brush_how_choose", "1. Choose the design of your brush here and press Save." },
         {
             "kycoloredcrystal_tab_brush_how_paint",
-            "2. Close this menu and left-click crystal pieces: each one you click gets this design."
+            "2. Close this menu. Left click (Mouse-1) then paints every crystal piece you click with this design."
         },
         {
-            "kycoloredcrystal_tab_brush_how_copy",
-            "3. For another design, open this tab again (F6), or copy the design of a piece with the copy colour key."
+            "kycoloredcrystal_tab_brush_how_piece",
+            "Middle click (Mouse-3) on a crystal piece: a menu to design only that piece."
         },
+        {
+            "kycoloredcrystal_tab_brush_how_again",
+            "Opening F6 with the brush in hand forgets the last colour: save a new one before you paint."
+        },
+        { "kycoloredcrystal_tab_brush_piece", "Only this piece" },
+        {
+            "kycoloredcrystal_tab_brush_piece_what",
+            "You are designing only the crystal piece you clicked with Mouse-3. Save paints it."
+        },
+        {
+            "kycoloredcrystal_tab_brush_piece_forget",
+            "Closing this menu forgets these values. The colour of your brush (F6) stays as it is."
+        },
+        { "kycoloredcrystal_brush_piece_saved", "Piece painted" },
+        { "kycoloredcrystal_brush_choose_first", "Choose a colour first: press F6, Brush tab, Save" },
         { "kycoloredcrystal_brush_saved", "Brush settings saved" },
         { "kycoloredcrystal_piece_wall", "Crystal wall" },
         { "kycoloredcrystal_piece_arch", "Crystal filler for" },

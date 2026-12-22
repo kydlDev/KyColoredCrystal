@@ -42,7 +42,7 @@ internal static class BrushPageModel
             TintStrength = draft.TintStrength,
             Opacity = draft.Opacity,
             Reflection = draft.Reflection,
-            HasTarget = BrushPicker.Target != null,
+            HasTarget = BrushMenus.Target != null,
             ShowOpacity = ModSettings.EnableOpacity.Value,
             ShowReflection = ModSettings.EnableReflection.Value,
             OnHex = hex => draft.Hex = hex,
@@ -51,8 +51,30 @@ internal static class BrushPageModel
             OnOpacity = v => draft.Opacity = v,
             OnReflection = v => draft.Reflection = v,
             OnPreview = section => Preview(draft, section),
-            OnSave = section => Save(draft, section)
+            OnSave = section =>
+            {
+                if (section == BrushPage.Piece)
+                {
+                    SavePiece(draft);
+                }
+                else
+                {
+                    Save(draft, section);
+                }
+            }
         };
+    }
+
+    /// Expected outcome: the draft is painted on the one piece of the menu; the brush settings stay as they are.
+    private static void SavePiece(Draft draft)
+    {
+        bool painted = BrushMenus.Target != null && BrushActions.Paint(BrushMenus.Target, draft.Design());
+        if (painted)
+        {
+            BrushActions.Tell(Loc.T("kycoloredcrystal_brush_piece_saved"));
+        }
+
+        ModLog.Verbose($"BrushPageModel.SavePiece: painted={painted}");
     }
 
     /// Expected outcome: the section's draft values are written into the settings (the other sections stay).
@@ -80,11 +102,8 @@ internal static class BrushPageModel
 
         if (valid)
         {
+            BrushMenus.Remember();
             BrushActions.Tell(Loc.T("kycoloredcrystal_brush_saved"));
-            if (BrushPicker.Target != null)
-            {
-                BrushActions.Paint(BrushPicker.Target);
-            }
         }
 
         if (RuleLog.IsOn())
@@ -97,27 +116,15 @@ internal static class BrushPageModel
     /// leave, for a few seconds; a message when nothing can be shown.
     private static void Preview(Draft draft, string section)
     {
-        bool colour = section == BrushPage.Colour;
-        bool tint = section == BrushPage.Tint;
-        bool glass = section == BrushPage.Glass;
-        OperationResponse<CrystalLook> brush = BrushRules.LookOf(colour ? draft.Hex : ModSettings.BrushColor.Value,
-            glass ? draft.Opacity : ModSettings.BrushOpacity.Value,
-            glass ? draft.Reflection : ModSettings.BrushReflection.Value);
+        BrushDesign design = PreviewDesign(draft, section);
+        OperationResponse<CrystalLook> brush = BrushRules.LookOf(design.Hex, design.Opacity, design.Reflection);
         bool shown = false;
         if (brush.IsSuccess)
         {
-            Piece piece = BrushPicker.Target != null ? BrushPicker.Target : BrushActions.LookedAt();
+            Piece piece = BrushMenus.Target != null ? BrushMenus.Target : BrushActions.LookedAt();
             CrystalLook own = BrushActions.OwnLook(piece != null ? piece.GetComponent<ZNetView>() : null);
-            BrushMode mode = ModSettings.BrushPaintMode.Value;
-            float strength = ModSettings.BrushTint.Value;
-            if (tint)
-            {
-                mode = draft.TintOnly ? BrushMode.Tint : BrushMode.Replace;
-                strength = draft.TintStrength;
-            }
-
-            shown = BrushPreview.Show(piece, BrushRules.Keep(BrushRules.Mix(own, brush.Value, mode, strength), own,
-                ModSettings.EnableOpacity.Value, ModSettings.EnableReflection.Value));
+            shown = BrushPreview.Show(piece, BrushRules.Keep(BrushRules.Mix(brush.Value, design.Mode, design.Strength),
+                own, ModSettings.EnableOpacity.Value, ModSettings.EnableReflection.Value));
         }
 
         if (!shown)
@@ -132,8 +139,41 @@ internal static class BrushPageModel
         }
     }
 
+    // The draft of one section over the saved settings; the whole draft in the menu of one piece.
+    private static BrushDesign PreviewDesign(Draft draft, string section)
+    {
+        BrushDesign saved = BrushActions.OwnDesign();
+        BrushDesign drafted = draft.Design();
+        bool piece = section == BrushPage.Piece;
+        bool colour = piece || section == BrushPage.Colour;
+        bool tint = piece || section == BrushPage.Tint;
+        bool glass = piece || section == BrushPage.Glass;
+        ModLog.Verbose($"BrushPageModel.PreviewDesign: colour={colour}, tint={tint}, glass={glass}");
+        return new BrushDesign
+        {
+            Hex = (colour ? drafted : saved).Hex,
+            Mode = (tint ? drafted : saved).Mode,
+            Strength = (tint ? drafted : saved).Strength,
+            Opacity = (glass ? drafted : saved).Opacity,
+            Reflection = (glass ? drafted : saved).Reflection
+        };
+    }
+
     private sealed class Draft
     {
+        internal BrushDesign Design()
+        {
+            ModLog.Verbose($"BrushPageModel.Draft.Design: {Hex}, tint {TintOnly}");
+            return new BrushDesign
+            {
+                Hex = Hex,
+                Opacity = Opacity,
+                Reflection = Reflection,
+                Mode = TintOnly ? BrushMode.Tint : BrushMode.Replace,
+                Strength = TintStrength
+            };
+        }
+
         internal string Hex;
         internal float Opacity;
         internal float Reflection;

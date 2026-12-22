@@ -13,41 +13,33 @@ public class BrushPaintRulesTests
     [Test]
     public void Mix_Replace_GivesTheBrushLook()
     {
-        CrystalLook mixed = BrushRules.Mix(CrystalLookRules.Vanilla, Red, BrushMode.Replace, 0.1f);
+        CrystalLook mixed = BrushRules.Mix(Red, BrushMode.Replace, 0.1f);
         Assert.That(CrystalLookRules.Text(mixed), Is.EqualTo(CrystalLookRules.Text(Red)));
     }
 
     [Test]
-    public void Mix_TintHalf_IsHalfwayBetweenTheOwnLookAndTheBrush()
+    public void Mix_TintHalf_ColoursTheOriginalGlassHalf_WithTheBrushsOpacity()
     {
-        CrystalLook mixed = BrushRules.Mix(CrystalLookRules.Vanilla, Red, BrushMode.Tint, 0.5f);
+        CrystalLook mixed = BrushRules.Mix(Red, BrushMode.Tint, 0.5f);
         Assert.That(mixed.Red, Is.EqualTo(1f).Within(1e-5f));
         Assert.That(mixed.Green, Is.EqualTo(0.5f).Within(1e-5f));
         Assert.That(mixed.Blue, Is.EqualTo(0.5f).Within(1e-5f));
-        Assert.That(mixed.Opacity, Is.EqualTo((0.376f + 0.6f) / 2f).Within(1e-5f));
+        Assert.That(mixed.Opacity, Is.EqualTo(0.6f).Within(1e-5f));
     }
 
     [Test]
-    public void Mix_TintZero_ChangesNothing()
+    public void Mix_TintZero_KeepsTheOriginalColour()
     {
-        CrystalLook mixed = BrushRules.Mix(CrystalLookRules.Vanilla, Red, BrushMode.Tint, 0f);
-        Assert.That(CrystalLookRules.Text(mixed), Is.EqualTo(CrystalLookRules.Text(CrystalLookRules.Vanilla)));
+        CrystalLook mixed = BrushRules.Mix(Red, BrushMode.Tint, 0f);
+        Assert.That((mixed.Red, mixed.Green, mixed.Blue), Is.EqualTo((1f, 1f, 1f)));
     }
 
     [TestCase(-3f, 1f)]
     [TestCase(7f, 0f)]
     public void Mix_TintStrength_IsClampedToZeroAndOne(float strength, float expectedGreen)
     {
-        Assert.That(BrushRules.Mix(CrystalLookRules.Vanilla, Red, BrushMode.Tint, strength).Green,
+        Assert.That(BrushRules.Mix(Red, BrushMode.Tint, strength).Green,
             Is.EqualTo(expectedGreen).Within(1e-5f));
-    }
-
-    [Test]
-    public void Mix_RepeatedTint_BuildsUpTowardsTheBrush()
-    {
-        CrystalLook once = BrushRules.Mix(CrystalLookRules.Vanilla, Red, BrushMode.Tint, 0.35f);
-        CrystalLook twice = BrushRules.Mix(once, Red, BrushMode.Tint, 0.35f);
-        Assert.That(twice.Green, Is.LessThan(once.Green));
     }
 
     [TestCase(true, false, true)]

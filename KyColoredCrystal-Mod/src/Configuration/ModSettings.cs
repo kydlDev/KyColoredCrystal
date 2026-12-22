@@ -71,7 +71,6 @@ internal static class ModSettings
     internal static ConfigEntry<float> BrushReflection { get; private set; }
     internal static ConfigEntry<BrushMode> BrushPaintMode { get; private set; }
     internal static ConfigEntry<float> BrushTint { get; private set; }
-    internal static ConfigEntry<bool> BrushOpensTab { get; private set; }
     internal static KyKey CopyColorKey { get; private set; }
 
     internal static KyKey SetModeKey { get; private set; }
@@ -265,16 +264,12 @@ internal static class ModSettings
                 new AcceptableValueRange<float>(0f, 1f), onBrushTab));
         BrushPaintMode = c.Bind("Brush", "Paint Mode", BrushMode.Replace,
             new ConfigDescription(
-                "Replace: the brush puts its colour on the piece. Tint: the brush only moves the piece's own colour " +
-                "towards its colour (a share set by Tint Strength), so strokes build up.", null, onBrushTab));
+                "Replace: the piece gets the brush colour. Tint: the original glass is coloured, as strong as set by " +
+                "Tint Strength; painting again changes nothing.", null, onBrushTab));
         BrushTint = c.Bind("Brush", "Tint Strength", DefaultTint,
-            new ConfigDescription("How far one tint stroke moves the piece towards the brush colour: 0 changes " +
-                                  "nothing, 1 replaces it. Only used in Tint mode.",
+            new ConfigDescription("How strong Tint colours the original glass: 0 is untouched, 1 is the full " +
+                                  "brush colour. Only used in Tint mode.",
                 new AcceptableValueRange<float>(0f, 1f), onBrushTab));
-        BrushOpensTab = c.Bind("Brush", "Open this tab on the first click", true,
-            "The first left click on a crystal piece after you take the brush in hand opens this tab, so you " +
-            "choose the " +
-            "colour first. The next clicks paint. Off: every click paints.");
         CopyColorKey = KyKey.Bind(c, "Controls", "Brush copy colour key", new KeyboardShortcut(KeyCode.V),
                 "Copies the look of the crystal piece you look at into the brush settings (hold the brush)")
             .Context("brush");
@@ -292,7 +287,7 @@ internal static class ModSettings
             "Set copy: copies go side by side or on top of each other");
         object[] entries =
         {
-            BrushColor, BrushOpacity, BrushReflection, CopyColorKey, BrushPaintMode, BrushTint, BrushOpensTab,
+            BrushColor, BrushOpacity, BrushReflection, CopyColorKey, BrushPaintMode, BrushTint,
             SetModeKey, SetConnectedKey, SetCarryKey, SetTurnLeftKey, SetTurnRightKey, SetMoreKey, SetFewerKey,
             SetDirectionKey
         };

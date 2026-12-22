@@ -20,10 +20,7 @@ internal static class BrushTabView
     internal static VisualElement Build(Func<string, string> text, BrushPage page)
     {
         var c = new VisualElement();
-        c.Add(UiControls.Heading(text("kycoloredcrystal_tab_brush_how")));
-        c.Add(UiControls.Note(text("kycoloredcrystal_tab_brush_how_choose")));
-        c.Add(UiControls.Note(text("kycoloredcrystal_tab_brush_how_paint")));
-        c.Add(UiControls.Note(text("kycoloredcrystal_tab_brush_how_copy")));
+        AddIntro(c, text, page);
         c.Add(UiControls.Heading(text("kycoloredcrystal_tab_brush_colour")));
         ColourWheel wheel = null;
         UiColorPicker picker = null;
@@ -43,22 +40,53 @@ internal static class BrushTabView
         wheelRow.style.alignItems = Align.Center;
         wheelRow.Add(wheel.Root);
         c.Add(wheelRow);
-        c.Add(Buttons(text, page, BrushPage.Colour));
+        AddButtons(c, text, page, BrushPage.Colour);
 
         c.Add(UiControls.Heading(text("kycoloredcrystal_tab_brush_tint")));
         c.Add(UiControls.Toggle(text("kycoloredcrystal_tab_brush_tint_only"), page.TintOnly, page.OnTintOnly));
         c.Add(UiControls.Row(text("kycoloredcrystal_tab_brush_tint_strength"),
             UiControls.Slider(0f, 1f, page.TintStrength, SliderFormat, page.OnTintStrength)));
-        c.Add(Buttons(text, page, BrushPage.Tint));
+        AddButtons(c, text, page, BrushPage.Tint);
 
         if (page.ShowOpacity || page.ShowReflection)
         {
             AddGlass(c, text, page);
         }
 
+        if (page.HasTarget)
+        {
+            c.Add(Buttons(text, page, BrushPage.Piece));
+        }
+
         c.Add(UiControls.Note(text("kycoloredcrystal_tab_brush_note")));
         UiLog.Verbose("BrushTabView: built");
         return c;
+    }
+
+    // What this page is for: the brush (F6) or only the clicked piece (middle click).
+    private static void AddIntro(VisualElement c, Func<string, string> text, BrushPage page)
+    {
+        string[] notes = page.HasTarget
+            ? new[] { "piece_what", "piece_forget" }
+            : new[] { "how_choose", "how_paint", "how_piece", "how_again" };
+        c.Add(UiControls.Heading(text("kycoloredcrystal_tab_brush_" + (page.HasTarget ? "piece" : "how"))));
+        foreach (string note in notes)
+        {
+            c.Add(UiControls.Note(text("kycoloredcrystal_tab_brush_" + note)));
+        }
+
+        UiLog.Verbose($"BrushTabView.AddIntro: {notes.Length} line(s), one piece {page.HasTarget}");
+    }
+
+    // The brush page saves per section, the page of one piece once at the end.
+    private static void AddButtons(VisualElement c, Func<string, string> text, BrushPage page, string section)
+    {
+        if (!page.HasTarget)
+        {
+            c.Add(Buttons(text, page, section));
+        }
+
+        UiLog.Verbose($"BrushTabView.AddButtons: {section}, shown {!page.HasTarget}");
     }
 
     private static void AddGlass(VisualElement c, Func<string, string> text, BrushPage page)
@@ -76,7 +104,7 @@ internal static class BrushTabView
                 UiControls.Slider(0f, 1f, page.Reflection, SliderFormat, page.OnReflection)));
         }
 
-        c.Add(Buttons(text, page, BrushPage.Glass));
+        AddButtons(c, text, page, BrushPage.Glass);
         UiLog.Verbose("BrushTabView.AddGlass: built");
     }
 

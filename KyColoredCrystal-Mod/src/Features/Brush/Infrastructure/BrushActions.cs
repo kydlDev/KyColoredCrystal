@@ -65,6 +65,37 @@ internal static class BrushActions
     /// Paints the piece with the look of the brush settings. Expected outcome: true when the look was stored and sent.
     internal static bool Paint(Piece piece)
     {
+        bool painted = Paint(piece, OwnDesign());
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"BrushActions.Paint: with the brush design, returns {painted}");
+        }
+
+        return painted;
+    }
+
+    /// The design of the brush settings.
+    internal static BrushDesign OwnDesign()
+    {
+        var design = new BrushDesign
+        {
+            Hex = ModSettings.BrushColor.Value,
+            Opacity = ModSettings.BrushOpacity.Value,
+            Reflection = ModSettings.BrushReflection.Value,
+            Mode = ModSettings.BrushPaintMode.Value,
+            Strength = ModSettings.BrushTint.Value
+        };
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"BrushActions.OwnDesign: {design.Hex}, {design.Mode}, strength {design.Strength}");
+        }
+
+        return design;
+    }
+
+    /// Paints the piece with the given design. Expected outcome: true when the look was stored and sent.
+    internal static bool Paint(Piece piece, BrushDesign design)
+    {
         bool painted = false;
         string note = "no piece";
         if (piece != null && !BrushRules.MayPaint(ModSettings.AllowPlayerPaint.Value, KyAdmin.IsLocalAdmin))
@@ -74,16 +105,14 @@ internal static class BrushActions
         }
         else if (piece != null && CrystalLookRules.AppliesTo(piece.name))
         {
-            OperationResponse<CrystalLook> look = BrushRules.LookOf(ModSettings.BrushColor.Value,
-                ModSettings.BrushOpacity.Value, ModSettings.BrushReflection.Value);
+            OperationResponse<CrystalLook> look = BrushRules.LookOf(design.Hex, design.Opacity, design.Reflection);
             note = look.Reason;
             if (look.IsSuccess)
             {
                 ZNetView view = piece.GetComponent<ZNetView>();
                 CrystalLook own = OwnLook(view);
-                CrystalLook result = BrushRules.Keep(BrushRules.Mix(own, look.Value, ModSettings.BrushPaintMode.Value,
-                        ModSettings.BrushTint.Value), own, ModSettings.EnableOpacity.Value,
-                    ModSettings.EnableReflection.Value);
+                CrystalLook result = BrushRules.Keep(BrushRules.Mix(look.Value, design.Mode, design.Strength), own,
+                    ModSettings.EnableOpacity.Value, ModSettings.EnableReflection.Value);
                 painted = LookStorage.Write(view, CrystalLookRules.Text(result));
             }
             else
@@ -122,6 +151,7 @@ internal static class BrushActions
                 ModSettings.BrushOpacity.Value = look.Value.Opacity;
                 ModSettings.BrushReflection.Value = look.Value.Reflection;
                 copied = true;
+                BrushMenus.Remember();
                 Tell(Loc.T("kycoloredcrystal_brush_copied") + ModSettings.BrushColor.Value);
             }
         }

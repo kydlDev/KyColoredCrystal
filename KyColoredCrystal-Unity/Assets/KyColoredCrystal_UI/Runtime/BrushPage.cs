@@ -11,7 +11,7 @@ namespace KyColoredCrystal.Ui;
 /// </summary>
 internal sealed class BrushPage
 {
-    internal const string Colour = "colour", Tint = "tint", Glass = "glass";
+    internal const string Colour = "colour", Tint = "tint", Glass = "glass", Piece = "piece";
 
     internal string Hex { get; set; } = "#FFFFFF";
     internal bool TintOnly { get; set; }
@@ -19,7 +19,7 @@ internal sealed class BrushPage
     internal float Opacity { get; set; }
     internal float Reflection { get; set; }
 
-    /// The tab was opened by clicking a piece: Save paints that piece too.
+    /// The menu of one piece (middle click): one Preview and Save for everything, only for that piece.
     internal bool HasTarget { get; set; }
 
     internal bool ShowOpacity { get; set; } = true;

@@ -17,6 +17,7 @@ internal static class BrushRules
 {
     internal const string ItemPrefab = "KY_Brush";
     internal const string ItemId = "kycoloredcrystal:brush";
+    internal const string White = "#FFFFFF";
     internal const string DisplayName = "KY Brush";
     internal const string BaseItem = "Club";
     internal const string LeatherScraps = "LeatherScraps";
@@ -24,7 +25,8 @@ internal static class BrushRules
     internal const int LeatherScrapsCount = 2;
     internal const int WoodCount = 2;
     internal const string RecipeSection = "Admin - KY Brush recipe";
-    internal const string PaintHint = "Paint with your brush colour (choose it in the F6 menu)";
+    internal const string PaintHint = "Paint with the colour chosen in the F6 menu";
+    internal const string PieceHint = "Choose the design of only this piece";
     internal const string CopyHint = "Copy the colour of the piece you look at";
     internal const string SetHint = "Switch between painting and set copy";
     internal const string LockedText = "kycoloredcrystal_brush_locked";
@@ -80,14 +82,15 @@ internal static class BrushRules
         return hex;
     }
 
-    /// Expected outcome: the look the brush leaves on a piece. Replace gives the brush look; Tint moves every value of
-    /// the piece's own look the given share (0..1) towards the brush look, so 0 changes nothing and 1 replaces.
-    internal static CrystalLook Mix(CrystalLook existing, CrystalLook brush, BrushMode mode, float strength)
+    /// Expected outcome: the look the brush leaves on a piece. Replace gives the brush look. Tint colours the original
+    /// glass by the given share (0..1), never what was painted before, so painting again changes nothing. Opacity and
+    /// reflection are the brush's in both modes.
+    internal static CrystalLook Mix(CrystalLook brush, BrushMode mode, float strength)
     {
         float t = mode == BrushMode.Tint ? Math.Max(0f, Math.Min(1f, strength)) : 1f;
-        var mixed = new CrystalLook(Lerp(existing.Red, brush.Red, t), Lerp(existing.Green, brush.Green, t),
-            Lerp(existing.Blue, brush.Blue, t), Lerp(existing.Glow, brush.Glow, t),
-            Lerp(existing.Opacity, brush.Opacity, t), Lerp(existing.Reflection, brush.Reflection, t));
+        CrystalLook glass = CrystalLookRules.Vanilla;
+        var mixed = new CrystalLook(Lerp(glass.Red, brush.Red, t), Lerp(glass.Green, brush.Green, t),
+            Lerp(glass.Blue, brush.Blue, t), brush.Glow, brush.Opacity, brush.Reflection);
         if (RuleLog.IsOn())
         {
             RuleLog.Verbose($"BrushRules.Mix(mode={mode}, strength={strength}): returns " +
@@ -109,20 +112,6 @@ internal static class BrushRules
         }
 
         return kept;
-    }
-
-    /// Expected outcome: true when this click opens the Brush tab instead of painting: the first click on a crystal
-    /// piece the player may paint, while the setting is on.
-    internal static bool ClickOpensTab(bool wanted, bool openedBefore, bool paintable)
-    {
-        bool opens = wanted && !openedBefore && paintable;
-        if (RuleLog.IsOn())
-        {
-            RuleLog.Verbose($"BrushRules.ClickOpensTab(wanted={wanted}, openedBefore={openedBefore}, " +
-                            $"paintable={paintable}): returns {opens}");
-        }
-
-        return opens;
     }
 
     /// Expected outcome: true when this player may paint: the server allows players to, or the player is an admin.
