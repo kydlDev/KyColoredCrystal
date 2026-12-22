@@ -16,7 +16,7 @@ Update this file with every feature and every new test.
 | Mouse-1 needs a saved colour, Mouse-3 menu for one piece, one click paints once | BrushPaintRulesTests | - | brush-menus, textures | - | Automated |
 | Eight textures | PatternRulesTests | - | textures | looks approved by the user 2026-12-22 | Automated |
 | Glow on / off per piece | PatternRulesTests | - | glow | looks approved by the user 2026-12-22 | Automated |
-| Set copy | SetRulesTests | - | set-copy, visual-sets | outline and preview look: not approved yet | Automated + Manual |
+| Set copy | SetRulesTests | - | set-copy, visual-sets | outline and preview look approved by the user 2026-12-22 | Automated |
 | Enable switches | - | SettingsTests | config-switches | - | Automated |
 | Stacking to 16 m | SupportRulesTests | - | stack-height | - | Automated |
 | Refund, free crafting | PaidCostRulesTests | - | refund | - | Automated |
