@@ -21,6 +21,7 @@ Update this file with every feature and every new test.
 | Enable switches | - | SettingsTests | config-switches | - | Automated |
 | Stacking to 16 m | SupportRulesTests | - | stack-height | - | Automated |
 | Refund, free crafting | PaidCostRulesTests | - | refund | - | Automated |
+| Rules hold for any input: stored look, tint, set copy, refund, strength | RulePropertyTests (FsCheck) | - | - | - | Automated |
 | Config texts | - | - | config-text | - | Automated |
 | Persistence (relog) | CrystalLookRulesTests (stored text) | - | brush-paint, textures | - | Automated |
 | KY-Items contributions | CrystalPieceRulesTests, ArchFillerRulesTests | - | pieces, brush-item | - | Automated |
