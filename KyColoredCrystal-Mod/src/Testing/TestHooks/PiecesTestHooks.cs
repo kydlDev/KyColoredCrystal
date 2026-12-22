@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using HarmonyLib;
+using KyColoredCrystal.Features.Look.Domain;
 using KyColoredCrystal.Features.Pieces.Domain;
 using KyColoredCrystal.Features.Pieces.Infrastructure;
 using KydlCore.Common;
@@ -147,6 +148,19 @@ internal static class PiecesTestHooks
 
         string answer = $"built {count}";
         ModLog.Verbose($"PiecesTestHooks.Tower({prefab}): {answer} at {spot}");
+        return answer;
+    }
+
+    /// Removes every crystal piece around the player (after a relog the lab no longer knows the ones it made).
+    [TestHook("KyColoredCrystal.pieces.clear")]
+    private static string Clear()
+    {
+        var pieces = Object.FindObjectsByType<Piece>(FindObjectsSortMode.None)
+            .Where(piece => CrystalLookRules.AppliesTo(piece.name)).ToList();
+        pieces.ForEach(piece => piece.GetComponent<ZNetView>().ClaimOwnership());
+        pieces.ForEach(piece => ZNetScene.instance.Destroy(piece.gameObject));
+        string answer = $"cleared {pieces.Count}";
+        ModLog.Verbose($"PiecesTestHooks.Clear: {answer}");
         return answer;
     }
 
