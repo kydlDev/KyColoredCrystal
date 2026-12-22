@@ -82,5 +82,4 @@ public class BrushRulesTests
 
         Assert.That(kept, Is.EqualTo(new CrystalLook(1f, 1f, 1f, 0f, wantOpacity, wantReflection)));
     }
-
 }

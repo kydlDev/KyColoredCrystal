@@ -161,6 +161,12 @@ internal static class BrushPageModel
 
     private sealed class Draft
     {
+        internal string Hex;
+        internal float Opacity;
+        internal float Reflection;
+        internal bool TintOnly;
+        internal float TintStrength;
+
         internal BrushDesign Design()
         {
             ModLog.Verbose($"BrushPageModel.Draft.Design: {Hex}, tint {TintOnly}");
@@ -173,11 +179,5 @@ internal static class BrushPageModel
                 Strength = TintStrength
             };
         }
-
-        internal string Hex;
-        internal float Opacity;
-        internal float Reflection;
-        internal bool TintOnly;
-        internal float TintStrength;
     }
 }
