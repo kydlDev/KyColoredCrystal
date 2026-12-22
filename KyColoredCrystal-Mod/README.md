@@ -73,7 +73,9 @@ The keys can be changed in F6, Controls tab. The mouse buttons follow the game's
 The Admin tab is shown only to admins. Edits to the file are picked up while the game runs.
 
 ## Multiplayer
-The mod is optional on clients. Players without it can join a server that has it and see the vanilla crystal wall. The new pieces and the colours are shown only to players who have the mod. Players who have it need the same version as the server.
+**The mod has to be installed on the server** (or on the PC of the player who hosts the world), together with KydlCore.
+
+It is optional for the other players: those without it can still join and see the vanilla crystal wall. The new pieces and the colours are shown only to players who have the mod. Players who have it need the same version as the server.
 
 - **Recommended: everybody who plays near crystal buildings installs the mod.** Without it the new pieces are invisible and can be walked through, and many of them close by can slow the game down.
 - **Do not host or play a world without the mod once it has pieces of this mod.** The game then deletes the new pieces near the player for good. Make a backup of the world before you remove the mod.
