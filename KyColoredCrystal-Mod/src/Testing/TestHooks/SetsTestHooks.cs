@@ -6,6 +6,8 @@ using HarmonyLib;
 using KyColoredCrystal.Features.Look.Infrastructure;
 using KyColoredCrystal.Features.Sets.Infrastructure;
 using KydlCore.Common;
+using UnityEngine;
+using Object = UnityEngine.Object;
 
 namespace KyColoredCrystal.Testing.TestHooks;
 
@@ -14,6 +16,8 @@ internal static class SetsTestHooks
 {
     private const float Radius = 30f;
 
+    private const int HoeReach = 8;
+    private const int HoeStep = 2;
     private static bool _costWasOff;
 
     /// "on True, selected N, carrying False": the state of the set copy mode.
@@ -46,14 +50,29 @@ internal static class SetsTestHooks
         return answer;
     }
 
-    /// Hides ("off") or shows ("on") the grass so test pictures show the pieces.
-    [TestHook("KyColoredCrystal.sets.grass")]
-    private static string Grass(string mode)
+    /// Levels the ground in front of the player the way the hoe does (its own terrain operation): flat and no grass, so
+    /// test pictures show the pieces. "levelled N spots".
+    [TestHook("KyColoredCrystal.sets.hoe")]
+    private static string Hoe()
     {
-        ClutterSystem.instance.enabled = mode == "on";
-        ClutterSystem.instance.ClearAll();
-        string answer = $"grass {mode}";
-        ModLog.Verbose($"SetsTestHooks.Grass: {answer}");
+        PieceTable hoe = ObjectDB.instance.GetItemPrefab("Hoe").GetComponent<ItemDrop>().m_itemData.m_shared
+            .m_buildPieces;
+        GameObject level = hoe.m_pieces.Find(piece => piece.name.StartsWith("mud_road"));
+        ModLog.Verbose($"SetsTestHooks.Hoe: pieces {string.Join(", ", hoe.m_pieces.ConvertAll(piece => piece.name))}");
+        Transform player = Player.m_localPlayer.transform;
+        int spots = 0;
+        for (int side = -HoeReach; level != null && side <= HoeReach; side += HoeStep)
+        {
+            for (int ahead = -HoeStep; ahead <= HoeReach; ahead += HoeStep)
+            {
+                Vector3 spot = player.position + player.right * side + player.forward * ahead;
+                Object.Instantiate(level, spot, Quaternion.identity);
+                spots++;
+            }
+        }
+
+        string answer = $"levelled {spots} spots";
+        ModLog.Verbose($"SetsTestHooks.Hoe: {answer}");
         return answer;
     }
 

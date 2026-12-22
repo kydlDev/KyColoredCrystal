@@ -9,6 +9,7 @@
     { "do": "hook", "name": "kc.hubTabs", "args": { "mod": "com.kydldev.KyColoredCrystal" }, "contains": "Admin", "label": "the host sees the Admin tab" },
     { "do": "hook", "name": "kc.hubTabs", "args": { "mod": "com.kydldev.KyColoredCrystal" }, "notContains": "Recipe", "label": "the recipe has no tab of its own" },
     { "do": "hook", "name": "kc.hubTabs", "args": { "mod": "com.kydldev.KyColoredCrystal" }, "contains": "Brush", "label": "the Brush tab is there" },
+    { "do": "hook", "name": "kc.hubTabs", "args": { "mod": "com.kydldev.KyColoredCrystal" }, "contains": "Controls", "label": "the keys have their own tab" },
     { "do": "hook", "name": "kc.hubClose" },
     { "do": "wait", "until": { "check": "hook", "name": "kc.hubIsOpen", "expect": false }, "timeout": 5 },
     { "do": "hook", "name": "KyColoredCrystal.brush.recipeSettings", "expect": 4, "label": "the recipe settings are in Admin" },
@@ -36,10 +37,7 @@
     { "do": "wait", "seconds": 1 },
     { "do": "hook", "name": "kc.keyHintRows", "contains": "set copy", "label": "the hint is back" },
 
-    { "do": "setConfig", "values": { "Brush/Colour RGB code": "0, 0, 255" } },
-    { "do": "check", "check": "config", "guid": "com.kydldev.KyColoredCrystal", "section": "Brush", "key": "Colour", "expect": "#0000FF", "label": "the colour follows the RGB code" },
     { "do": "setConfig", "values": { "Brush/Colour": "#FF0000", "Brush/Opacity": "1", "Brush/Reflection": "0.1", "General/Enable Opacity Adjustments": "false", "General/Enable Reflection Adjustments": "false" } },
-    { "do": "check", "check": "config", "guid": "com.kydldev.KyColoredCrystal", "section": "Brush", "key": "Colour RGB code", "expect": "255, 0, 0", "label": "the RGB code follows the colour" },
     { "do": "spawn", "prefab": "crystal_wall_1x1", "dz": 3, "as": "wall" },
     { "do": "lookAt", "target": "wall" },
     { "do": "pressKey", "button": "Attack", "frames": 3 },

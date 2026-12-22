@@ -33,7 +33,8 @@ internal static class HubTabs
     internal static bool RegisterModPage(ConfigFile config)
     {
         KyHub.SetModTitle(Plugin.ModGuid, Plugin.ModName);
-        KyConfigText.RegisterTabs("Settings", BrushGroup, AdminGroup); // tab titles come from English.json (1.3.0)
+        KyConfigText.RegisterTabs("Settings", BrushGroup, "Controls",
+            AdminGroup); // tab titles come from English.json (1.3.0)
         KyHub.SetGroupVisible(Plugin.ModGuid, AdminGroup, AdminTabShown);
         KyTab settings = KyHub.AddTab(Plugin.ModGuid, SettingsId, Loc.T("kycoloredcrystal_tab_settings"),
             () => KyHub.ConfigEntries(config),

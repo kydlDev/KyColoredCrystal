@@ -67,7 +67,6 @@ internal static class ModSettings
 
     // [Brush]: what the KY Brush paints (D-008: colour, opacity and reflection are the player's; glow waits, D-012).
     internal static ConfigEntry<string> BrushColor { get; private set; }
-    internal static ConfigEntry<string> BrushColorRgb { get; private set; }
     internal static ConfigEntry<float> BrushOpacity { get; private set; }
     internal static ConfigEntry<float> BrushReflection { get; private set; }
     internal static ConfigEntry<BrushMode> BrushPaintMode { get; private set; }
@@ -244,13 +243,9 @@ internal static class ModSettings
         var onBrushTab = new KyAttributes { Browsable = false };
         BrushColor = c.Bind("Brush", "Colour", "#FFFFFF",
             new ConfigDescription(
-                "The colour the KY Brush paints, as #RRGGBB (for example #FF0000 is red). White keeps the vanilla " +
+                "The colour the KY Brush paints, as a HEX value #RRGGBB (for example #FF0000 is red). White keeps " +
+                "the vanilla " +
                 "colour.", null, onBrushTab));
-        BrushColorRgb = c.Bind("Brush", "Colour RGB code", "255, 255, 255",
-            new ConfigDescription(
-                "The same colour as red, green, blue, each from 0 to 255 (for example 255, 0, 0 is red). Follows " +
-                "Colour, and Colour follows it. When both were changed in the file, Colour counts.", null, onBrushTab));
-        LinkColours();
         BrushOpacity = c.Bind("Brush", "Opacity", VanillaOpacity,
             new ConfigDescription("How solid the painted glass is: 0 is invisible, 1 is fully solid. Vanilla is 0.38.",
                 new AcceptableValueRange<float>(0f, 1f), onBrushTab));
@@ -265,7 +260,7 @@ internal static class ModSettings
             new ConfigDescription("How far one tint stroke moves the piece towards the brush colour: 0 changes " +
                                   "nothing, 1 replaces it. Only used in Tint mode.",
                 new AcceptableValueRange<float>(0f, 1f), onBrushTab));
-        CopyColorKey = KyKey.Bind(c, "General", "Brush copy colour key", new KeyboardShortcut(KeyCode.V),
+        CopyColorKey = KyKey.Bind(c, "Controls", "Brush copy colour key", new KeyboardShortcut(KeyCode.V),
                 "Copies the look of the crystal piece you look at into the brush settings (hold the brush)")
             .Context("brush");
         SetModeKey = SetKey(c, "Set copy mode key", KeyCode.B,
@@ -282,7 +277,7 @@ internal static class ModSettings
             "Set copy: copies go side by side or on top of each other");
         object[] entries =
         {
-            BrushColor, BrushColorRgb, BrushOpacity, BrushReflection, CopyColorKey, BrushPaintMode, BrushTint,
+            BrushColor, BrushOpacity, BrushReflection, CopyColorKey, BrushPaintMode, BrushTint,
             SetModeKey, SetConnectedKey, SetCarryKey, SetTurnLeftKey, SetTurnRightKey, SetMoreKey, SetFewerKey,
             SetDirectionKey
         };
@@ -295,46 +290,9 @@ internal static class ModSettings
         return bound;
     }
 
-    // Colour and Colour RGB code are one colour in two spellings: a change of one is written into the other.
-    private static void LinkColours()
-    {
-        BrushColor.Value = BrushColourCode.StartHex(BrushColor.Value, BrushColorRgb.Value);
-        FollowColour();
-        BrushColor.SettingChanged += (_, _) => FollowColour();
-        BrushColorRgb.SettingChanged += (_, _) => FollowRgb();
-        ModLog.Verbose($"ModSettings.LinkColours: {BrushColor.Value} = {BrushColorRgb.Value}");
-    }
-
-    private static void FollowColour()
-    {
-        string rgb = BrushColourCode.RgbOf(BrushColor.Value);
-        if (rgb.Length > 0)
-        {
-            BrushColorRgb.Value = rgb;
-        }
-
-        ModLog.Verbose($"ModSettings.FollowColour: {BrushColor.Value} -> '{rgb}'");
-    }
-
-    // A code that cannot be read goes back to the colour in use.
-    private static void FollowRgb()
-    {
-        string hex = BrushColourCode.HexOf(BrushColorRgb.Value);
-        if (hex.Length > 0)
-        {
-            BrushColor.Value = hex;
-        }
-        else
-        {
-            FollowColour();
-        }
-
-        ModLog.Verbose($"ModSettings.FollowRgb: '{BrushColorRgb.Value}' -> '{hex}'");
-    }
-
     private static KyKey SetKey(ConfigFile c, string name, KeyCode key, string description)
     {
-        KyKey bound = KyKey.Bind(c, "General", name, new KeyboardShortcut(key), description).Context("brush");
+        KyKey bound = KyKey.Bind(c, "Controls", name, new KeyboardShortcut(key), description).Context("brush");
         if (RuleLog.IsOn())
         {
             ModLog.Verbose($"ModSettings.SetKey: bound '{name}' to {key}");

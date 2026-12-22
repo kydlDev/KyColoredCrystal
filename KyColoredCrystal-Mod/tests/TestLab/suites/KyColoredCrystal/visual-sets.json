@@ -5,7 +5,8 @@
   "steps": [
     { "do": "hook", "name": "KyColoredCrystal.arena", "contains": "arena at", "label": "start on the arena spot" },
     { "do": "setConfig", "values": { "Brush/Colour": "#33AAFF" } },
-    { "do": "hook", "name": "KyColoredCrystal.sets.grass", "args": { "mode": "off" }, "contains": "grass off" },
+    { "do": "hook", "name": "KyColoredCrystal.sets.hoe", "regex": "^levelled [1-9]\\d* spots$" },
+    { "do": "wait", "seconds": 3 },
     { "do": "spawn", "prefab": "crystal_wall_1x1", "dz": 3, "as": "wall" },
     { "do": "spawn", "prefab": "crystal_wall_1x1", "dz": 3, "dx": 1, "as": "wall2" },
     { "do": "give", "prefab": "KY_Brush", "count": 1, "equip": true },
@@ -26,7 +27,6 @@
     { "do": "hook", "name": "KyColoredCrystal.brush.shot", "contains": "requested", "label": "picture sets-carried-preview" },
     { "do": "wait", "seconds": 3 },
     { "do": "pressKey", "key": "B", "frames": 3 },
-    { "do": "hook", "name": "KyColoredCrystal.sets.grass", "args": { "mode": "on" }, "contains": "grass on" },
     { "do": "clearInventory" },
     { "do": "cleanArena" }
   ],
