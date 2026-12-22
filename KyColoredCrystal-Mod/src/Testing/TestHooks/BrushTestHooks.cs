@@ -13,7 +13,6 @@ using KyColoredCrystal.Features.Brush.Infrastructure;
 using KyColoredCrystal.Presentation.Hub.ViewModels;
 using KyColoredCrystal.Ui;
 using KydlCore.Common;
-using KydlCore.Ui;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.UIElements;
@@ -41,7 +40,8 @@ internal static class BrushTestHooks
     [TestHook("KyColoredCrystal.hub.scroll")]
     private static int Scroll(float part)
     {
-        var views = UiKit.Root.Query<ScrollView>().ToList();
+        var views = Resources.FindObjectsOfTypeAll<UIDocument>().Where(document => document.rootVisualElement != null)
+            .SelectMany(document => document.rootVisualElement.Query<ScrollView>().ToList()).ToList();
         foreach (ScrollView view in views)
         {
             view.verticalScroller.value = view.verticalScroller.highValue * part;
