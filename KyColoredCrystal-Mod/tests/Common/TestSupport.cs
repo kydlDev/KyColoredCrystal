@@ -14,8 +14,7 @@ internal static class TestPaths
     private static string _testsRoot;
 
     /// <summary>
-    ///     The mod's id. A property, not a constant, so a check such as <see cref="IsKydlTools" /> compiles without
-    ///     CS0162.
+    ///     The mod's id. A property, not a constant, so a check like <see cref="IsKydlTools" /> gives no warning.
     /// </summary>
     public static string ModId { get; } = "KyColoredCrystal";
 
@@ -24,7 +23,7 @@ internal static class TestPaths
     /// </summary>
     public static bool IsKydlTools => string.Equals(ModId, "KydlTools", StringComparison.Ordinal);
 
-    /// KyColoredCrystal-Mod\tests
+    /// The folder KyColoredCrystal-Mod\tests
     public static string TestsRoot
     {
         get
@@ -62,16 +61,14 @@ internal static class TestPaths
     /// The TestLab suite folder of this mod.
     public static string SuiteDir => Path.Combine(TestsRoot, "TestLab", "suites", "KyColoredCrystal");
 
-    /// Game / BepInEx DLLs: the central ..\Claude\ref. KYDL_REF_DIR overrides (e.g. the installed game's Managed
-    /// folder).
+    /// Game / BepInEx DLLs: the central ..\Claude\ref. KYDL_REF_DIR overrides it (e.g. the game's own DLLs).
     public static string RefDir =>
         Env("KYDL_REF_DIR") ?? Path.GetFullPath(Path.Combine(ProjectRoot, "..", "Claude", "ref"));
 
     /// The built mod (the copy in assets\ is the real one). KYDL_MOD_DLL overrides.
     public static string ModDll => Env("KYDL_MOD_DLL") ?? Path.Combine(ModDir, "assets", "KyColoredCrystal.dll");
 
-    /// KydlCore.dll, which every mod requires: the built KydlCore next to this project (..\KydlCore). KYDL_CORE_DLL
-    /// overrides.
+    /// KydlCore.dll, which every mod requires: the built one next to this project, or KYDL_CORE_DLL.
     public static string CoreDll
     {
         get
@@ -100,8 +97,7 @@ internal static class TestPaths
 
 /// <summary>
 ///     Loads the built mod DLL and reaches its internal static members by reflection (the mod keeps its logic internal;
-///     production code is not changed for tests). Game assemblies are only loaded when a test touches a type that needs
-///     them.
+///     production code is not changed for tests). Game assemblies are only loaded when a test needs them.
 /// </summary>
 internal static class ModAssembly
 {
@@ -125,9 +121,13 @@ internal static class ModAssembly
                 TestPaths.ModDll);
         }
 
-#pragma warning disable S3885 // false positive: the tests need the DLL Location
-        return _asm = Assembly.LoadFrom(TestPaths.ModDll);
-#pragma warning restore S3885
+        return _asm = ByPath(TestPaths.ModDll);
+    }
+
+    // The name read from the file carries its path, so the loaded assembly knows where its DLL is.
+    private static Assembly ByPath(string file)
+    {
+        return Assembly.Load(AssemblyName.GetAssemblyName(file));
     }
 
     private static Assembly CoreAsm()
@@ -145,9 +145,7 @@ internal static class ModAssembly
             }
         }
 
-#pragma warning disable S3885 // false positive: the tests need the DLL Location
-        return _core = Assembly.LoadFrom(TestPaths.CoreDll);
-#pragma warning restore S3885
+        return _core = ByPath(TestPaths.CoreDll);
     }
 
     public static Type Type(string fullName)

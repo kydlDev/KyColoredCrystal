@@ -8,8 +8,7 @@ namespace KyColoredCrystal.Ui;
 /// <summary>
 ///     What a ModelViewportView talks to: something that puts one model in front of a camera and renders it into a
 ///     texture (from WhipItUp's IWeaponScene, shared through the mod template). The Unity preview and the game both use
-///     ModelViewerRig; they differ only in how the model is made. Dispose removes the camera, lights, texture and
-///     model.
+///     ModelViewerRig; they differ only in how the model is made. Dispose removes everything it made.
 /// </summary>
 internal interface IModelScene : IDisposable
 {

@@ -35,6 +35,7 @@ public class InGameTestsContractTests
         }
         catch (ReflectionTypeLoadException e)
         {
+            TestContext.Out.WriteLine($"{e.GetType().FullName}: {e.Message}");
             return e.Types.Where(t => t != null).ToArray();
         }
     }

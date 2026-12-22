@@ -12,6 +12,7 @@
     { "do": "give", "prefab": "KY_Brush", "count": 1, "equip": true },
     { "do": "wait", "seconds": 2 },
     { "do": "lookAt", "target": "wall" },
+    { "do": "wait", "seconds": 1 },
     { "do": "pressKey", "button": "Attack", "frames": 3 },
     { "do": "wait", "seconds": 1 },
     { "do": "pressKey", "key": "B", "frames": 3 },

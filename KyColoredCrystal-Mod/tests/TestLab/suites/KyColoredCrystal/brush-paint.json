@@ -9,6 +9,7 @@
     { "do": "give", "prefab": "KY_Brush", "count": 1, "equip": true },
     { "do": "hook", "name": "KyColoredCrystal.look.stored", "args": { "piece": "wall" }, "expect": "", "label": "not painted yet" },
     { "do": "lookAt", "target": "wall" },
+    { "do": "wait", "seconds": 1 },
     { "do": "pressKey", "button": "Attack", "frames": 3 },
     {
       "do": "wait",

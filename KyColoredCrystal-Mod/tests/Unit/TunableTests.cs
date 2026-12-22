@@ -19,7 +19,6 @@ public class TunableTests
     {
         private readonly object _o;
         private readonly Type _t;
-        public int Changed;
 
         public Tun(object o)
         {
@@ -28,6 +27,8 @@ public class TunableTests
             EventInfo ev = _t.GetEvent("SettingChanged");
             ev.AddEventHandler(o, (EventHandler)((s, e) => Changed++));
         }
+
+        public int Changed { get; private set; }
 
         public int Value
         {

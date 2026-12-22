@@ -14,6 +14,8 @@
     { "do": "hook", "name": "KyColoredCrystal.brush.chosen", "expect": true, "label": "a colour was chosen" },
 
     { "do": "lookAt", "target": "wall" },
+
+    { "do": "wait", "seconds": 1 },
     { "do": "pressKey", "button": "SecondaryAttack", "frames": 3 },
     { "do": "wait", "until": { "check": "hook", "name": "kc.hubIsOpen", "expect": true }, "timeout": 5 },
     { "do": "wait", "seconds": 1 },
@@ -29,6 +31,7 @@
     { "do": "wait", "seconds": 1 },
     { "do": "hook", "name": "KyColoredCrystal.brush.chosen", "expect": true, "label": "Mouse-3 did not make the brush forget" },
     { "do": "lookAt", "target": "wall" },
+    { "do": "wait", "seconds": 1 },
     { "do": "pressKey", "button": "Attack", "frames": 3 },
     { "do": "wait", "until": { "check": "hook", "name": "KyColoredCrystal.look.stored", "args": { "piece": "wall" }, "regex": "^1;0;0;[^;]*;1;.*" }, "timeout": 8 },
     { "do": "hook", "name": "KyColoredCrystal.look.materials", "args": { "piece": "wall" }, "expect": "crystal_window_lod", "label": "full opacity: solid near and far" },
@@ -41,6 +44,7 @@
     { "do": "wait", "seconds": 1 },
     { "do": "hook", "name": "KyColoredCrystal.brush.chosen", "expect": false, "label": "opening the menu with the brush forgets the colour" },
     { "do": "lookAt", "target": "second" },
+    { "do": "wait", "seconds": 1 },
     { "do": "pressKey", "button": "Attack", "frames": 3 },
     { "do": "check", "check": "message", "contains": "Choose a colour first", "timeout": 5, "label": "the player is told to choose a colour" },
     { "do": "wait", "seconds": 1 },
@@ -48,6 +52,7 @@
     { "do": "setConfig", "values": { "Brush/Colour": "#00FF00" } },
     { "do": "wait", "seconds": 1 },
     { "do": "lookAt", "target": "second" },
+    { "do": "wait", "seconds": 1 },
     { "do": "pressKey", "button": "Attack", "frames": 3 },
     { "do": "wait", "until": { "check": "hook", "name": "KyColoredCrystal.look.stored", "args": { "piece": "second" }, "regex": "^0;1;0;.*" }, "timeout": 8 },
     { "do": "clearInventory" },

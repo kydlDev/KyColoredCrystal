@@ -18,8 +18,7 @@ namespace KyColoredCrystal.Tests.Integration;
 ///     give them a block body when they decide something. PROPER logging, not just any logging (user 2026-11-25): a
 ///     line that only proves "the method ran" cannot show why something failed (Claude/lessons/DIAGNOSTIC_LOGGING.md 1:
 ///     "if this fails, will ONE log show why?"). So the tests also check that
-///     - a log CALL exists (ModLog.IsDue / RuleLog.IsOn / RuleLog.Due only decide whether to log, they are not a log
-///     line),
+///     - a log CALL exists (ModLog.IsDue / RuleLog.IsOn / RuleLog.Due only decide whether to log),
 ///     - a Verbose / Info / Warn / Error / Every message carries a value (an interpolated {hole}, a concatenation or a
 ///     variable): the inputs, the decision or the result, and is not a bare "Name()",
 ///     - the log on or above a `return` carries a value too (what is returned and why),
@@ -51,19 +50,19 @@ public class LoggingRulesTests
 
     private sealed class Method
     {
-        public int Close;
-        public string File = "";
-        public string Name = "";
-        public int Open;
+        public int Close { get; set; }
+        public string File { get; set; } = "";
+        public string Name { get; set; } = "";
+        public int Open { get; set; }
     }
 
     /// <summary>One ModLog / RuleLog call: its kind, its message argument and the lines it spans (0-based).</summary>
     private sealed class LogStatement
     {
-        public int First;
-        public string Kind = "";
-        public int Last;
-        public string Message = "";
+        public int First { get; set; }
+        public string Kind { get; set; } = "";
+        public int Last { get; set; }
+        public string Message { get; set; } = "";
     }
 
     private static IEnumerable<string> SourceFiles()
@@ -228,8 +227,7 @@ public class LoggingRulesTests
     }
 
     /// <summary>
-    ///     The message names a value (an input, a decision, a result): an interpolated {hole}, a concatenation, or a
-    ///     variable.
+    ///     The message names a value (an input, a decision, a result): a {hole}, a concatenation or a variable.
     /// </summary>
     private static bool HasValue(string message)
     {
@@ -340,8 +338,7 @@ public class LoggingRulesTests
     }
 
     /// <summary>
-    ///     The nearest line above <paramref name="line" /> that holds code other than a closing brace (-1 when there is
-    ///     none).
+    ///     The nearest line above <paramref name="line" /> that holds code other than a closing brace, or -1.
     /// </summary>
     private static int PreviousCodeLine(string[] lines, int line)
     {
@@ -364,8 +361,7 @@ public class LoggingRulesTests
             List<LogStatement> logs = LogStatements(lines);
             for (int i = 0; i < lines.Length; i++)
             {
-                // the word "catch" inside a string literal (a config description) is not a catch block (ChestSnapping
-                // 2026-11-26)
+                // the word "catch" inside a string literal (a config description) is not a catch block
                 string code = Regex.Replace(Code(lines[i]), "\"([^\"\\\\]|\\\\.)*\"", "\"\"");
                 Match c = Catch.Match(code);
                 if (!c.Success || !Regex.IsMatch(code, @"(^|[\s}])catch\b"))

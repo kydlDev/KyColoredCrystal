@@ -9,8 +9,7 @@ namespace KyColoredCrystal.Ui;
 ///     Where the viewer camera looks from: yaw, pitch and zoom (1 = the whole model fits) plus a pan offset, changed by
 ///     drag / right-drag / wheel / buttons and put back by Reset. Pure logic, no Unity / Valheim types (unit-tested:
 ///     ViewerOrbitTests). Every change method returns whether the view changed and logs through the injected `log` (the
-///     viewport passes UiLog.Verbose; drags are logged by the scene's throttled render line, not here, to keep the log
-///     short).
+///     viewport passes UiLog.Verbose; drags are logged by the scene's throttled render line).
 /// </summary>
 internal sealed class ViewerOrbit
 {
@@ -45,8 +44,7 @@ internal sealed class ViewerOrbit
         return !(Math.Abs(a - b) <= Tiny);
     }
 
-    /// Back to the default view (start yaw / pitch, zoom 1, no pan). Expected outcome: returns whether anything
-    /// changed.
+    /// Back to the default view (start yaw / pitch, zoom 1, no pan). Returns whether anything changed.
     internal bool Reset()
     {
         float yaw = ViewerMath.WrapYaw(_settings.StartYaw);

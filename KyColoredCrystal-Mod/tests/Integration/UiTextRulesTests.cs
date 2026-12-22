@@ -20,8 +20,8 @@ public class UiTextRulesTests
     // and a colour
     private static readonly Regex Forbidden =
         new(
-            @"style\.fontSize|style\.color\b|unityFont|UiKit\.Label\(|UiKit\.(Title|Section|Font|Button|Small|Name)Si" +
-            @"ze\b");
+            @"style\.fontSize|style\.color\b|unityFont|UiKit\.Label\(|UiKit\.(Title|Section|Font|Button|Small|Name)" +
+            @"Size\b");
 
     // not the menus KydlCore shows: nothing is excused in this mod
     private static readonly string[] Excused = { };

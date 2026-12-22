@@ -36,8 +36,7 @@ namespace KyColoredCrystal.Ui
 
         void OnDisable() { UiKit.Reset(); }
 
-        // UiKit finds the game fonts by name among the loaded fonts (Norse, Norsebold, NotoEmoji-Regular): load them
-        // first.
+        // UiKit finds the game fonts by name among the loaded fonts (Norse, Norsebold, NotoEmoji), so load them.
         static void LoadGameFonts()
         {
 #if UNITY_EDITOR

@@ -36,8 +36,8 @@ namespace KyColoredCrystal.EditorTools
         // Gale test profile, the mod's own plugin folder (same place the mod build deploys the DLL to:
         // Claude/shared/Kydl.Mod.targets). %APPDATA% is expanded at run time: no PC path in the file (PROJECT_RULES.md
         // section 19).
-        private static readonly string GalePluginsPath = System.Environment.ExpandEnvironmentVariables(@"%APPDATA%\co" +
-            @"m.kesomannen.gale\valheim\profiles\test\BepInEx\plugins");
+        private static readonly string GalePluginsPath = System.Environment.ExpandEnvironmentVariables(@"%APPDATA%\" +
+            @"com.kesomannen.gale\valheim\profiles\test\BepInEx\plugins");
         private const string GaleModFolder = "KyColoredCrystal";
 
         // Options for the menu/batch build below. Match whatever your existing builder uses (e.g.
@@ -163,7 +163,8 @@ namespace KyColoredCrystal.EditorTools
                 catch (IOException ex)
                 {
                     // Usually a file still being written; the next change event retries.
-                    Debug.LogWarning($"[ModBundleExporter] Could not copy {fileName}: {ex.Message}");
+                    Debug.LogWarning($"[ModBundleExporter] Could not copy {fileName}: {ex.GetType().FullName}: " +
+                        ex.Message);
                     _lastChangeTicks = DateTime.UtcNow.Ticks;
                     _copyPending = true;
                 }
@@ -188,10 +189,10 @@ namespace KyColoredCrystal.EditorTools
                 _watcher.Changed += OnOutputChanged;
                 _watcher.Renamed += OnOutputChanged;
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
             {
-                Debug.LogWarning($"[ModBundleExporter] Could not watch {BundleOutputFolderName}: {ex.Message}. Use " +
-                    $"the Valheim menu instead.");
+                Debug.LogWarning($"[ModBundleExporter] Could not watch {BundleOutputFolderName}, use the Valheim " +
+                    $"menu: {ex.GetType().FullName}: {ex.Message}");
             }
         }
 

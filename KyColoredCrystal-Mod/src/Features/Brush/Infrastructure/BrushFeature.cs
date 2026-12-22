@@ -1,6 +1,5 @@
 // BrushFeature.cs - the brush feature: the brush in the hand paints, opens the menu and copies.
-// kydl:read-only-observer - it only reads the local player (held item); its one effect is to cancel that player's
-// swing.
+// kydl:read-only-observer - it only reads the local player (held item) and cancels that player's swing.
 
 using KyColoredCrystal.Configuration;
 using KyColoredCrystal.Core;

@@ -9,9 +9,8 @@ namespace KyColoredCrystal.Core;
 /// <summary>
 ///     Debug logging for the pure code (Core and the features' Domain): PROJECT_RULES 8 "every method logs". The pure
 ///     code is also compiled into the unit tests, which run without the game, BepInEx or KydlCore, so it cannot call
-///     ModLog itself. Plugin.Awake connects this
-///     to ModLog (Sink / DebugOn);
-///     in the unit tests nothing is connected and every call does nothing.
+///     ModLog itself. Plugin.Awake connects this to ModLog (Sink / DebugOn); in the unit tests nothing is connected and
+///     every call does nothing.
 /// </summary>
 public static class RuleLog
 {
@@ -78,11 +77,11 @@ public static class RuleLog
     }
 
     /// <summary>Writes the line when debug logging is on.</summary>
-    public static void Verbose(string message)
+    public static void Verbose(string entry)
     {
         if (On)
         {
-            Sink(message);
+            Sink(entry);
         }
     }
 
@@ -90,7 +89,7 @@ public static class RuleLog
     ///     Writes the line at most once per <paramref name="seconds" /> for this key (code that runs every frame).
     ///     Expected outcome: true when written.
     /// </summary>
-    public static bool Every(string key, double seconds, string message)
+    public static bool Every(string key, double seconds, string entry)
     {
         bool written = false;
         if (On)
@@ -109,7 +108,7 @@ public static class RuleLog
 
             if (written)
             {
-                Sink(message);
+                Sink(entry);
             }
         }
 

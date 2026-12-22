@@ -11,6 +11,7 @@
     { "do": "give", "prefab": "KY_Brush", "count": 1, "equip": true },
     { "do": "wait", "seconds": 2 },
     { "do": "lookAt", "target": "wall" },
+    { "do": "wait", "seconds": 1 },
     { "do": "pressKey", "button": "Attack", "frames": 3 },
     { "do": "wait", "seconds": 1 },
     { "do": "hook", "name": "KyColoredCrystal.sets.walls", "expect": "walls 2, red 1", "label": "one wall painted red" },

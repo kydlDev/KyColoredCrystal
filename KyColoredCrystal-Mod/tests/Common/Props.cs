@@ -18,7 +18,7 @@ namespace KyColoredCrystal.Tests.Common;
 /// </summary>
 internal static class Props
 {
-    public const int DefaultRuns = 300;
+    private const int DefaultRuns = 300;
 
     public static void Check(Property property, int runs = DefaultRuns)
     {

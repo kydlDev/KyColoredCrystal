@@ -13,6 +13,7 @@
     { "do": "hook", "name": "KyColoredCrystal.brush.shot", "contains": "requested", "label": "picture brush-in-hand" },
     { "do": "wait", "seconds": 3 },
     { "do": "lookAt", "target": "wall" },
+    { "do": "wait", "seconds": 1 },
     { "do": "pressKey", "button": "Attack", "frames": 3 },
     { "do": "hook", "name": "KyColoredCrystal.brush.material", "contains": "shader", "label": "log the brush material" },
     { "do": "wait", "seconds": 2 },

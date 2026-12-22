@@ -159,9 +159,9 @@ namespace KyColoredCrystal.EditorTools
         // thickness: the same table as ArchFillerRules in the mod (generated from it).
         private sealed class Arch
         {
-            public readonly string Id;
-            public readonly float Half;
-            public readonly float[] Outline;
+            public string Id { get; }
+            public float Half { get; }
+            public float[] Outline { get; }
 
             public Arch(string id, float half, float[] outline)
             {
@@ -173,29 +173,53 @@ namespace KyColoredCrystal.EditorTools
 
         private static readonly Arch[] Arches =
         {
-            new Arch("grausten_wal" +
-                "l", 0.17f, new[] { -1.04f, 0f, 0.52f, 0f, 0.35f, 0.49f, -0.05f, 0.96f, -0.51f, 1.36f, -1.04f, 1.72f }),
-            new Arch("grausten_pillar_smal" +
-                "l", 0.25f, new[] { -1.00f, 0f, -0.24f, 0f, -0.30f, 0.16f, -0.52f, 0.45f, -0.74f, 0.66f, -1.00f,
-                    0.74f }),
-            new Arch("grausten_pilla" +
-                "r", 0.5f, new[] { -2.01f, 0f, -0.49f, 0f, -0.51f, 0.04f, -0.63f, 0.35f, -1.03f, 0.90f, -1.49f, 1.30f,
-                    -2.01f, 1.48f }),
-            new Arch("ston" +
-                "e", 0.5f, new[] { -1.00f, -0.53f, 0.88f, -0.53f, 0.70f, -0.47f, 0.40f, -0.06f, 0.24f, 0.10f, -0.26f,
-                    0.25f, -0.92f, 0.33f, -0.98f, 0.40f, -1.00f, 0.48f }),
-            new Arch("blackmarbl" +
-                "e", 0.5f, new[] { 0.00f, -1.00f, 1.00f, -1.00f, 1.00f, 0.01f, 0.51f, -0.01f, 0.19f, -0.17f, 0.01f,
-                    -0.50f }),
-            new Arch("ashwood_wal" +
-                "l", 0.11f, new[] { -0.47f, 0f, 0.50f, 0f, 0.49f, 0.99f, 0.17f, 0.94f, -0.15f, 0.74f, -0.35f, 0.50f,
-                    -0.43f, 0.30f, -0.45f, 0.10f }),
-            new Arch("ashwood_bi" +
-                "g", 0.2f, new[] { 0.18f, 0f, 2.03f, 0f, 2.03f, 1.81f, 1.94f, 1.80f, 1.56f, 1.58f, 1.00f, 1.09f,
-                    0.50f, 0.52f, 0.20f, 0.09f }),
-            new Arch("darkwoo" +
-                "d", 0.25f, new[] { 0.20f, 0f, 2.01f, 0f, 2.01f, 1.80f, 1.98f, 1.80f, 1.52f, 1.70f, 0.86f, 1.20f,
-                    0.52f, 0.76f, 0.22f, 0.08f }),
+            new Arch("grausten_wall", 0.17f,
+                new[]
+                {
+                    -1.04f, 0f, 0.52f, 0f, 0.35f, 0.49f, -0.05f, 0.96f, -0.51f, 1.36f, -1.04f, 1.72f
+                }),
+            new Arch("grausten_pillar_small", 0.25f,
+                new[]
+                {
+                    -1.00f, 0f, -0.24f, 0f, -0.30f, 0.16f, -0.52f, 0.45f, -0.74f, 0.66f, -1.00f,
+                    0.74f
+                }),
+            new Arch("grausten_pillar", 0.5f,
+                new[]
+                {
+                    -2.01f, 0f, -0.49f, 0f, -0.51f, 0.04f, -0.63f, 0.35f, -1.03f, 0.90f, -1.49f, 1.30f,
+                    -2.01f, 1.48f
+                }),
+            new Arch("stone", 0.5f,
+                new[]
+                {
+                    -1.00f, -0.53f, 0.88f, -0.53f, 0.70f, -0.47f, 0.40f, -0.06f, 0.24f, 0.10f, -0.26f,
+                    0.25f, -0.92f, 0.33f, -0.98f, 0.40f, -1.00f, 0.48f
+                }),
+            new Arch("blackmarble", 0.5f,
+                new[]
+                {
+                    0.00f, -1.00f, 1.00f, -1.00f, 1.00f, 0.01f, 0.51f, -0.01f, 0.19f, -0.17f, 0.01f,
+                    -0.50f
+                }),
+            new Arch("ashwood_wall", 0.11f,
+                new[]
+                {
+                    -0.47f, 0f, 0.50f, 0f, 0.49f, 0.99f, 0.17f, 0.94f, -0.15f, 0.74f, -0.35f, 0.50f,
+                    -0.43f, 0.30f, -0.45f, 0.10f
+                }),
+            new Arch("ashwood_big", 0.2f,
+                new[]
+                {
+                    0.18f, 0f, 2.03f, 0f, 2.03f, 1.81f, 1.94f, 1.80f, 1.56f, 1.58f, 1.00f, 1.09f,
+                    0.50f, 0.52f, 0.20f, 0.09f
+                }),
+            new Arch("darkwood", 0.25f,
+                new[]
+                {
+                    0.20f, 0f, 2.01f, 0f, 2.01f, 1.80f, 1.98f, 1.80f, 1.52f, 1.70f, 0.86f, 1.20f,
+                    0.52f, 0.76f, 0.22f, 0.08f
+                }),
         };
 
         private static void RenderArches()

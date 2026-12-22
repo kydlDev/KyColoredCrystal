@@ -13,8 +13,7 @@ namespace KyColoredCrystal.EditorTools
         private const string AtlasPath = "Assets/KyBrush/ky_brush_atlas.png";
         private const string IconPath = "Assets/KyBrush/ky_brush_icon.png";
 
-        // Menu "Valheim/Prepare KY Brush (import settings + bundle name)"; batch: -executeMethod
-        // KyColoredCrystal.EditorTools.KyBrushImporter.Prepare
+        // Also runs in batch mode: -executeMethod with the full name of this method.
         [MenuItem("Valheim/Prepare KY Brush (import settings + bundle name)")]
         public static void Prepare()
         {

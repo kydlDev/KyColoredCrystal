@@ -13,8 +13,7 @@ namespace KyColoredCrystal.Features.Pieces.Infrastructure;
 /// <summary>
 ///     A scaled copy of the vanilla wall. The wall is a flat box (1 x 1 x 0.3 m): its parts sit directly under the
 ///     root, so moving every part and scaling its width, height and depth makes the new size and thickness; the snap
-///     points move with the size, so the walls still meet on the normal snap points (R4). The LOD group is told the new
-///     size.
+///     points move with the size, so the walls still meet on the normal snap points (R4). The LOD group is told.
 /// </summary>
 internal static class CrystalPieceBuilder
 {

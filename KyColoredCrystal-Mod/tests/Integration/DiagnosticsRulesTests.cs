@@ -34,8 +34,7 @@ public class DiagnosticsRulesTests
         return StringLiteral.Replace(LineComment.Replace(File.ReadAllText(file), ""), "\"\"");
     }
 
-    /// Game-side code of the features and the integrations (the pure layers have no frames; Bootstrap / Testing only
-    /// dispatch).
+    /// Game-side code of the features and the integrations (pure layers have no frames, Bootstrap only dispatches).
     private static IEnumerable<string> GameSideFiles()
     {
         var files = new List<string>();

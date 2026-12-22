@@ -12,8 +12,7 @@ namespace KyColoredCrystal.Tests.Integration;
 ///     Game-update guard (user, 2026-10-28: "more automated testing, game logic included"): every attribute Harmony
 ///     patch of the BUILT mod is checked against the game DLLs in Claude\ref the way Harmony checks it in game, without
 ///     running the game:
-///     * the patched method exists (declaring type, name, parameter types, getter / setter / constructor) and is not
-///     ambiguous;
+///     * the patched method exists (type, name, parameters, getter / setter / constructor) and is unambiguous;
 ///     * every parameter the patch asks for exists: ___field on the patched type (or a base type), a parameter of that
 ///     name, __instance only on instance methods, __0..__n in range. It fails when a game update renamed / removed a
 ///     patched method, changed its parameters or renamed a field - mistakes that otherwise only show up in game. Read
@@ -38,15 +37,13 @@ public class PatchTargetsTests
 
     private sealed class Target
     {
-        public List<TypeReference> Args;
+        public List<TypeReference> Args { get; set; }
 
-        public int
-            // HarmonyLib.MethodType: 0 Normal, 1 Getter, 2 Setter, 3 Constructor, 4 StaticConstructor, 5 Enumerator, 6
-            // Async
-            Kind;
+        // HarmonyLib.MethodType: 0 normal, 1 getter, 2 setter, 3 constructor, 4 static constructor
+        public int Kind { get; set; }
 
-        public string Method;
-        public TypeReference Type;
+        public string Method { get; set; }
+        public TypeReference Type { get; set; }
 
         public Target Merge(Target over)
         {
@@ -172,8 +169,9 @@ public class PatchTargetsTests
         {
             return r?.Resolve();
         }
-        catch (Exception)
+        catch (AssemblyResolutionException e)
         {
+            TestContext.Out.WriteLine($"{r.FullName}: {e.GetType().FullName}: {e.Message}");
             return null;
         }
     }
@@ -206,8 +204,7 @@ public class PatchTargetsTests
         return true;
     }
 
-    /// Harmony's GetOriginalMethod: declared members first, then base types; no argument types + several overloads =
-    /// ambiguous.
+    /// Harmony's GetOriginalMethod: declared members first, then base types; overloads without types are ambiguous.
     private static MethodDefinition Find(Target t, out string error)
     {
         error = null;

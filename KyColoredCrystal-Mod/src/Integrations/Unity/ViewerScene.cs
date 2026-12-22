@@ -30,13 +30,11 @@ internal static class ViewerScene
                            ? "'" + main.name + "' far clip " + main.farClipPlane.ToString("0") + " m, " +
                              "sees the layer " + mainSees + ", rendering path " + main.actualRenderingPath
                            : "none")
-                       + " (the rig " +
-                       "stands" +
-                       " " + Vector3
+                       + " (the rig stands " + Vector3
                            .Distance(main != null ? main.transform.position : Vector3.zero, ModelViewerRig.Park)
                            .ToString("0") + " m away)");
-        return new ModelViewerRig(makeModel, layer, settings, UiKit.Track, s => ModLog.Verbose(s), "{{PROJECT_ID}" +
-            "}_ViewerRig");
+        return new ModelViewerRig(makeModel, layer, settings, UiKit.Track, s => ModLog.Verbose(s),
+            "KyColoredCrystal_ViewerRig");
     }
 
     private static int PickLayer()

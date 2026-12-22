@@ -226,8 +226,7 @@ internal sealed class ModelViewerRig : IModelScene
         if (_root == null || _texture == null)
         {
             Log("ModelViewerRig: Render skipped (" + (_root == null
-                ? "dispo" +
-                  "sed"
+                ? "disposed"
                 : "no texture yet") + ")");
             return false;
         }
@@ -311,9 +310,10 @@ internal sealed class ModelViewerRig : IModelScene
         {
             model = _makeModel != null ? _makeModel(modelId) : null;
         }
-        catch (Exception e)
+        catch (Exception e) when (e is InvalidOperationException or ArgumentException or UnityException)
         {
-            Log("ModelViewerRig: making the model '" + modelId + "' failed: " + e.GetType().Name + ": " + e.Message);
+            Log("ModelViewerRig: making the model '" + modelId + "' failed: " + e.GetType().FullName + ": " +
+                e.Message);
         }
 
         return model;

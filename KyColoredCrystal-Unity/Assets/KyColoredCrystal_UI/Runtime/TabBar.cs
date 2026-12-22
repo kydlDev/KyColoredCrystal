@@ -70,8 +70,7 @@ internal sealed class TabBar
     internal VisualElement Root { get; }
     internal int Selected { get; private set; } = -1;
 
-    /// Picks a tab. The same tab again does nothing. Expected outcome: returns whether `index` is the selected tab
-    /// afterwards.
+    /// Picks a tab. The same tab again does nothing. Returns whether `index` is the selected tab now.
     internal bool Select(int index)
     {
         if (index < 0 || index >= _buttons.Count)

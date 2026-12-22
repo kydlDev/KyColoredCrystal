@@ -5,8 +5,7 @@ using System.Collections.Generic;
 namespace KyColoredCrystal.Ui;
 
 /// <summary>
-///     A titled block of DetailRows (General, Crafting, ...) shown by DetailsView. Plain data, no Unity / Valheim
-///     types.
+///     A titled block of DetailRows (General, Crafting, ...) shown by DetailsView. Plain data, no game types.
 /// </summary>
 internal sealed class DetailGroup
 {

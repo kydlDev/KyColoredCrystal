@@ -128,8 +128,7 @@ internal static class ViewerMath
     }
 
     /// Camera position relative to the model's centre for a yaw (turn around the up axis) and pitch (positive = from
-    /// above) at `distance`. Yaw 0, pitch 0 = the camera on the -Z side looking toward +Z (the model's front faces the
-    /// camera).
+    /// above) at `distance`. Yaw 0, pitch 0 = the camera on the -Z side looking toward +Z (the model's front).
     internal static void Orbit(float yawDeg, float pitchDeg, float distance, out float x, out float y, out float z)
     {
         double yaw = yawDeg * Rad, pitch = pitchDeg * Rad;
@@ -160,8 +159,7 @@ internal static class ViewerMath
         uz = (float)(sp * Math.Cos(yaw));
     }
 
-    /// A vector scaled down so its length is at most `limit` (the direction is kept). Returns whether it had to be
-    /// shortened.
+    /// A vector scaled down so its length is at most `limit` (same direction). Returns whether it was shortened.
     internal static bool ClampLength(ref float x, ref float y, ref float z, float limit)
     {
         if (float.IsNaN(x) || float.IsNaN(y) || float.IsNaN(z))

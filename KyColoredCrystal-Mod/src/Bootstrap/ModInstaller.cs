@@ -36,8 +36,7 @@ internal sealed class ModInstaller
         Features = new FeatureRegistry(Deps.Trace);
     }
 
-    /// The running installer (test hooks and Harmony patches ask it which features run). Null before Awake / after
-    /// unload.
+    /// The running installer (hooks and patches ask it which features run). Null before Awake and after unload.
     internal static ModInstaller Current { get; private set; }
 
     internal DependencyRegistry Deps { get; }

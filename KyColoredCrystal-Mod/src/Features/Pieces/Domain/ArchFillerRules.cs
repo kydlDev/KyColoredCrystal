@@ -248,9 +248,8 @@ internal static class ArchFillerRules
         return amount;
     }
 
-    /// Expected outcome: triangle corner indices (three per triangle) of the counter-clockwise polygon, by ear
-    /// clipping;
-    /// an empty array when the outline is not a simple polygon.
+    /// Expected outcome: triangle corner indices (three per triangle) of the counter-clockwise polygon, cut by ear
+    /// clipping; an empty array when the outline is not a simple polygon.
     internal static int[] Triangulate(float[] outline)
     {
         int count = outline.Length / Pair;

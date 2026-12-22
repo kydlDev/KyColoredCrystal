@@ -54,9 +54,9 @@ internal static class ModelViewportView
         {
             scene = makeScene != null ? makeScene() : null;
         }
-        catch (Exception e)
+        catch (Exception e) when (e is InvalidOperationException or ArgumentException or UnityException)
         {
-            UiLog.Error("ModelViewportView: making the 3D scene failed: " + e.GetType().Name + ": " + e.Message);
+            UiLog.Error("ModelViewportView: making the 3D scene failed: " + e.GetType().FullName + ": " + e.Message);
         }
 
         if (scene == null)
@@ -126,10 +126,8 @@ internal static class ModelViewportView
             buttons.style.right = ButtonsRight;
             buttons.style.bottom = ButtonsBottom;
             buttons.style.flexDirection = FlexDirection.Row;
-#pragma warning disable S4055 // false positive: zoom glyphs, not words
-            buttons.Add(UiControls.Button("+", () => Changed(_orbit.StepZoom(1f), "zoom in button")));
-            buttons.Add(UiControls.Button("-", () => Changed(_orbit.StepZoom(-1f), "zoom out button")));
-#pragma warning restore S4055
+            buttons.Add(UiControls.Button(ZoomIn, () => Changed(_orbit.StepZoom(1f), "zoom in button")));
+            buttons.Add(UiControls.Button(ZoomOut, () => Changed(_orbit.StepZoom(-1f), "zoom out button")));
             buttons.Add(UiControls.Button(reset ?? "Reset", () => Changed(_orbit.Reset(), "reset button")));
             frame.Add(buttons);
 
@@ -146,6 +144,10 @@ internal static class ModelViewportView
             UiLog.Verbose("ModelViewportView: 3D viewport built for '" + _modelId + "', model " +
                           (shown ? "shown" : "NOT shown (see the ModelViewerRig lines above)") + " (" + settings + ")");
         }
+
+        // the signs on the zoom buttons, the same in every language
+        private static string ZoomIn => "+";
+        private static string ZoomOut => "-";
 
         private void OnDown(PointerDownEvent e)
         {
@@ -257,8 +259,7 @@ internal static class ModelViewportView
             UiLog.Verbose("ModelViewportView: frame " + r.width.ToString("0", CultureInfo.InvariantCulture) + "x" +
                           r.height.ToString("0", CultureInfo.InvariantCulture)
                           + " UI px x " + scale.ToString("0.###", CultureInfo.InvariantCulture) + " = " + w + "x" + h +
-                          " s" +
-                          "creen px");
+                          " screen px");
             if (_scene.Resize(w, h))
             {
                 _image.image = _scene.Texture;

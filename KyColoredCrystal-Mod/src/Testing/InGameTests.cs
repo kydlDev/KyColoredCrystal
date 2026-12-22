@@ -53,8 +53,7 @@ internal static class InGameTests
         ModLog.Verbose("InGameTests: Startup_FeaturesInstalled " + inst.Features.Count + " feature(s)," +
                        " " + running + " running");
         return inst.Features.Count > 0
-            ? "PASS: " + inst.Features.Count + " feature(s), " + running + " runnin" +
-              "g"
+            ? "PASS: " + inst.Features.Count + " feature(s), running: " + running
             : "FAIL: no feature registered";
     }
 
