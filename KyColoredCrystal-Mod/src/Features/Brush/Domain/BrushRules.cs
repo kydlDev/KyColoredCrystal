@@ -15,6 +15,7 @@ namespace KyColoredCrystal.Features.Brush.Domain;
 /// </summary>
 internal static class BrushRules
 {
+    internal const float SameClickSeconds = 0.1f;
     internal const string ItemPrefab = "KY_Brush";
     internal const string ItemId = "kycoloredcrystal:brush";
     internal const string White = "#FFFFFF";
@@ -129,6 +130,19 @@ internal static class BrushRules
         }
 
         return may;
+    }
+
+    /// Expected outcome: true when the button press is a click of its own. A press seen right after a stroke is the
+    /// click that already painted: counted again it would paint the next piece in view 0.4 s later.
+    internal static bool IsNewPress(float now, float lastStroke)
+    {
+        bool isNew = now - lastStroke > SameClickSeconds;
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"BrushRules.IsNewPress(now={now}, last={lastStroke}): returns {isNew}");
+        }
+
+        return isNew;
     }
 
     /// Expected outcome: true when enough time has passed since the last stroke for the next one. The game asks for an

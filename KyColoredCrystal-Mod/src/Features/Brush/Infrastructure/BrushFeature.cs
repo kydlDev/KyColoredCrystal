@@ -155,8 +155,8 @@ internal sealed class BrushFeature : IFeature
 
     private static void ReadButtons(bool brushInHand)
     {
-        _pressed = brushInHand &&
-                   (_pressed || ZInput.GetButtonDown("Attack") || ZInput.GetButtonDown("JoyAttack"));
+        bool down = brushInHand && (ZInput.GetButtonDown("Attack") || ZInput.GetButtonDown("JoyAttack"));
+        _pressed = brushInHand && (_pressed || (down && BrushRules.IsNewPress(Time.time, _lastStroke)));
         _pressedMiddle = brushInHand && (_pressedMiddle || ZInput.GetButtonDown("SecondaryAttack") ||
                                          ZInput.GetButtonDown("JoySecondaryAttack"));
         BrushMenus.Watch(brushInHand);

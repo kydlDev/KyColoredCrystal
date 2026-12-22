@@ -51,6 +51,15 @@ public class BrushPaintRulesTests
         Assert.That(BrushRules.MayPaint(allowed, admin), Is.EqualTo(expected));
     }
 
+    [TestCase(10f, 10f, false)]
+    [TestCase(10f, 9.95f, false)]
+    [TestCase(10f, 9.8f, true)]
+    [TestCase(0f, float.NegativeInfinity, true)]
+    public void IsNewPress_NotTheClickThatJustPainted(float now, float last, bool expected)
+    {
+        Assert.That(BrushRules.IsNewPress(now, last), Is.EqualTo(expected));
+    }
+
     [TestCase(10f, 9.9f, 0.4f, false)]
     [TestCase(10f, 9.5f, 0.4f, true)]
     [TestCase(0f, float.NegativeInfinity, 0.4f, true)]
