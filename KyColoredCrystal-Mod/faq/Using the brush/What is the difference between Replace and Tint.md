@@ -1,3 +1,3 @@
 What is the difference between Replace and Tint?
 
-Replace puts the brush colour on the piece. Tint only moves the piece's own colour towards the brush colour by the Tint strength you set, so several strokes build up gradually. Use Tint to shade or age a piece instead of repainting it.
+Replace gives the piece the brush colour. Tint colours the original glass, as strong as you set with Tint Strength. Tinting again starts from the original glass again, so more strokes never add more colour.

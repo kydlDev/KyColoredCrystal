@@ -1,6 +1,6 @@
 {
   "name": "brush-tint",
-  "description": "Tint mode moves the piece only part of the way to the brush colour and strokes build up; the admin lock does not stop the host (an admin)",
+  "description": "Tint mode colours the original glass by the tint strength, and more strokes add nothing; the admin lock does not stop the host (an admin)",
   "timeout": 120,
   "steps": [
     { "do": "hook", "name": "KyColoredCrystal.arena", "contains": "arena at", "label": "start on the arena spot" },

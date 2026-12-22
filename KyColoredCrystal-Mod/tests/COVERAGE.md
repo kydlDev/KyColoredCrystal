@@ -12,7 +12,17 @@ Update this file with every feature and every new test.
 | Player config layout (Enable Mod, DebugLog, ranges) | - | SettingsTests | (configOverrides) | - | Automated |
 | Harmony patch targets still exist in the game | - | PatchTargetsTests | - | - | Automated |
 | Own walls and arch fillers: sizes, support, icons, KY-Items | ArchFillerRulesTests, CrystalPieceRulesTests | - | pieces, visual-arch-fillers | - | Automated |
-| KY Brush: paint, tint, copy, icon | BrushPaintRulesTests, CrystalLookRulesTests | - | brush-item, brush-paint, brush-tint, visual-brush | - | Automated |
-| Persistence (relog) | | | | | Gap |
-| Multiplayer (virtual player `peerJoin`) | | | | real 2-player smoke test | Gap |
-| KY-Items contributions | | | | | Gap |
+| KY Brush: paint, tint, copy, icon | BrushPaintRulesTests, BrushRulesTests, CrystalLookRulesTests | - | brush-item, brush-paint, brush-tint, visual-brush | - | Automated |
+| Mouse-1 needs a saved colour, Mouse-3 menu for one piece, one click paints once | BrushPaintRulesTests | - | brush-menus, textures | - | Automated |
+| Eight textures | PatternRulesTests | - | textures | looks approved by the user 2026-12-22 | Automated |
+| Glow on / off per piece | PatternRulesTests | - | glow | looks approved by the user 2026-12-22 | Automated |
+| Set copy | SetRulesTests | - | set-copy, visual-sets | outline and preview look: not approved yet | Automated + Manual |
+| Enable switches | - | SettingsTests | config-switches | - | Automated |
+| Stacking to 16 m | SupportRulesTests | - | stack-height | - | Automated |
+| Refund, free crafting | PaidCostRulesTests | - | refund | - | Automated |
+| Config texts | - | - | config-text | - | Automated |
+| Persistence (relog) | CrystalLookRulesTests (stored text) | - | brush-paint, textures | - | Automated |
+| KY-Items contributions | CrystalPieceRulesTests, ArchFillerRulesTests | - | pieces, brush-item | - | Automated |
+| Players without the mod join (T-012) | - | - | - | the user tests it himself | Gap |
+| Non-admin: no Admin tab, paint lock | BrushPaintRulesTests (rule only) | - | - | real 2-player test | Gap |
+| FPS with a large glowing / textured building | - | - | - | - | Gap |
