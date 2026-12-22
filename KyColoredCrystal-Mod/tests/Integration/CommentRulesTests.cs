@@ -35,9 +35,12 @@ public class CommentRulesTests
     private static bool IsOneWord(string line, string before)
     {
         string text = Comment.Match(line).Groups["text"].Value.Trim();
-        bool comment = Comment.IsMatch(line) && Comment.IsMatch(before) && text.Length > 0 && !text.Contains(" ") &&
-                       !Tag.IsMatch(text) && !Tag.IsMatch(Comment.Match(before).Groups["text"].Value.Trim());
-        return comment || (CutText.IsMatch(before) && RestOfWord.IsMatch(line));
+        string textBefore = Comment.Match(before).Groups["text"].Value.Trim();
+        bool sameBlock = Comment.IsMatch(line) && Comment.IsMatch(before);
+        bool oneWord = text.Length > 0 && !text.Contains(" ");
+        bool tag = Tag.IsMatch(text) || Tag.IsMatch(textBefore);
+        bool cutWord = CutText.IsMatch(before) && RestOfWord.IsMatch(line);
+        return cutWord || (sameBlock && oneWord && !tag);
     }
 
     [TestCase("    /// after", "    /// a longer line of the same block", true)]

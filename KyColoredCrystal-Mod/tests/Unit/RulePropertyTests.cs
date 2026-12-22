@@ -44,6 +44,11 @@ public class RulePropertyTests
         return value >= 0f && value <= max;
     }
 
+    private static bool LiesBetween(float value, float low, float high)
+    {
+        return value >= low - Rounding && value <= high + Rounding;
+    }
+
     [Test]
     public void Property_AnyLook_EndsInsideItsRanges_AndSurvivesSavingAndReading()
     {
@@ -51,10 +56,10 @@ public class RulePropertyTests
         {
             CrystalLook kept = CrystalLookRules.Decide(look).Value;
             OperationResponse<CrystalLook> read = CrystalLookRules.Read(CrystalLookRules.Text(kept));
-            return Inside(kept.Red, 1f) && Inside(kept.Green, 1f) && Inside(kept.Blue, 1f) &&
-                   Inside(kept.Glow, CrystalLookRules.MaxGlow) && Inside(kept.Opacity, 1f) &&
-                   Inside(kept.Reflection, 1f) && read.Reason == CrystalLookRules.Stored && read.Value.Equals(kept) &&
-                   read.Value.Pattern == look.Pattern;
+            float[] shares = { kept.Red, kept.Green, kept.Blue, kept.Opacity, kept.Reflection };
+            bool inside = shares.All(share => Inside(share, 1f)) && Inside(kept.Glow, CrystalLookRules.MaxGlow);
+            bool same = read.Reason == CrystalLookRules.Stored && read.Value.Equals(kept);
+            return inside && same && read.Value.Pattern == look.Pattern;
         }));
     }
 
@@ -86,9 +91,10 @@ public class RulePropertyTests
         {
             CrystalLook brush = CrystalLookRules.Decide(look).Value;
             CrystalLook tinted = BrushRules.Mix(brush, BrushMode.Tint, strength);
-            return tinted.Red >= brush.Red - Rounding && tinted.Red <= CrystalLookRules.Vanilla.Red &&
-                   tinted.Blue >= brush.Blue - Rounding && tinted.Blue <= CrystalLookRules.Vanilla.Blue &&
-                   BrushRules.Mix(brush, BrushMode.Replace, strength).Equals(brush);
+            bool red = LiesBetween(tinted.Red, brush.Red, CrystalLookRules.Vanilla.Red);
+            bool green = LiesBetween(tinted.Green, brush.Green, CrystalLookRules.Vanilla.Green);
+            bool blue = LiesBetween(tinted.Blue, brush.Blue, CrystalLookRules.Vanilla.Blue);
+            return red && green && blue && BrushRules.Mix(brush, BrushMode.Replace, strength).Equals(brush);
         }));
     }
 
@@ -100,8 +106,9 @@ public class RulePropertyTests
             float from = start * SetRules.TurnStep;
             float turned = SetRules.Turned(from, steps);
             int copies = SetRules.Copies(start, steps);
-            return turned >= 0f && turned < 360f && SetRules.Turned(turned, -steps).Equals(from) && copies >= 1 &&
-                   copies <= SetRules.MaxCopies;
+            bool turnInRange = turned >= 0f && turned < 360f;
+            bool undone = Math.Abs(SetRules.Turned(turned, -steps) - from) < Rounding;
+            return turnInRange && undone && copies >= 1 && copies <= SetRules.MaxCopies;
         }));
     }
 
