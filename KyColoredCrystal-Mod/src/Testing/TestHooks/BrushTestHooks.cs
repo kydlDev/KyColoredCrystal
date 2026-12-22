@@ -10,15 +10,11 @@ using HarmonyLib;
 using KyColoredCrystal.Bootstrap;
 using KyColoredCrystal.Features.Brush.Domain;
 using KyColoredCrystal.Features.Brush.Infrastructure;
-using KyColoredCrystal.Presentation.Hub.Registration;
 using KyColoredCrystal.Presentation.Hub.ViewModels;
 using KyColoredCrystal.Ui;
 using KydlCore.Common;
-using KydlCore.Features.Hub.Contracts;
-using KydlCore.Ui;
 using UnityEngine;
 using UnityEngine.Rendering;
-using UnityEngine.UIElements;
 
 namespace KyColoredCrystal.Testing.TestHooks;
 
@@ -37,31 +33,6 @@ internal static class BrushTestHooks
             : Plugin.Instance.Config.Keys.Count(d => d.Section == BrushRules.RecipeSection);
         ModLog.Verbose($"BrushTestHooks.RecipeSettings: {count} setting(s) in [{BrushRules.RecipeSection}]");
         return count;
-    }
-
-    /// Opens the F6 menu on the Brush tab.
-    [TestHook("KyColoredCrystal.hub.brushTab")]
-    private static bool OpenBrushTab()
-    {
-        KyHub.OpenGroup(Plugin.ModGuid, HubTabs.BrushGroup);
-        ModLog.Verbose($"BrushTestHooks.OpenBrushTab: open {KyHub.IsOpen}");
-        return KyHub.IsOpen;
-    }
-
-    /// Scrolls the open F6 page: 0 = top, 1 = bottom. Returns how many KydlCore scroll areas were moved.
-    [TestHook("KyColoredCrystal.hub.scroll")]
-    private static int Scroll(float part)
-    {
-        var areas = Resources.FindObjectsOfTypeAll<UIDocument>().Where(document => document.rootVisualElement != null)
-            .SelectMany(document => document.rootVisualElement.Query("kydl-scroll").ToList())
-            .Select(element => element.userData).OfType<UiScroll>().ToList();
-        foreach (UiScroll area in areas)
-        {
-            area.ScrollTo((area.Content.layout.height - area.Root.layout.height) * part);
-        }
-
-        ModLog.Verbose($"BrushTestHooks.Scroll({part}): {areas.Count} area(s)");
-        return areas.Count;
     }
 
     /// Does left click have a colour to paint with?
