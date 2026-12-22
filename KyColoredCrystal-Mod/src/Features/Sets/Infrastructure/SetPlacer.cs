@@ -59,7 +59,9 @@ internal static class SetPlacer
         BrushActions.Tell(placed ? Loc.T("kycoloredcrystal_set_placed") + parts.Count : refused);
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"SetPlacer.Place: returns {placed}, {parts.Count} part(s), refused '{refused}'");
+            ModLog.Verbose(
+                $"SetPlacer.Place: returns {placed}, {parts.Count} part(s), free {free}, materials {cost.Count}, " +
+                $"refused '{refused}'");
         }
 
         return placed;

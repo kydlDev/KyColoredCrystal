@@ -6,6 +6,7 @@ using KyColoredCrystal.Core;
 using KyColoredCrystal.Features.Brush.Infrastructure;
 using KyColoredCrystal.Features.Sets.Domain;
 using KydlCore.Common;
+using UnityEngine;
 
 namespace KyColoredCrystal.Features.Sets.Infrastructure;
 
@@ -16,8 +17,12 @@ namespace KyColoredCrystal.Features.Sets.Infrastructure;
 /// </summary>
 internal static class SetMode
 {
+    // one click is one action: the game keeps retrying a queued attack for half a second
+    private const float ClickSeconds = 0.6f;
     private static readonly SetSelection Selection = new();
     private static SetGhost _ghost;
+    private static float _lastClick = float.NegativeInfinity;
+    private static bool _released = true;
 
     internal static bool On { get; private set; }
 
@@ -29,11 +34,18 @@ internal static class SetMode
     internal static bool Attack(Player player)
     {
         bool used = On;
-        if (used && _ghost != null)
+        bool click = used && _released && Time.time - _lastClick >= ClickSeconds;
+        if (click)
+        {
+            _lastClick = Time.time;
+            _released = false;
+        }
+
+        if (click && _ghost != null)
         {
             SetPlacer.Place(player, _ghost);
         }
-        else if (used && Selection.Toggle(BrushActions.LookedAt()))
+        else if (click && Selection.Toggle(BrushActions.LookedAt()))
         {
             BrushActions.Tell(Loc.T("kycoloredcrystal_set_selected") + Selected);
         }
@@ -54,6 +66,7 @@ internal static class SetMode
     internal static void Update(Player player)
     {
         bool holds = BrushActions.Holds(player);
+        _released = _released || (!ZInput.GetButton("Attack") && !ZInput.GetButton("JoyAttack"));
         if (ModLog.IsDue("SetMode.Update", RuleLog.DetailSeconds))
         {
             ModLog.Every("SetMode.Update", RuleLog.DetailSeconds,
