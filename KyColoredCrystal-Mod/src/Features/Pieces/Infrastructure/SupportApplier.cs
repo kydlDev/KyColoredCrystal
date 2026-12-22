@@ -16,7 +16,8 @@ namespace KyColoredCrystal.Features.Pieces.Infrastructure;
 /// </summary>
 internal static class SupportApplier
 {
-    private static readonly Dictionary<GameObject, (WearNTear.MaterialType Type, bool Supports)> Originals = new();
+    private static readonly Dictionary<GameObject, (WearNTear.MaterialType Type, bool Supports, Vector3 Centre)>
+        Originals = new();
 
     /// Expected outcome: how many walls now follow the setting (stone and supports when on, their own values when off).
     internal static int Apply(IEnumerable<GameObject> walls, bool on)
@@ -32,14 +33,16 @@ internal static class SupportApplier
 
             if (!Originals.ContainsKey(wall))
             {
-                Originals[wall] = (wear.m_materialType, wear.m_supports);
+                Originals[wall] = (wear.m_materialType, wear.m_supports, wear.m_comOffset);
             }
 
-            (WearNTear.MaterialType type, bool supports) = on
-                ? (WearNTear.MaterialType.Stone, true)
+            CrystalStrength mark = wall.GetComponent<CrystalStrength>();
+            (WearNTear.MaterialType type, bool supports, Vector3 centre) = on && mark != null
+                ? (WearNTear.MaterialType.Stone, true, mark.Centre)
                 : Originals[wall];
             wear.m_materialType = type;
             wear.m_supports = supports;
+            wear.m_comOffset = centre;
             changed++;
         }
 

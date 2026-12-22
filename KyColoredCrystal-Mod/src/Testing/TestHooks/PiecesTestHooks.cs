@@ -22,7 +22,6 @@ internal static class PiecesTestHooks
 {
     private const float StackAhead = 6f;
     private const float StackSink = 0.1f;
-    private const int StackRounds = 100;
 
     private const int BoxCorners = 8;
 
@@ -133,38 +132,32 @@ internal static class PiecesTestHooks
         ModLog.Verbose($"PiecesTestHooks.SetFreeKey: {on}");
     }
 
-    /// "N of M stand": stacks copies of a piece on the ground at the player and lets the game work out their support.
-    [TestHook("KyColoredCrystal.pieces.stack")]
-    private static string Stack(string prefab, int count, float height)
+    /// Builds a tower of count copies on the ground, side metres to the right; the game then decides what stands.
+    [TestHook("KyColoredCrystal.pieces.tower")]
+    private static string Tower(string prefab, int count, float height, float side)
     {
-        Vector3 spot = Player.m_localPlayer.transform.position + Player.m_localPlayer.transform.forward * StackAhead;
+        Transform player = Player.m_localPlayer.transform;
+        Vector3 spot = player.position + player.forward * StackAhead + player.right * side;
         ZoneSystem.instance.GetGroundHeight(spot, out float ground);
-        GameObject source = Prefab(prefab);
-        var stack = new List<WearNTear>();
         for (int i = 0; i < count; i++)
         {
             Vector3 place = new(spot.x, ground - StackSink + i * height, spot.z);
-            stack.Add(Object.Instantiate(source, place, Quaternion.identity).GetComponent<WearNTear>());
+            Object.Instantiate(Prefab(prefab), place, player.rotation).GetComponent<WearNTear>().OnPlaced();
         }
 
-        Physics.SyncTransforms();
-        MethodInfo update = AccessTools.Method(typeof(WearNTear), "UpdateSupport");
-        MethodInfo have = AccessTools.Method(typeof(WearNTear), "HaveSupport");
-        FieldInfo support = AccessTools.Field(typeof(WearNTear), "m_support");
-        float before = -1f;
-        float sum = 0f;
-        for (int round = 0; round < StackRounds && !Mathf.Approximately(before, sum); round++)
-        {
-            before = sum;
-            stack.ForEach(wear => update.Invoke(wear, null));
-            sum = stack.Sum(wear => (float)support.GetValue(wear)); // settled when a round changes nothing
-        }
-
-        int standing = stack.TakeWhile(wear => (bool)have.Invoke(wear, null)).Count();
-        stack.ForEach(wear => ZNetScene.instance.Destroy(wear.gameObject));
-        string answer = $"{standing} of {count} stand";
-        ModLog.Verbose($"PiecesTestHooks.Stack({prefab}): {answer}");
+        string answer = $"built {count}";
+        ModLog.Verbose($"PiecesTestHooks.Tower({prefab}): {answer} at {spot}");
         return answer;
+    }
+
+    /// How many copies of a piece stand around the player.
+    [TestHook("KyColoredCrystal.pieces.standing")]
+    private static int Standing(string prefab)
+    {
+        int standing = Object.FindObjectsByType<WearNTear>(FindObjectsSortMode.None)
+            .Count(wear => wear.name == $"{prefab}(Clone)");
+        ModLog.Verbose($"PiecesTestHooks.Standing({prefab}): returns {standing}");
+        return standing;
     }
 
     /// "N shown, M hidden": how many arch fillers the hammer's build menu offers (Enable Arch Fillers).

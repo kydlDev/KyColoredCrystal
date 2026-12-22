@@ -4,6 +4,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using KyColoredCrystal.Core;
 
 namespace KyColoredCrystal.Features.Pieces.Domain;
@@ -75,6 +76,26 @@ internal static class ArchFillerRules
         }
 
         return high - low;
+    }
+
+    /// Expected outcome: the middle of the filled opening (x, y), half way between its outermost points.
+    internal static (float X, float Y) CentreOf(ArchSpec spec)
+    {
+        var xs = new List<float>();
+        var ys = new List<float>();
+        for (int i = 0; i + 1 < spec.Outline.Length; i += Pair)
+        {
+            xs.Add(spec.Outline[i]);
+            ys.Add(spec.Outline[i + 1]);
+        }
+
+        (float X, float Y) centre = ((xs.Min() + xs.Max()) / Pair, (ys.Min() + ys.Max()) / Pair);
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"ArchFillerRules.CentreOf({spec.Id}): returns {centre}");
+        }
+
+        return centre;
     }
 
     /// Expected outcome: the fillers of the vanilla arch pieces measured so far.

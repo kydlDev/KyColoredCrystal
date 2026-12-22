@@ -22,6 +22,7 @@ namespace KyColoredCrystal.Features.Pieces.Infrastructure;
 internal sealed class PiecesFeature : IFeature
 {
     internal const string FeatureId = "pieces";
+    private const float Half = 0.5f;
     private static readonly List<GameObject> Walls = new();
     private static readonly List<GameObject> Arches = new();
     private static bool _registered;
@@ -87,7 +88,8 @@ internal sealed class PiecesFeature : IFeature
                 }
 
                 Walls.Add(prefab);
-                CrystalStrength.Mark(prefab, SupportRules.VerticalLoss(variant.Size));
+                CrystalStrength.Mark(prefab, SupportRules.VerticalLoss(variant.Size),
+                    Vector3.up * (variant.Size * Half));
                 KyResult result = KyItems.Contribute(CrystalPieceBuilder.Contribution(prefab, variant));
                 if (result.Accepted)
                 {
@@ -106,7 +108,7 @@ internal sealed class PiecesFeature : IFeature
             if (vanilla != null)
             {
                 Walls.Add(vanilla);
-                CrystalStrength.Mark(vanilla, SupportRules.VerticalLoss(1f));
+                CrystalStrength.Mark(vanilla, SupportRules.VerticalLoss(1f), Vector3.up * Half);
             }
 
             ApplySupport();
@@ -143,7 +145,9 @@ internal sealed class PiecesFeature : IFeature
 
                 Walls.Add(prefab);
                 Arches.Add(prefab);
-                CrystalStrength.Mark(prefab, SupportRules.VerticalLoss(ArchFillerRules.HeightOf(spec)));
+                (float x, float y) = ArchFillerRules.CentreOf(spec);
+                CrystalStrength.Mark(prefab, SupportRules.VerticalLoss(ArchFillerRules.HeightOf(spec)),
+                    new Vector3(x, y, 0f));
                 KyResult result = KyItems.Contribute(ArchFillerBuilder.Contribution(prefab, spec, thickness));
                 accepted += result.Accepted ? 1 : 0;
                 if (!result.Accepted)
