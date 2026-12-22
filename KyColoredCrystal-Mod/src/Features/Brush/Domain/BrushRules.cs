@@ -24,7 +24,7 @@ internal static class BrushRules
     internal const int LeatherScrapsCount = 2;
     internal const int WoodCount = 2;
     internal const string RecipeSection = "Admin - KY Brush recipe";
-    internal const string PaintHint = "Paint the piece you look at";
+    internal const string PaintHint = "Paint with your brush colour (choose it in the F6 menu)";
     internal const string CopyHint = "Copy the colour of the piece you look at";
     internal const string SetHint = "Switch between painting and set copy";
     internal const string LockedText = "kycoloredcrystal_brush_locked";
@@ -109,6 +109,20 @@ internal static class BrushRules
         }
 
         return kept;
+    }
+
+    /// Expected outcome: true when this click opens the Brush tab instead of painting: the first click on a crystal
+    /// piece the player may paint, while the setting is on.
+    internal static bool ClickOpensTab(bool wanted, bool openedBefore, bool paintable)
+    {
+        bool opens = wanted && !openedBefore && paintable;
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"BrushRules.ClickOpensTab(wanted={wanted}, openedBefore={openedBefore}, " +
+                            $"paintable={paintable}): returns {opens}");
+        }
+
+        return opens;
     }
 
     /// Expected outcome: true when this player may paint: the server allows players to, or the player is an admin.

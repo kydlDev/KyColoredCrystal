@@ -3,10 +3,14 @@
 
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
+using HarmonyLib;
 using KyColoredCrystal.Features.Pieces.Domain;
+using KyColoredCrystal.Features.Pieces.Infrastructure;
 using KydlCore.Common;
 using KydlCore.Features.Items.Contracts;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 namespace KyColoredCrystal.Testing.TestHooks;
 
@@ -16,6 +20,10 @@ namespace KyColoredCrystal.Testing.TestHooks;
 /// </summary>
 internal static class PiecesTestHooks
 {
+    private const float StackAhead = 6f;
+    private const float StackSink = 0.1f;
+    private const int StackRounds = 100;
+
     private const int BoxCorners = 8;
 
     /// "walls N of M, in hammer H": how many own walls the game knows, and how many the hammer lists.
@@ -79,6 +87,83 @@ internal static class PiecesTestHooks
 
         string answer = $"icons {own} of {all.Count}";
         ModLog.Verbose($"PiecesTestHooks.Icons: {answer}, returns (line 60)");
+        return answer;
+    }
+
+    /// Builds a piece in front of the player like the hammer does, breaks it and counts what falls out: "stored
+    /// Crystal:8, dropped 8". paid = building costs materials, freeLater = free building is on when it breaks.
+    [TestHook("KyColoredCrystal.pieces.refund")]
+    private static string Refund(string prefab, bool paid, bool freeLater)
+    {
+        Player player = Player.m_localPlayer;
+        FieldInfo noCost = AccessTools.Field(typeof(Player), "m_noPlacementCost");
+        bool before = player.NoCostCheat();
+        Vector3 spot = player.transform.position + player.transform.forward * StackAhead + Vector3.up;
+        noCost.SetValue(player, !paid);
+        player.PlacePiece(Prefab(prefab).GetComponent<Piece>(), spot, Quaternion.identity, false);
+        Piece built = Object.FindObjectsByType<Piece>(FindObjectsSortMode.None).First(piece =>
+            piece.name.StartsWith(prefab) && Vector3.Distance(piece.transform.position, spot) < 0.1f);
+        string stored = built.GetComponent<ZNetView>().GetZDO().GetString(PaidCost.Key);
+        noCost.SetValue(player, freeLater);
+        SetFreeKey(freeLater);
+        built.DropResources();
+        SetFreeKey(false);
+        noCost.SetValue(player, before);
+        var fallen = Object.FindObjectsByType<ItemDrop>(FindObjectsSortMode.None)
+            .Where(item => Vector3.Distance(item.transform.position, spot) < StackAhead / 2f).ToList();
+        int dropped = fallen.Sum(item => item.m_itemData.m_stack);
+        fallen.ForEach(item => ZNetScene.instance.Destroy(item.gameObject));
+        ZNetScene.instance.Destroy(built.gameObject);
+        string answer = $"stored {stored}, dropped {dropped}";
+        ModLog.Verbose($"PiecesTestHooks.Refund({prefab}, paid={paid}, freeLater={freeLater}): {answer}");
+        return answer;
+    }
+
+    private static void SetFreeKey(bool on)
+    {
+        if (on)
+        {
+            ZoneSystem.instance.SetGlobalKey(GlobalKeys.NoBuildCost);
+        }
+        else
+        {
+            ZoneSystem.instance.RemoveGlobalKey(GlobalKeys.NoBuildCost);
+        }
+
+        ModLog.Verbose($"PiecesTestHooks.SetFreeKey: {on}");
+    }
+
+    /// "N of M stand": stacks copies of a piece on the ground at the player and lets the game work out their support.
+    [TestHook("KyColoredCrystal.pieces.stack")]
+    private static string Stack(string prefab, int count, float height)
+    {
+        Vector3 spot = Player.m_localPlayer.transform.position + Player.m_localPlayer.transform.forward * StackAhead;
+        ZoneSystem.instance.GetGroundHeight(spot, out float ground);
+        GameObject source = Prefab(prefab);
+        var stack = new List<WearNTear>();
+        for (int i = 0; i < count; i++)
+        {
+            Vector3 place = new(spot.x, ground - StackSink + i * height, spot.z);
+            stack.Add(Object.Instantiate(source, place, Quaternion.identity).GetComponent<WearNTear>());
+        }
+
+        Physics.SyncTransforms();
+        MethodInfo update = AccessTools.Method(typeof(WearNTear), "UpdateSupport");
+        MethodInfo have = AccessTools.Method(typeof(WearNTear), "HaveSupport");
+        FieldInfo support = AccessTools.Field(typeof(WearNTear), "m_support");
+        float before = -1f;
+        float sum = 0f;
+        for (int round = 0; round < StackRounds && !Mathf.Approximately(before, sum); round++)
+        {
+            before = sum;
+            stack.ForEach(wear => update.Invoke(wear, null));
+            sum = stack.Sum(wear => (float)support.GetValue(wear)); // settled when a round changes nothing
+        }
+
+        int standing = stack.TakeWhile(wear => (bool)have.Invoke(wear, null)).Count();
+        stack.ForEach(wear => ZNetScene.instance.Destroy(wear.gameObject));
+        string answer = $"{standing} of {count} stand";
+        ModLog.Verbose($"PiecesTestHooks.Stack({prefab}): {answer}");
         return answer;
     }
 

@@ -26,10 +26,24 @@ internal static class UiText
         { "kycoloredcrystal_tab_brush_tint_strength", "Tint strength" },
         { "kycoloredcrystal_tab_brush_preview", "Preview" },
         { "kycoloredcrystal_tab_brush_save", "Save" },
+        { "kycoloredcrystal_tab_brush_save_paint", "Save and paint this piece" },
+        { "kycoloredcrystal_tab_brush_how", "How the brush works" },
+        { "kycoloredcrystal_tab_brush_how_choose", "1. Choose the design of your brush here and press Save." },
+        {
+            "kycoloredcrystal_tab_brush_how_paint",
+            "2. Close this menu and left-click crystal pieces: each one you click gets this design."
+        },
+        {
+            "kycoloredcrystal_tab_brush_how_copy",
+            "3. For another design, open this tab again (F6), or copy the design of a piece with the copy colour key."
+        },
         { "kycoloredcrystal_brush_saved", "Brush settings saved" },
         { "kycoloredcrystal_piece_wall", "Crystal wall" },
         { "kycoloredcrystal_piece_arch", "Crystal filler for" },
-        { "kycoloredcrystal_brush_description", "Paints crystal pieces. Attack paints the piece you look at." },
+        {
+            "kycoloredcrystal_brush_description", "Paints crystal pieces. Choose the design in the F6 menu, then " +
+                                                  "left-click every piece that should get it."
+        },
         { "kycoloredcrystal_brush_nothing_to_preview", "Look at a crystal piece, then press Preview" },
         { "kycoloredcrystal_brush_copied", "Brush colour copied: " },
         { "kycoloredcrystal_set_on", "Set copy on" },

@@ -42,6 +42,7 @@ internal static class BrushPageModel
             TintStrength = draft.TintStrength,
             Opacity = draft.Opacity,
             Reflection = draft.Reflection,
+            HasTarget = BrushPicker.Target != null,
             ShowOpacity = ModSettings.EnableOpacity.Value,
             ShowReflection = ModSettings.EnableReflection.Value,
             OnHex = hex => draft.Hex = hex,
@@ -80,6 +81,10 @@ internal static class BrushPageModel
         if (valid)
         {
             BrushActions.Tell(Loc.T("kycoloredcrystal_brush_saved"));
+            if (BrushPicker.Target != null)
+            {
+                BrushActions.Paint(BrushPicker.Target);
+            }
         }
 
         if (RuleLog.IsOn())
@@ -101,7 +106,7 @@ internal static class BrushPageModel
         bool shown = false;
         if (brush.IsSuccess)
         {
-            Piece piece = BrushActions.LookedAt();
+            Piece piece = BrushPicker.Target != null ? BrushPicker.Target : BrushActions.LookedAt();
             CrystalLook own = BrushActions.OwnLook(piece != null ? piece.GetComponent<ZNetView>() : null);
             BrushMode mode = ModSettings.BrushPaintMode.Value;
             float strength = ModSettings.BrushTint.Value;
@@ -111,7 +116,7 @@ internal static class BrushPageModel
                 strength = draft.TintStrength;
             }
 
-            shown = BrushPreview.Show(BrushRules.Keep(BrushRules.Mix(own, brush.Value, mode, strength), own,
+            shown = BrushPreview.Show(piece, BrushRules.Keep(BrushRules.Mix(own, brush.Value, mode, strength), own,
                 ModSettings.EnableOpacity.Value, ModSettings.EnableReflection.Value));
         }
 

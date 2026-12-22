@@ -18,6 +18,10 @@ internal sealed class BrushPage
     internal float TintStrength { get; set; }
     internal float Opacity { get; set; }
     internal float Reflection { get; set; }
+
+    /// The tab was opened by clicking a piece: Save paints that piece too.
+    internal bool HasTarget { get; set; }
+
     internal bool ShowOpacity { get; set; } = true;
     internal bool ShowReflection { get; set; } = true;
     internal Action<string> OnHex { get; set; } = _ => { };

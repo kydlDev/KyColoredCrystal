@@ -23,10 +23,9 @@ internal static class BrushPreview
     private static Coroutine _revert;
 
     /// Expected outcome: true when a piece in view showed the look (false: nothing in view or not a crystal piece).
-    internal static bool Show(CrystalLook look)
+    internal static bool Show(Piece piece, CrystalLook look)
     {
         Restore();
-        Piece piece = BrushActions.LookedAt();
         bool shown = piece != null && CrystalLookRules.AppliesTo(piece.name) &&
                      LookRenderers.Apply(piece.gameObject, look) > 0;
         if (shown)

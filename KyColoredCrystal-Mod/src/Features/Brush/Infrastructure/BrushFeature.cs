@@ -11,6 +11,7 @@ using KyColoredCrystal.Presentation.Hub.Registration;
 using KyColoredCrystal.Presentation.Hub.ViewModels;
 using KydlCore.Common;
 using KydlCore.Core;
+using KydlCore.Features.Hub.Contracts;
 using KydlCore.Features.Items.Contracts;
 using UnityEngine;
 
@@ -28,6 +29,9 @@ internal sealed class BrushFeature : IFeature
     private const float StrokeSeconds = 0.4f;
     private static bool _registered;
     private static float _lastStroke = float.NegativeInfinity;
+
+    // the game starts a queued attack again shortly after a click: only a new press or a held button is a stroke
+    private static bool _pressed;
 
     /// True while the feature runs; the Harmony patches read it before anything else (rule 38: no work when off).
     internal static bool Active { get; private set; }
@@ -71,12 +75,14 @@ internal sealed class BrushFeature : IFeature
         bool allow = true;
         if (Active && humanoid != null && humanoid == Player.m_localPlayer && BrushActions.Holds(humanoid))
         {
-            if (BrushRules.StrokeDue(Time.time, _lastStroke, StrokeSeconds))
+            bool asked = _pressed || ZInput.GetButton("Attack") || ZInput.GetButton("JoyAttack");
+            if (asked && !KyHub.IsOpen && BrushRules.StrokeDue(Time.time, _lastStroke, StrokeSeconds))
             {
+                _pressed = false;
                 _lastStroke = Time.time;
                 if (!SetFeature.Active || !SetMode.Attack(Player.m_localPlayer))
                 {
-                    BrushActions.Paint(BrushActions.LookedAt());
+                    PaintOrPick(BrushActions.LookedAt());
                 }
             }
 
@@ -91,13 +97,34 @@ internal sealed class BrushFeature : IFeature
         return allow;
     }
 
+    private static void PaintOrPick(Piece piece)
+    {
+        bool picked = BrushPicker.Click(piece);
+        if (!picked)
+        {
+            BrushActions.Paint(piece);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"BrushFeature.PaintOrPick: tab opened={picked}");
+        }
+    }
+
     /// Called every frame of the local player. Cheap checks first: nothing happens unless the copy key went down.
     internal static void OnPlayerUpdate(Player player)
     {
         bool copied = false;
+        _pressed = _pressed || ZInput.GetButtonDown("Attack") || ZInput.GetButtonDown("JoyAttack");
         if (Active && player == Player.m_localPlayer && SetFeature.Active)
         {
             SetMode.Update(player);
+        }
+
+        if (Active && player == Player.m_localPlayer && !BrushActions.Holds(player))
+        {
+            _pressed = false;
+            BrushPicker.PutAway();
         }
 
         if (Active && player == Player.m_localPlayer && ModSettings.CopyColorKey.Pressed() &&

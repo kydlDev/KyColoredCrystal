@@ -20,6 +20,10 @@ internal static class BrushTabView
     internal static VisualElement Build(Func<string, string> text, BrushPage page)
     {
         var c = new VisualElement();
+        c.Add(UiControls.Heading(text("kycoloredcrystal_tab_brush_how")));
+        c.Add(UiControls.Note(text("kycoloredcrystal_tab_brush_how_choose")));
+        c.Add(UiControls.Note(text("kycoloredcrystal_tab_brush_how_paint")));
+        c.Add(UiControls.Note(text("kycoloredcrystal_tab_brush_how_copy")));
         c.Add(UiControls.Heading(text("kycoloredcrystal_tab_brush_colour")));
         ColourWheel wheel = null;
         UiColorPicker picker = null;
@@ -78,9 +82,12 @@ internal static class BrushTabView
 
     private static VisualElement Buttons(Func<string, string> text, BrushPage page, string section)
     {
+        string save = page.HasTarget
+            ? "kycoloredcrystal_tab_brush_save_paint"
+            : "kycoloredcrystal_tab_brush_save";
         VisualElement line = UiControls.Line(
             UiControls.Button(text("kycoloredcrystal_tab_brush_preview"), () => page.OnPreview(section)),
-            UiControls.Button(text("kycoloredcrystal_tab_brush_save"), () => page.OnSave(section), true));
+            UiControls.Button(text(save), () => page.OnSave(section), true));
         line.style.marginTop = ButtonGap;
         line.style.marginBottom = ButtonGap;
         return line;

@@ -1,0 +1,25 @@
+{
+  "name": "refund",
+  "description": "A broken crystal piece returns what was paid when it was built, whatever building costs later; the admin switch makes the mod's pieces free",
+  "timeout": 90,
+  "steps": [
+    { "do": "hook", "name": "KyColoredCrystal.arena", "contains": "arena at", "label": "start on the arena spot" },
+    { "do": "hook", "name": "KyColoredCrystal.pieces.refund", "args": { "prefab": "KY_crystal_wall_2x2", "paid": true, "freeLater": false }, "expect": "stored Crystal:8, dropped 8", "label": "paid, broken normally" },
+    { "do": "hook", "name": "KyColoredCrystal.pieces.refund", "args": { "prefab": "KY_crystal_wall_2x2", "paid": true, "freeLater": true }, "expect": "stored Crystal:8, dropped 8", "label": "paid, broken while building is free" },
+    { "do": "hook", "name": "KyColoredCrystal.pieces.refund", "args": { "prefab": "KY_crystal_wall_2x2", "paid": false, "freeLater": false }, "expect": "stored free, dropped 0", "label": "built for free, broken later" },
+    { "do": "hook", "name": "KyColoredCrystal.pieces.refund", "args": { "prefab": "crystal_wall_1x1", "paid": true, "freeLater": true }, "expect": "stored Crystal:2, dropped 2", "label": "the game's own crystal wall" },
+    { "do": "setConfig", "values": { "Admin/Free crafting for everybody": "true" } },
+    { "do": "wait", "seconds": 1 },
+    { "do": "hook", "name": "KyColoredCrystal.pieces.refund", "args": { "prefab": "KY_crystal_wall_2x2", "paid": true, "freeLater": false }, "expect": "stored free, dropped 0", "label": "free crafting on: costs and returns nothing" },
+    { "do": "setConfig", "values": { "Admin/Free crafting for everybody": "false" } },
+    { "do": "wait", "seconds": 1 },
+    { "do": "hook", "name": "KyColoredCrystal.pieces.refund", "args": { "prefab": "KY_crystal_wall_2x2", "paid": true, "freeLater": false }, "expect": "stored Crystal:8, dropped 8", "label": "off again: the cost is back" },
+    { "do": "cleanArena" }
+  ],
+  "asserts": [
+    { "check": "noErrors", "source": "Unity Log" },
+    { "check": "hook", "name": "kc.errorsThisTest", "expect": "errors 0" },
+    { "check": "noErrors", "source": "KyColoredCrystal" },
+    { "check": "noErrors", "source": "KydlCore" }
+  ]
+}

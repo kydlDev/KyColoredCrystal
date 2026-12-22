@@ -1,0 +1,25 @@
+{
+  "name": "stack-height",
+  "description": "With support on every crystal wall size and thickness can be stacked 16 m high, and not one piece more",
+  "timeout": 120,
+  "steps": [
+    { "do": "hook", "name": "KyColoredCrystal.arena", "contains": "arena at", "label": "start on the arena spot" },
+    { "do": "hook", "name": "KyColoredCrystal.sets.hoe", "contains": "levelled" },
+    { "do": "wait", "seconds": 3 },
+    { "do": "hook", "name": "KyColoredCrystal.pieces.stack", "args": { "prefab": "crystal_wall_1x1", "count": 18, "height": 1 }, "expect": "16 of 18 stand", "label": "crystal_wall_1x1: 16 high" },
+    { "do": "hook", "name": "KyColoredCrystal.pieces.stack", "args": { "prefab": "KY_crystal_wall_1x1_t25", "count": 18, "height": 1 }, "expect": "16 of 18 stand", "label": "KY_crystal_wall_1x1_t25: 16 high" },
+    { "do": "hook", "name": "KyColoredCrystal.pieces.stack", "args": { "prefab": "KY_crystal_wall_4x4", "count": 6, "height": 4 }, "expect": "4 of 6 stand", "label": "KY_crystal_wall_4x4: 4 high" },
+    { "do": "hook", "name": "KyColoredCrystal.pieces.stack", "args": { "prefab": "KY_crystal_wall_4x4_t25", "count": 6, "height": 4 }, "expect": "4 of 6 stand", "label": "KY_crystal_wall_4x4_t25: 4 high" },
+    { "do": "hook", "name": "KyColoredCrystal.pieces.stack", "args": { "prefab": "KY_crystal_wall_3x3", "count": 8, "height": 3 }, "expect": "6 of 8 stand", "label": "KY_crystal_wall_3x3: 6 high" },
+    { "do": "hook", "name": "KyColoredCrystal.pieces.stack", "args": { "prefab": "KY_crystal_wall_2x2_t50", "count": 10, "height": 2 }, "expect": "8 of 10 stand", "label": "KY_crystal_wall_2x2_t50: 8 high" },
+    { "do": "hook", "name": "KyColoredCrystal.pieces.stack", "args": { "prefab": "KY_crystal_wall_0_5x0_5", "count": 34, "height": 0.5 }, "expect": "32 of 34 stand", "label": "KY_crystal_wall_0_5x0_5: 32 high" },
+    { "do": "hook", "name": "KyColoredCrystal.pieces.stack", "args": { "prefab": "KY_crystal_wall_0_25x0_25_t25", "count": 66, "height": 0.25 }, "expect": "64 of 66 stand", "label": "KY_crystal_wall_0_25x0_25_t25: 64 high" },
+    { "do": "cleanArena" }
+  ],
+  "asserts": [
+    { "check": "noErrors", "source": "Unity Log" },
+    { "check": "hook", "name": "kc.errorsThisTest", "expect": "errors 0" },
+    { "check": "noErrors", "source": "KyColoredCrystal" },
+    { "check": "noErrors", "source": "KydlCore" }
+  ]
+}

@@ -71,6 +71,7 @@ internal static class ModSettings
     internal static ConfigEntry<float> BrushReflection { get; private set; }
     internal static ConfigEntry<BrushMode> BrushPaintMode { get; private set; }
     internal static ConfigEntry<float> BrushTint { get; private set; }
+    internal static ConfigEntry<bool> BrushOpensTab { get; private set; }
     internal static KyKey CopyColorKey { get; private set; }
 
     internal static KyKey SetModeKey { get; private set; }
@@ -98,6 +99,9 @@ internal static class ModSettings
 
     // [Admin]: the server's say over who may paint (admin-only entry, decided by the server)
     internal static ConfigEntry<bool> AllowPlayerPaint { get; private set; }
+
+    // [Admin]: the mod's own pieces cost nothing for everybody
+    internal static ConfigEntry<bool> FreeCrafting { get; private set; }
 
     /// On: crystal walls carry weight like stone_wall_4x2 (R8). Off: vanilla, no support.
     internal static ConfigEntry<bool> CrystalSupport { get; private set; }
@@ -185,7 +189,8 @@ internal static class ModSettings
         BindSwitches(c);
         CrystalSupport = c.Bind("General", "Crystal walls bear weight", true,
             new ConfigDescription(
-                "Crystal walls (the vanilla one and this mod's own) hold up a building like stone walls do. Off: " +
+                "Crystal walls (the vanilla one and this mod's own) hold up a building like stone walls do and can " +
+                "be stacked 16 m high. Off: " +
                 "they " +
                 "carry nothing, as in vanilla. Pieces already placed change after the world is reloaded. Decided by " +
                 "the server.", null, new KyAttributes { IsAdminOnly = true }));
@@ -195,6 +200,11 @@ internal static class ModSettings
                 "On a server: when off, only admins can change the design (colour, opacity, reflection) of built " +
                 "pieces with the KY Brush. Players still see every design. Decided by the server.", null,
                 new KyAttributes { IsAdminOnly = true }));
+        FreeCrafting = c.Bind("Admin", "Free crafting for everybody", false,
+            new ConfigDescription(
+                "The pieces of this mod (crystal walls and arch fillers) cost no materials for any player. The " +
+                "workbench is still needed. A piece built for free returns nothing when it breaks. Decided by the " +
+                "server.", null, new KyAttributes { IsAdminOnly = true }));
         DebugLog = c.Bind("DebugLog", "Enable", false,
             "Writes detailed lines about everything the mod does to the BepInEx log (for bug reports). Leave off " +
             "while playing normally.");
@@ -247,7 +257,8 @@ internal static class ModSettings
                 "the vanilla " +
                 "colour.", null, onBrushTab));
         BrushOpacity = c.Bind("Brush", "Opacity", VanillaOpacity,
-            new ConfigDescription("How solid the painted glass is: 0 is invisible, 1 is fully solid. Vanilla is 0.38.",
+            new ConfigDescription("How solid the painted glass is: 0 is invisible, 1 is solid (not see-through at " +
+                                  "all). Vanilla is 0.38.",
                 new AcceptableValueRange<float>(0f, 1f), onBrushTab));
         BrushReflection = c.Bind("Brush", "Reflection", VanillaReflection,
             new ConfigDescription("How shiny the painted glass is: 0 is dull, 1 is a mirror. Vanilla is 0.9.",
@@ -260,6 +271,10 @@ internal static class ModSettings
             new ConfigDescription("How far one tint stroke moves the piece towards the brush colour: 0 changes " +
                                   "nothing, 1 replaces it. Only used in Tint mode.",
                 new AcceptableValueRange<float>(0f, 1f), onBrushTab));
+        BrushOpensTab = c.Bind("Brush", "Open this tab on the first click", true,
+            "The first left click on a crystal piece after you take the brush in hand opens this tab, so you " +
+            "choose the " +
+            "colour first. The next clicks paint. Off: every click paints.");
         CopyColorKey = KyKey.Bind(c, "Controls", "Brush copy colour key", new KeyboardShortcut(KeyCode.V),
                 "Copies the look of the crystal piece you look at into the brush settings (hold the brush)")
             .Context("brush");
@@ -277,7 +292,7 @@ internal static class ModSettings
             "Set copy: copies go side by side or on top of each other");
         object[] entries =
         {
-            BrushColor, BrushOpacity, BrushReflection, CopyColorKey, BrushPaintMode, BrushTint,
+            BrushColor, BrushOpacity, BrushReflection, CopyColorKey, BrushPaintMode, BrushTint, BrushOpensTab,
             SetModeKey, SetConnectedKey, SetCarryKey, SetTurnLeftKey, SetTurnRightKey, SetMoreKey, SetFewerKey,
             SetDirectionKey
         };

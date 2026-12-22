@@ -34,6 +34,17 @@ internal static class BrushTestHooks
         return count;
     }
 
+    /// The crystal materials the piece shows near and far, e.g. "crystal_window_lod" when both are the solid one.
+    [TestHook("KyColoredCrystal.look.materials")]
+    private static string Materials(GameObject piece)
+    {
+        string answer = string.Join(", ", piece.GetComponentsInChildren<Renderer>(true)
+            .Select(r => r.sharedMaterial != null ? r.sharedMaterial.name : "none")
+            .Where(name => name.StartsWith("crystal_window")).Distinct());
+        ModLog.Verbose($"BrushTestHooks.Materials: {answer}");
+        return answer;
+    }
+
     /// Does the brush item have its own icon (drawn in Unity, named ky_brush_icon), not the Club's?
     [TestHook("KyColoredCrystal.brush.ownIcon")]
     private static bool OwnIcon()

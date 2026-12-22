@@ -21,7 +21,8 @@ namespace KyColoredCrystal.Presentation.Hub.Registration;
 internal static class HubTabs
 {
     internal const string SettingsId = "settings", BrushId = "brush";
-    private const string BrushGroup = "Brush", AdminGroup = "Admin";
+    internal const string BrushGroup = "Brush";
+    private const string AdminGroup = "Admin";
 
     private const int SettingsOrder = 100;
 
