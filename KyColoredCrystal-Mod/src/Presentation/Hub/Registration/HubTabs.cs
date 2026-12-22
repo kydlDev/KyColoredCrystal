@@ -45,11 +45,12 @@ internal static class HubTabs
     }
 
     /// The brush feature's page (its Start): the colour wheel, tint and glass sit at the top of the "Brush" category
-    /// tab of the settings, so there is one Brush tab. Expected outcome: the page is registered.
+    /// tab of the settings and draw all its settings, so there is one Brush tab. Expected outcome: the page is
+    /// registered.
     internal static bool AddBrushTab(Func<BrushPage> page)
     {
         HasBrushPage = KyHub.SetGroupPanel(Plugin.ModGuid, BrushGroup,
-            () => BrushTabView.Build(k => Loc.T(k), page()), null, true);
+            () => BrushTabView.Build(k => Loc.T(k), page()), section => section == BrushGroup, true);
         ModLog.Verbose("HubTabs: brush page " + (HasBrushPage ? "registered" : "FAILED"));
         return HasBrushPage;
     }

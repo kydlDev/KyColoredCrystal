@@ -13,6 +13,7 @@ internal static class SetRules
     internal const int MaxCopies = 10;
     internal const float SnapRange = 0.5f;
     internal const float TurnStep = 22.5f;
+    private const float FullTurn = 360f;
 
     /// Adds the piece, or takes it out when it is already selected. Expected outcome: true when the selection changed
     /// (false only when it is full).
@@ -49,10 +50,10 @@ internal static class SetRules
     /// Expected outcome: the turn after a step, in 0..360.
     internal static float Turned(float degrees, int steps)
     {
-        float turned = (degrees + steps * TurnStep) % 360f;
+        float turned = (degrees + steps * TurnStep) % FullTurn;
         if (turned < 0f)
         {
-            turned += 360f;
+            turned += FullTurn;
         }
 
         if (RuleLog.IsOn())
@@ -63,22 +64,18 @@ internal static class SetRules
         return turned;
     }
 
-    /// Expected outcome: the materials for all copies: the amounts of every piece summed per item, times the copies.
-    internal static Dictionary<string, int> Cost(IEnumerable<KeyValuePair<string, int>> perPiece, int copies)
+    /// Adds an amount to the materials of the whole set. Expected outcome: how much of that item is needed by now.
+    internal static int AddCost(IDictionary<string, int> total, string item, int amount)
     {
-        var total = new Dictionary<string, int>();
-        foreach (KeyValuePair<string, int> need in perPiece)
-        {
-            total.TryGetValue(need.Key, out int sum);
-            total[need.Key] = sum + need.Value * copies;
-        }
-
+        total.TryGetValue(item, out int before);
+        int sum = before + amount;
+        total[item] = sum;
         if (RuleLog.IsOn())
         {
-            RuleLog.Verbose($"SetRules.Cost(copies={copies}): returns {total.Count} material(s)");
+            RuleLog.Verbose($"SetRules.AddCost({item}, {amount}): returns {sum}");
         }
 
-        return total;
+        return sum;
     }
 
     /// Expected outcome: the first material the player has too little of, or "" when everything is there.

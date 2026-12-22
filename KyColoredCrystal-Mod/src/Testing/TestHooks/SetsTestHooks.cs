@@ -44,6 +44,10 @@ internal static class SetsTestHooks
         {
             field.SetValue(player, _costWasOff);
         }
+        else
+        {
+            // any other word only reads the state
+        }
 
         string answer = $"free {player.NoCostCheat() || ZoneSystem.instance.GetGlobalKey(GlobalKeys.NoBuildCost)}";
         ModLog.Verbose($"SetsTestHooks.Cost({mode}): {answer}");

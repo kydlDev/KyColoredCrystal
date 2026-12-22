@@ -50,7 +50,11 @@ internal sealed class SetSelection
             }
 
             int from = near.IndexOf(start);
-            foreach (int index in from >= 0 ? SetGeometry.Connected(points, from, SetRules.MaxPieces) : new List<int>())
+            List<int> joined = from >= 0
+                ? SetGeometry.Connected(points.Count, from, SetRules.MaxPieces,
+                    (one, other) => SetGeometry.Touch(points[one], points[other]))
+                : new List<int>();
+            foreach (int index in joined)
             {
                 Piece piece = near[index];
                 if (!_pieces.Contains(piece) && SetRules.Toggle(_pieces, piece))

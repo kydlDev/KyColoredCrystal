@@ -1,3 +1,5 @@
+// SupportRulesTests.cs - every wall size reaches 16 metres.
+
 using KyColoredCrystal.Features.Pieces.Domain;
 
 namespace KyColoredCrystal.Tests.Unit;

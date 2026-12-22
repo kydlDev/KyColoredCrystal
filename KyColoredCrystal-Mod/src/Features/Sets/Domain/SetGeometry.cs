@@ -12,6 +12,8 @@ internal static class SetGeometry
     /// Two snap points closer than this are the same joint.
     internal const float Touching = 0.05f;
 
+    private const float Half = 0.5f;
+
     /// Expected outcome: the point under the middle of the set: middle of x and z, lowest y; (0, 0, 0) when empty.
     internal static SetPoint Anchor(IReadOnlyList<SetPoint> points)
     {
@@ -20,7 +22,7 @@ internal static class SetGeometry
         {
             SetPoint low = Lowest(points);
             SetPoint high = Highest(points);
-            anchor = new SetPoint((low.X + high.X) * 0.5f, low.Y, (low.Z + high.Z) * 0.5f);
+            anchor = new SetPoint((low.X + high.X) * Half, low.Y, (low.Z + high.Z) * Half);
         }
 
         if (RuleLog.IsOn())
@@ -129,8 +131,9 @@ internal static class SetGeometry
         return shift;
     }
 
-    /// Expected outcome: the pieces joined to the start one through touching snap points, at most max.
-    internal static List<int> Connected(IReadOnlyList<IReadOnlyList<SetPoint>> pieces, int start, int max)
+    /// Expected outcome: the numbers (0 to count - 1) of the pieces joined to the start one, at most max. "joined" says
+    /// whether two pieces touch.
+    internal static List<int> Connected(int count, int start, int max, Func<int, int, bool> joined)
     {
         var found = new List<int>();
         var seen = new HashSet<int> { start };
@@ -140,9 +143,9 @@ internal static class SetGeometry
         {
             int current = queue.Dequeue();
             found.Add(current);
-            for (int other = 0; other < pieces.Count; other++)
+            for (int other = 0; other < count; other++)
             {
-                if (!seen.Contains(other) && Touch(pieces[current], pieces[other]))
+                if (!seen.Contains(other) && joined(current, other))
                 {
                     seen.Add(other);
                     queue.Enqueue(other);
@@ -158,7 +161,8 @@ internal static class SetGeometry
         return found;
     }
 
-    private static bool Touch(IReadOnlyList<SetPoint> first, IReadOnlyList<SetPoint> second)
+    /// Expected outcome: true when a snap point of one piece lies on a snap point of the other.
+    internal static bool Touch(IReadOnlyList<SetPoint> first, IReadOnlyList<SetPoint> second)
     {
         bool touch = false;
         for (int i = 0; i < first.Count && !touch; i++)

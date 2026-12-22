@@ -223,7 +223,7 @@ internal static class ModSettings
         return EnableMod != null && DebugLog != null;
     }
 
-    /// Expected outcome: the five functionality switches are bound (returns that check).
+    /// Expected outcome: the functionality switches are bound (returns that check).
     private static bool BindSwitches(ConfigFile c)
     {
         EnableArchFillers = Switch(c, "Enable Arch Fillers",
@@ -238,8 +238,11 @@ internal static class ModSettings
             "The KY Brush changes how solid the glass is. Off: a stroke keeps the piece's own opacity.");
         EnableReflection = Switch(c, "Enable Reflection Adjustments",
             "The KY Brush changes how shiny the glass is. Off: a stroke keeps the piece's own reflection.");
-        bool bound = EnableArchFillers != null && EnableCopyPaste != null && EnableTextures != null &&
-                     EnableGlow != null && EnableOpacity != null && EnableReflection != null;
+        ConfigEntry<bool>[] switches =
+        {
+            EnableArchFillers, EnableCopyPaste, EnableTextures, EnableGlow, EnableOpacity, EnableReflection
+        };
+        bool bound = Array.TrueForAll(switches, entry => entry != null);
         ModLog.Verbose($"ModSettings.BindSwitches: returns {bound}");
         return bound;
     }
@@ -251,39 +254,36 @@ internal static class ModSettings
         return entry;
     }
 
-    /// Expected outcome: the four [Brush] entries are bound (returns that check).
+    /// Expected outcome: the [Brush] entries and the keys are bound (returns that check).
     private static bool BindBrush(ConfigFile c)
     {
-        // The brush values are edited on the Brush tab of the hub (one tab, user 2026-12-21), so the generic settings
-        // page hides them (Browsable = false).
-        var onBrushTab = new KyAttributes { Browsable = false };
+        // The Brush tab of the F6 hub draws every one of these (BrushTabView), named as in the file.
         BrushColor = c.Bind("Brush", "Colour", "#FFFFFF",
             new ConfigDescription(
                 "The colour the KY Brush paints, as a HEX value #RRGGBB (for example #FF0000 is red). White keeps " +
                 "the vanilla " +
-                "colour.", null, onBrushTab));
+                "colour."));
         BrushOpacity = c.Bind("Brush", "Opacity", VanillaOpacity,
             new ConfigDescription("How solid the painted glass is: 0 is invisible, 1 is solid (not see-through at " +
                                   "all). Vanilla is 0.38.",
-                new AcceptableValueRange<float>(0f, 1f), onBrushTab));
+                new AcceptableValueRange<float>(0f, 1f)));
         BrushReflection = c.Bind("Brush", "Reflection", VanillaReflection,
             new ConfigDescription("How shiny the painted glass is: 0 is dull, 1 is a mirror. Vanilla is 0.9.",
-                new AcceptableValueRange<float>(0f, 1f), onBrushTab));
+                new AcceptableValueRange<float>(0f, 1f)));
         BrushPaintMode = c.Bind("Brush", "Paint Mode", BrushMode.Replace,
             new ConfigDescription(
                 "Replace: the piece gets the brush colour. Tint: the original glass is coloured, as strong as set by " +
-                "Tint Strength; painting again changes nothing.", null, onBrushTab));
+                "Tint Strength; painting again changes nothing."));
         BrushTint = c.Bind("Brush", "Tint Strength", DefaultTint,
             new ConfigDescription("How strong Tint colours the original glass: 0 is untouched, 1 is the full " +
                                   "brush colour. Only used in Tint mode.",
-                new AcceptableValueRange<float>(0f, 1f), onBrushTab));
+                new AcceptableValueRange<float>(0f, 1f)));
         BrushTexture = c.Bind("Brush", "Texture", CrystalPattern.None,
             new ConfigDescription("The texture the KY Brush puts on crystal. Bubbles and Stars move. It is light " +
                                   "on dark " +
-                                  "crystal and dark on bright crystal.", null, onBrushTab));
+                                  "crystal and dark on bright crystal."));
         BrushGlow = c.Bind("Brush", "Glow", false,
-            new ConfigDescription("Painted crystal glows a little in its own colour. It lights up nothing around it.",
-                null, onBrushTab));
+            new ConfigDescription("Painted crystal glows a little in its own colour. It lights up nothing around it."));
         CopyColorKey = KyKey.Bind(c, "Controls", "Brush copy colour key", new KeyboardShortcut(KeyCode.V),
                 "Copies the look of the crystal piece you look at into the brush settings (hold the brush)")
             .Context("brush");

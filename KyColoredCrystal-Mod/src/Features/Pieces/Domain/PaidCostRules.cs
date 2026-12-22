@@ -20,7 +20,7 @@ internal static class PaidCostRules
     private const int Fields = 2;
 
     /// Expected outcome: "Crystal:8" for what was paid, "free" when nothing was.
-    internal static string Text(bool free, IEnumerable<KeyValuePair<string, int>> cost)
+    internal static string Text(bool free, IReadOnlyDictionary<string, int> cost)
     {
         string paid = free
             ? string.Empty

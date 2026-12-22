@@ -21,24 +21,17 @@ internal static class SetPlacer
     internal static bool Place(Player player, SetGhost ghost)
     {
         var parts = new List<(SetEntry Entry, Transform Part)>(ghost.Parts());
-        var needs = new List<KeyValuePair<string, int>>();
+        var cost = new Dictionary<string, int>();
         bool free = player.NoCostCheat() || ZoneSystem.instance.GetGlobalKey(GlobalKeys.NoBuildCost);
         string refused = "";
         foreach ((SetEntry entry, Transform part) in parts)
         {
             Piece piece = ZNetScene.instance.GetPrefab(entry.Prefab).GetComponent<Piece>();
             refused = refused.Length == 0 ? Refusal(piece, part.position, free) : refused;
-            AddNeeds(piece, needs);
+            AddNeeds(piece, cost);
         }
 
-        Inventory inventory = player.GetInventory();
-        Dictionary<string, int> cost = SetRules.Cost(needs, 1);
-        string missing = free ? "" : SetRules.Missing(cost, name => inventory.CountItems(name));
-        if (refused.Length == 0 && missing.Length > 0)
-        {
-            refused = Loc.T("kycoloredcrystal_set_missing") + Localization.instance.Localize(missing);
-        }
-
+        refused = refused.Length == 0 ? Missing(player, cost, free) : refused;
         bool placed = refused.Length == 0 && parts.Count > 0;
         if (placed)
         {
@@ -47,13 +40,7 @@ internal static class SetPlacer
                 Build(player, entry, part.position, part.rotation);
             }
 
-            if (!free)
-            {
-                foreach (KeyValuePair<string, int> need in cost)
-                {
-                    inventory.RemoveItem(need.Key, need.Value);
-                }
-            }
+            Pay(player, cost, free);
         }
 
         BrushActions.Tell(placed ? Loc.T("kycoloredcrystal_set_placed") + parts.Count : refused);
@@ -97,20 +84,51 @@ internal static class SetPlacer
         return refused;
     }
 
-    private static void AddNeeds(Piece piece, List<KeyValuePair<string, int>> needs)
+    // Expected outcome: the message about the first material the player has too little of, "" when nothing is missing.
+    private static string Missing(Player player, Dictionary<string, int> cost, bool free)
     {
-        foreach (Piece.Requirement requirement in piece.m_resources)
+        Inventory inventory = player.GetInventory();
+        string item = free ? "" : SetRules.Missing(cost, name => inventory.CountItems(name));
+        string refused = item.Length > 0
+            ? Loc.T("kycoloredcrystal_set_missing") + Localization.instance.Localize(item)
+            : "";
+        if (RuleLog.IsOn())
         {
-            if (requirement.m_resItem != null && requirement.m_amount > 0)
+            ModLog.Verbose($"SetPlacer.Missing: free {free}, returns '{refused}'");
+        }
+
+        return refused;
+    }
+
+    private static void Pay(Player player, Dictionary<string, int> cost, bool free)
+    {
+        if (!free)
+        {
+            foreach (KeyValuePair<string, int> need in cost)
             {
-                needs.Add(new KeyValuePair<string, int>(requirement.m_resItem.m_itemData.m_shared.m_name,
-                    requirement.m_amount));
+                player.GetInventory().RemoveItem(need.Key, need.Value);
             }
         }
 
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"SetPlacer.AddNeeds: {piece.name}, {needs.Count} need(s) so far");
+            ModLog.Verbose($"SetPlacer.Pay: free {free}, {cost.Count} material(s)");
+        }
+    }
+
+    private static void AddNeeds(Piece piece, Dictionary<string, int> cost)
+    {
+        foreach (Piece.Requirement requirement in piece.m_resources)
+        {
+            if (requirement.m_resItem != null && requirement.m_amount > 0)
+            {
+                SetRules.AddCost(cost, requirement.m_resItem.m_itemData.m_shared.m_name, requirement.m_amount);
+            }
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"SetPlacer.AddNeeds: {piece.name}, {cost.Count} material(s) so far");
         }
     }
 

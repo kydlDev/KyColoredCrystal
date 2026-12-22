@@ -1,3 +1,5 @@
+// PatternRulesTests.cs - texture numbers and colours, and the glow in the saved look.
+
 using KyColoredCrystal.Features.Brush.Domain;
 using KyColoredCrystal.Features.Look.Domain;
 

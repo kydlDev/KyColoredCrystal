@@ -135,6 +135,27 @@ public class SettingsTests
     }
 
     [Test]
+    public void PlayerConfig_HidesNothing_AndTheBrushTabDrawsEveryBrushSetting()
+    {
+        // user, 2026-12-22: no exception list, the F6 Brush tab reflects the [Brush] category, none skipped
+        string src = File.ReadAllText(Path.Combine(TestPaths.Src, "Configuration", "ModSettings.cs"));
+        string ui = Path.GetFullPath(Path.Combine(TestPaths.ModDir, "..", "KyColoredCrystal-Unity", "Assets",
+            "KyColoredCrystal_UI", "Runtime"));
+        string page = File.ReadAllText(Path.Combine(ui, "BrushPage.cs"));
+        string view = File.ReadAllText(Path.Combine(ui, "BrushTabView.cs"));
+        MatchCollection settings = Regex.Matches(src, @"\.Bind\(\s*""Brush""\s*,\s*""(?<k>[^""]+)""");
+
+        Assert.That(settings, Is.Not.Empty);
+        Assert.That(src, Does.Not.Contain("Browsable"), "every player setting is shown and checked for its text");
+        foreach (Match m in settings)
+        {
+            Match name = Regex.Match(page, @"(?<c>\w+Setting) = """ + Regex.Escape(m.Groups["k"].Value) + @"""");
+            Assert.That(name.Success && view.Contains("page.Name(BrushPage." + name.Groups["c"].Value + ")"), Is.True,
+                "[Brush] " + m.Groups["k"].Value + " is not drawn on the Brush tab");
+        }
+    }
+
+    [Test]
     public void PlayerConfig_HasNoMenuKey()
     {
         string src = File.ReadAllText(Path.Combine(TestPaths.Src, "Configuration", "ModSettings.cs"));

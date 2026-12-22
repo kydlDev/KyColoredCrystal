@@ -17,11 +17,8 @@ internal static class UiText
         { "kycoloredcrystal_menu_footer", "Esc to close" },
         { "kycoloredcrystal_tab_settings", "Settings" },
         { "kycoloredcrystal_tab_brush", "Brush" },
-        { "kycoloredcrystal_tab_brush_colour", "Colour" },
         { "kycoloredcrystal_tab_brush_glass", "Glass" },
-        { "kycoloredcrystal_tab_brush_opacity", "Opacity" },
-        { "kycoloredcrystal_tab_brush_glow", "Glow a little in its own colour" },
-        { "kycoloredcrystal_tab_brush_texture", "Texture" },
+        { "kycoloredcrystal_tab_brush_surface", "Texture and glow" },
         {
             "kycoloredcrystal_tab_brush_texture_note",
             "Light on dark crystal, dark on bright crystal. Bubbles and Stars move."
@@ -35,10 +32,7 @@ internal static class UiText
         { "kycoloredcrystal_texture_stainedcrystal", "Stained crystal" },
         { "kycoloredcrystal_texture_chipped", "Chipped" },
         { "kycoloredcrystal_texture_honeycomb", "Honeycomb" },
-        { "kycoloredcrystal_tab_brush_reflection", "Reflection" },
         { "kycoloredcrystal_tab_brush_tint", "Tint" },
-        { "kycoloredcrystal_tab_brush_tint_only", "Tint: colour the original glass, as strong as set below" },
-        { "kycoloredcrystal_tab_brush_tint_strength", "Tint strength" },
         { "kycoloredcrystal_tab_brush_preview", "Preview" },
         { "kycoloredcrystal_tab_brush_save", "Save" },
         { "kycoloredcrystal_tab_brush_save_paint", "Save on this piece" },

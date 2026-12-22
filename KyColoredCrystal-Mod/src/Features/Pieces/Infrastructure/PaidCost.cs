@@ -25,8 +25,7 @@ internal static class PaidCost
             Player player = Player.m_localPlayer;
             bool free = (player != null && player.NoCostCheat()) ||
                         ZoneSystem.instance.GetGlobalKey(GlobalKeys.NoBuildCost);
-            data.Set(Key, PaidCostRules.Text(free, piece.m_resources.Where(need => need.m_resItem != null)
-                .Select(need => new KeyValuePair<string, int>(need.m_resItem.name, need.m_amount))));
+            data.Set(Key, PaidCostRules.Text(free, Price(piece)));
             ModLog.Verbose($"PaidCost.OnBuilt: {piece.name} stores '{data.GetString(Key)}'");
         }
     }
@@ -51,6 +50,24 @@ internal static class PaidCost
         }
 
         return known;
+    }
+
+    // Item name to amount, as the piece costs right now.
+    private static Dictionary<string, int> Price(Piece piece)
+    {
+        var price = new Dictionary<string, int>();
+        foreach (Piece.Requirement need in piece.m_resources.Where(need => need.m_resItem != null))
+        {
+            price.TryGetValue(need.m_resItem.name, out int sum);
+            price[need.m_resItem.name] = sum + need.m_amount;
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"PaidCost.Price: {piece.name}, returns {price.Count} item(s)");
+        }
+
+        return price;
     }
 
     private static ZDO DataOf(Piece piece)

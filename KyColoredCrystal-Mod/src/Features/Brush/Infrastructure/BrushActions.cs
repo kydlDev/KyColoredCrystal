@@ -113,8 +113,7 @@ internal static class BrushActions
             {
                 ZNetView view = piece.GetComponent<ZNetView>();
                 CrystalLook own = OwnLook(view);
-                CrystalLook wanted = look.Value.With(design.Pattern).WithGlow(design.Glow);
-                CrystalLook result = BrushRules.Keep(BrushRules.Mix(wanted, design.Mode, design.Strength), own,
+                CrystalLook result = BrushRules.Keep(design.Stroke(look.Value), own,
                     ModSettings.EnableOpacity.Value, ModSettings.EnableReflection.Value,
                     ModSettings.EnableTextures.Value, ModSettings.EnableGlow.Value);
                 painted = LookStorage.Write(view, CrystalLookRules.Text(result));

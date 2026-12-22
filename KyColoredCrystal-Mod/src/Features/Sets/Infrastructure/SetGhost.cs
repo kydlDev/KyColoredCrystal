@@ -213,9 +213,7 @@ internal sealed class SetGhost
         GameObject prefab = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(entry.Prefab) : null;
         if (prefab != null)
         {
-            ZNetView.m_forceDisableInit = true;
-            GameObject part = Object.Instantiate(prefab, _root.transform);
-            ZNetView.m_forceDisableInit = false;
+            GameObject part = StandIn(prefab, _root.transform);
             part.transform.localPosition = entry.Offset + repeat;
             part.transform.localRotation = entry.Rotation;
             Still(part);
@@ -240,6 +238,20 @@ internal sealed class SetGhost
         {
             ModLog.Verbose($"SetGhost.AddPart: {entry.Prefab} added {prefab != null}");
         }
+    }
+
+    // A copy without saved data: the game must not store it or send it to other players.
+    private static GameObject StandIn(GameObject prefab, Transform parent)
+    {
+        ZNetView.m_forceDisableInit = true;
+        GameObject part = Object.Instantiate(prefab, parent);
+        ZNetView.m_forceDisableInit = false;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"SetGhost.StandIn: returns {part.name}");
+        }
+
+        return part;
     }
 
     // A stand-in must not collide, be hit, carry weight or be found as a built piece.

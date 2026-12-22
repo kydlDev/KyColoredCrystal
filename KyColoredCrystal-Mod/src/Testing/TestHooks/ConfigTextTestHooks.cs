@@ -1,8 +1,7 @@
-// ConfigTextTestHooks.cs - TestLab hooks: every shown config entry of the mod has its texts in the mod's text table
+// ConfigTextTestHooks.cs - TestLab hooks: every config entry of the mod has its texts in the mod's text table
 
 using System.Collections.Generic;
 using System.Linq;
-using System.Reflection;
 using BepInEx;
 using BepInEx.Bootstrap;
 using BepInEx.Configuration;
@@ -14,8 +13,8 @@ namespace KyColoredCrystal.Testing.TestHooks;
 
 /// <summary>
 ///     Hooks that check the 1.3.0 config text translation of this mod: the section, setting name, description and
-///     drop-down values of every entry the F6 page shows have a text in the mod's table (English.json), and the text
-///     shown for an entry is the English one until a language file translates it.
+///     drop-down values of every entry have a text in the mod's table (English.json), and the text shown for an entry
+///     is the English one until a language file translates it.
 /// </summary>
 internal static class ConfigTextTestHooks
 {
@@ -29,7 +28,7 @@ internal static class ConfigTextTestHooks
     private static string Slug => KyConfigTextRules.Slug(Info.Metadata.Name);
 
     /// <summary>
-    ///     The keys of the texts of every shown config entry (entries tagged Browsable=false are left out).
+    ///     The keys of the texts of every config entry, none left out (user 2026-12-22).
     /// </summary>
     private static List<string> Keys()
     {
@@ -38,11 +37,6 @@ internal static class ConfigTextTestHooks
         foreach (ConfigDefinition def in config.Keys)
         {
             ConfigEntryBase entry = config[def];
-            if (IsHidden(entry))
-            {
-                continue;
-            }
-
             keys.Add(KyConfigTextRules.SectionKey(Slug, def.Section));
             keys.Add(KyConfigTextRules.NameKey(Slug, def.Section, def.Key));
             if (!string.IsNullOrEmpty(entry.Description?.Description))
@@ -58,24 +52,6 @@ internal static class ConfigTextTestHooks
         }
 
         return keys.Distinct().ToList();
-    }
-
-    private static bool IsHidden(ConfigEntryBase entry)
-    {
-        bool hidden = false;
-        object[] tags = entry.Description?.Tags ?? new object[0];
-        foreach (object tag in tags)
-        {
-            object browsable = tag?.GetType().GetField("Browsable", BindingFlags.Public | BindingFlags.Instance)
-                ?.GetValue(tag);
-            if (browsable is bool shown && !shown)
-            {
-                hidden = true;
-            }
-        }
-
-        ModLog.Verbose($"ConfigTextTestHooks.IsHidden: {entry.Definition.Key} returns {hidden}");
-        return hidden;
     }
 
     /// <summary>

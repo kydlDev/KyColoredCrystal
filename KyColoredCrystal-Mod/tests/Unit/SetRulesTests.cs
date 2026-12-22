@@ -46,14 +46,12 @@ public class SetRulesTests
     }
 
     [Test]
-    public void Cost_SumsPerItem_TimesTheCopies_AndNamesWhatIsMissing()
+    public void AddCost_SumsPerItem_AndMissingNamesTheFirstShortItem()
     {
-        KeyValuePair<string, int>[] needs = new[]
-        {
-            new KeyValuePair<string, int>("Crystal", 2), new KeyValuePair<string, int>("Wood", 1),
-            new KeyValuePair<string, int>("Crystal", 1)
-        };
-        Dictionary<string, int> cost = SetRules.Cost(needs, 3);
+        var cost = new Dictionary<string, int>();
+        Assert.That(SetRules.AddCost(cost, "Crystal", 6), Is.EqualTo(6));
+        Assert.That(SetRules.AddCost(cost, "Wood", 3), Is.EqualTo(3));
+        Assert.That(SetRules.AddCost(cost, "Crystal", 3), Is.EqualTo(9));
         Assert.That(cost["Crystal"], Is.EqualTo(9));
         Assert.That(cost["Wood"], Is.EqualTo(3));
         Assert.That(SetRules.Missing(cost, _ => 9), Is.EqualTo(""));
@@ -87,10 +85,10 @@ public class SetRulesTests
     [Test]
     public void AddAndSubtract_WorkPerAxis()
     {
-        var a = new SetPoint(1f, 2f, 3f);
-        var b = new SetPoint(10f, 20f, 30f);
-        Assert.That(SetGeometry.Add(a, b).ToString(), Is.EqualTo("(11, 22, 33)"));
-        Assert.That(SetGeometry.Subtract(b, a).ToString(), Is.EqualTo("(9, 18, 27)"));
+        var small = new SetPoint(1f, 2f, 3f);
+        var large = new SetPoint(10f, 20f, 30f);
+        Assert.That(SetGeometry.Add(small, large).ToString(), Is.EqualTo("(11, 22, 33)"));
+        Assert.That(SetGeometry.Subtract(large, small).ToString(), Is.EqualTo("(9, 18, 27)"));
     }
 
     [TestCase(4f, 2f, 1f, 2, false, "(8, 0, 0)")]
@@ -122,8 +120,28 @@ public class SetRulesTests
             new[] { new SetPoint(1.01f, 0f, 0f), new SetPoint(2f, 0f, 0f) },
             new[] { new SetPoint(9f, 0f, 0f) }
         };
-        Assert.That(SetGeometry.Connected(pieces, 0, 10), Is.EqualTo(new[] { 0, 2, 1 }));
-        Assert.That(SetGeometry.Connected(pieces, 0, 2), Is.EqualTo(new[] { 0, 2 }));
-        Assert.That(SetGeometry.Connected(pieces, 3, 10), Is.EqualTo(new[] { 3 }));
+        Assert.That(Joined(pieces, 0, 10), Is.EqualTo(new[] { 0, 2, 1 }));
+        Assert.That(Joined(pieces, 0, 2), Is.EqualTo(new[] { 0, 2 }));
+        Assert.That(Joined(pieces, 3, 10), Is.EqualTo(new[] { 3 }));
+    }
+
+    [TestCase(1f, 2f, 3f, true)]
+    [TestCase(9f, 2f, 3f, false)]
+    [TestCase(1f, 9f, 3f, false)]
+    [TestCase(1f, 2f, 9f, false)]
+    public void SetPoint_IsEqualOnlyWhenEveryAxisIs(float x, float y, float z, bool same)
+    {
+        var point = new SetPoint(1f, 2f, 3f);
+        var other = new SetPoint(x, y, z);
+        Assert.That(point.Equals(other), Is.EqualTo(same));
+        Assert.That(point.Equals((object)other), Is.EqualTo(same));
+        Assert.That(point.GetHashCode() == other.GetHashCode(), Is.EqualTo(same));
+        Assert.That(point.Equals("(1, 2, 3)"), Is.False);
+    }
+
+    private static List<int> Joined(List<IReadOnlyList<SetPoint>> pieces, int start, int max)
+    {
+        return SetGeometry.Connected(pieces.Count, start, max,
+            (one, other) => SetGeometry.Touch(pieces[one], pieces[other]));
     }
 }
