@@ -229,7 +229,7 @@ internal static class ModSettings
         EnableCopyPaste = Switch(c, "Enable Copy-Paste",
             "The KY Brush can copy a set of placed crystal pieces and build it again.");
         EnableTextures = Switch(c, "Enable Textures", "The KY Brush can put textures on crystal. Off: a stroke " +
-        "keeps the piece's own texture.");
+                                                      "keeps the piece's own texture.");
         EnableOpacity = Switch(c, "Enable Opacity Adjustments",
             "The KY Brush changes how solid the glass is. Off: a stroke keeps the piece's own opacity.");
         EnableReflection = Switch(c, "Enable Reflection Adjustments",
@@ -275,7 +275,7 @@ internal static class ModSettings
                 new AcceptableValueRange<float>(0f, 1f), onBrushTab));
         BrushTexture = c.Bind("Brush", "Texture", CrystalPattern.None,
             new ConfigDescription("The texture the KY Brush puts on crystal. Bubbles and Stars move. It is light " +
-            "on dark " +
+                                  "on dark " +
                                   "crystal and dark on bright crystal.", null, onBrushTab));
         CopyColorKey = KyKey.Bind(c, "Controls", "Brush copy colour key", new KeyboardShortcut(KeyCode.V),
                 "Copies the look of the crystal piece you look at into the brush settings (hold the brush)")

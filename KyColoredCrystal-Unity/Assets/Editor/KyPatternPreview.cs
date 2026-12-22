@@ -12,7 +12,8 @@ namespace KyColoredCrystal.EditorTools
         private const string Normal = "Assets/KyWalls/Source/crystal_window_n.png";
         private const string ShaderPath = "Assets/KyPatterns/KCC_Pattern.shader";
         private const string Photos = "E:/Projects/Valheim/Photos/KyColoredCrystal/";
-        private static readonly string[] Names = { "bubbles", "frosted", "cracked", "faceted", "stars", "stained-crystal",
+        private static readonly string[] Names = { "bubbles", "frosted", "cracked", "faceted", "stars", "stained-crys" +
+            "tal",
             "chipped", "honeycomb" };
 
         // original glass, dark, middle, bright, solid dark

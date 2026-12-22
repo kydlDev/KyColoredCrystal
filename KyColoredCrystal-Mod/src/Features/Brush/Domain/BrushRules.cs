@@ -101,8 +101,8 @@ internal static class BrushRules
         return mixed;
     }
 
-    /// Expected outcome: the stroke result, with the piece's own opacity, reflection or texture where its
-    /// switch is off.
+    /// Expected outcome: the stroke result, with the piece's own opacity, reflection or texture where its switch is
+    /// off.
     internal static CrystalLook Keep(CrystalLook result, CrystalLook own, bool opacity, bool reflection,
         bool texture = true)
     {

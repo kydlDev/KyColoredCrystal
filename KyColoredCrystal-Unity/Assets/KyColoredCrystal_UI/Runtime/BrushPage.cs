@@ -11,7 +11,10 @@ namespace KyColoredCrystal.Ui;
 /// </summary>
 internal sealed class BrushPage
 {
-    internal const string Colour = "colour", Tint = "tint", Glass = "glass", Piece = "piece",
+    internal const string Colour = "colour",
+        Tint = "tint",
+        Glass = "glass",
+        Piece = "piece",
         TextureSection = "texture";
 
     internal string Hex { get; set; } = "#FFFFFF";

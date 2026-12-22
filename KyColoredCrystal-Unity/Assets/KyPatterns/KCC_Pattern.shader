@@ -202,11 +202,11 @@ Shader "KyColoredCrystal/Pattern"
                 if (kind == 7)
                 {
                     // honeycomb: thick wax walls, cells that get deeper to the middle, some of them filled
-                    const float size = 0.17;
+                    const float size = 0.34;
                     float3 cell = hexagons(p / size + 0.05 * (float2(noise(p * 9), noise(p * 9 + 13)) - 0.5), 101);
                     float soft = wide / size * 1.5;
-                    float wall = 1 - smoothstep(0.075, 0.105 + soft, cell.x);
-                    float rim = (1 - smoothstep(0.105, 0.24, cell.x)) * 0.30;
+                    float wall = 1 - smoothstep(0.055, 0.075 + soft, cell.x);
+                    float rim = (1 - smoothstep(0.075, 0.22, cell.x)) * 0.30;
                     float filled = step(0.66, cell.y) * (0.24 + 0.16 * cell.z);
                     drawn = float2(saturate(max(wall * 0.95, max(rim, filled))), 0);
                 }
