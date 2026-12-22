@@ -136,7 +136,7 @@ internal static class SetGeometry
 
     /// Expected outcome: the numbers of the pieces joined to the start one, at most max. Every piece is given by its
     /// snap points; two pieces are joined when a point of one lies on a point of the other.
-    internal static List<int> Connected(IReadOnlyList<IReadOnlyList<SetPoint>> pieces, int start, int max)
+    internal static List<int> Connected(IReadOnlyList<SetPoint[]> pieces, int start, int max)
     {
         var points = new List<SetPoint>();
         var owners = new List<int>();
@@ -176,7 +176,7 @@ internal static class SetGeometry
     }
 
     // Expected outcome: the numbers of the pieces with a snap point on one of these, lowest number first.
-    private static SortedSet<int> Neighbours(IReadOnlyList<SetPoint> own, PointGrid grid, List<SetPoint> points,
+    private static SortedSet<int> Neighbours(SetPoint[] own, PointGrid grid, List<SetPoint> points,
         List<int> owners)
     {
         var neighbours = new SortedSet<int>();

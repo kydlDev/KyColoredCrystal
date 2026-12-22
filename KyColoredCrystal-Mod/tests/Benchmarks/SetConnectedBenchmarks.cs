@@ -10,7 +10,7 @@ namespace KyColoredCrystal.Tests.Benchmarks;
 [MemoryDiagnoser]
 public class SetConnectedBenchmarks
 {
-    private List<IReadOnlyList<SetPoint>> _pieces;
+    private List<SetPoint[]> _pieces;
 
     [Params(200, 1000, 3000)] public int CrystalsAround { get; set; }
 

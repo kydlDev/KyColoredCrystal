@@ -22,8 +22,13 @@ public class BrushBenchmarks
     {
         _design = new BrushDesign
         {
-            Hex = "#3A7BD5", Opacity = 0.6f, Reflection = 0.8f, Mode = BrushMode.Tint, Strength = Strength,
-            Pattern = CrystalPattern.Stars, Glow = true
+            Hex = "#3A7BD5",
+            Opacity = 0.6f,
+            Reflection = 0.8f,
+            Mode = BrushMode.Tint,
+            Strength = Strength,
+            Pattern = CrystalPattern.Stars,
+            Glow = true
         };
         _stored = CrystalLookRules.Text(CrystalLookRules.Vanilla.With(CrystalPattern.Bubbles));
     }

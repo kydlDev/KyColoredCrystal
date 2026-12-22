@@ -43,10 +43,10 @@ internal sealed class SetSelection
         if (SetPieces.IsCrystal(start))
         {
             List<Piece> near = SetPieces.Near(start.transform.position, ConnectedRadius);
-            var points = new List<IReadOnlyList<SetPoint>>(near.Count);
+            var points = new List<SetPoint[]>(near.Count);
             foreach (Piece piece in near)
             {
-                points.Add(SetPieces.SnapPoints(piece));
+                points.Add(SetPieces.SnapPoints(piece).ToArray());
             }
 
             int from = near.IndexOf(start);

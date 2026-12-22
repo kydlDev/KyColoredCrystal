@@ -10,16 +10,17 @@ internal static class CrystalWalls
 {
     private const int Row = 20;
 
-    internal static List<IReadOnlyList<SetPoint>> Pieces(int count, SetPoint shift)
+    internal static List<SetPoint[]> Pieces(int count, SetPoint shift)
     {
-        var pieces = new List<IReadOnlyList<SetPoint>>(count);
+        var pieces = new List<SetPoint[]>(count);
         for (int i = 0; i < count; i++)
         {
             float x = i % Row + shift.X;
             float y = i / Row + shift.Y;
-            pieces.Add(new List<SetPoint>
+            pieces.Add(new[]
             {
-                new(x, y, shift.Z), new(x + 1f, y, shift.Z), new(x, y + 1f, shift.Z), new(x + 1f, y + 1f, shift.Z)
+                new SetPoint(x, y, shift.Z), new SetPoint(x + 1f, y, shift.Z), new SetPoint(x, y + 1f, shift.Z),
+                new SetPoint(x + 1f, y + 1f, shift.Z)
             });
         }
 
@@ -29,7 +30,7 @@ internal static class CrystalWalls
     internal static List<SetPoint> Points(int count, SetPoint shift)
     {
         var points = new List<SetPoint>();
-        foreach (IReadOnlyList<SetPoint> piece in Pieces(count, shift))
+        foreach (SetPoint[] piece in Pieces(count, shift))
         {
             points.AddRange(piece);
         }
