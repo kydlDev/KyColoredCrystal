@@ -22,7 +22,7 @@ namespace KyColoredCrystal.Presentation.Hub.ViewModels;
 /// </summary>
 internal static class BrushPageModel
 {
-    private static string Slug => KyConfigTextRules.Slug(Plugin.ModName);
+    private static string Slug => KyConfigTextRules.Slug(Plugin.Instance.Info.Metadata.Name);
 
     internal static BrushPage Build()
     {

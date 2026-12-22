@@ -1,0 +1,30 @@
+{
+  "name": "visual-brush-tab",
+  "description": "Pictures for the user's approval (PROJECT_RULES 52): the whole Brush tab of the F6 menu, top, middle and bottom",
+  "timeout": 90,
+  "steps": [
+    { "do": "hook", "name": "KyColoredCrystal.arena", "contains": "arena at", "label": "start on the arena spot" },
+    { "do": "hook", "name": "kc.hubOpen", "args": { "mod": "com.kydldev.KyColoredCrystal" }, "expect": true },
+    { "do": "wait", "until": { "check": "hook", "name": "kc.hubIsOpen", "expect": true }, "timeout": 5 },
+    { "do": "wait", "seconds": 1 },
+    { "do": "hook", "name": "KyColoredCrystal.hub.scroll", "args": { "part": 0.55 }, "regex": "^[1-9]" },
+    { "do": "wait", "seconds": 1 },
+    { "do": "hook", "name": "KyColoredCrystal.brush.shot", "contains": "requested", "label": "picture brush-tab middle" },
+    { "do": "wait", "seconds": 3 },
+    { "do": "hook", "name": "KyColoredCrystal.hub.scroll", "args": { "part": 1.0 }, "regex": "^[1-9]" },
+    { "do": "wait", "seconds": 1 },
+    { "do": "check", "check": "uiVisible", "text": "Paint Mode", "label": "Paint Mode is on the tab" },
+    { "do": "check", "check": "uiVisible", "text": "Glow", "label": "Glow is on the tab" },
+    { "do": "hook", "name": "KyColoredCrystal.brush.shot", "contains": "requested", "label": "picture brush-tab bottom" },
+    { "do": "wait", "seconds": 3 },
+    { "do": "hook", "name": "kc.hubClose" },
+    { "do": "wait", "until": { "check": "hook", "name": "kc.hubIsOpen", "expect": false }, "timeout": 5 },
+    { "do": "cleanArena" }
+  ],
+  "asserts": [
+    { "check": "noErrors", "source": "Unity Log" },
+    { "check": "hook", "name": "kc.errorsThisTest", "expect": "errors 0" },
+    { "check": "noErrors", "source": "KyColoredCrystal" },
+    { "check": "noErrors", "source": "KydlCore" }
+  ]
+}

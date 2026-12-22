@@ -13,8 +13,10 @@ using KyColoredCrystal.Features.Brush.Infrastructure;
 using KyColoredCrystal.Presentation.Hub.ViewModels;
 using KyColoredCrystal.Ui;
 using KydlCore.Common;
+using KydlCore.Ui;
 using UnityEngine;
 using UnityEngine.Rendering;
+using UnityEngine.UIElements;
 
 namespace KyColoredCrystal.Testing.TestHooks;
 
@@ -33,6 +35,20 @@ internal static class BrushTestHooks
             : Plugin.Instance.Config.Keys.Count(d => d.Section == BrushRules.RecipeSection);
         ModLog.Verbose($"BrushTestHooks.RecipeSettings: {count} setting(s) in [{BrushRules.RecipeSection}]");
         return count;
+    }
+
+    /// Scrolls the open F6 page: 0 = top, 1 = bottom. Returns how many scroll views were moved.
+    [TestHook("KyColoredCrystal.hub.scroll")]
+    private static int Scroll(float part)
+    {
+        var views = UiKit.Root.Query<ScrollView>().ToList();
+        foreach (ScrollView view in views)
+        {
+            view.verticalScroller.value = view.verticalScroller.highValue * part;
+        }
+
+        ModLog.Verbose($"BrushTestHooks.Scroll({part}): {views.Count} view(s)");
+        return views.Count;
     }
 
     /// Does left click have a colour to paint with?

@@ -16,7 +16,7 @@
 - Switches in the config for arch fillers, set copy, textures, glow, opacity and reflection; all keys can be changed.
 - Admin options: players can change designs (off: only admins repaint) and free crafting of this mod's pieces for everybody.
 - The mod has to be on the server or host and is optional for the other players: those without it see the vanilla wall.
-- Unit tests: 185
-- Integration tests: 91
-- TestLab tests: 19
-- Visual tests: 3
+- Unit tests: 192
+- Integration tests: 92
+- TestLab tests: 20
+- Visual tests: 4

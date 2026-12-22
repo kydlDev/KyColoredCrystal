@@ -113,7 +113,7 @@ public class SetRulesTests
     [Test]
     public void Connected_FollowsTouchingPoints_UpToTheLimit()
     {
-        var pieces = new List<IReadOnlyList<SetPoint>>
+        SetPoint[][] pieces =
         {
             new[] { new SetPoint(0f, 0f, 0f), new SetPoint(1f, 0f, 0f) },
             new[] { new SetPoint(2f, 0f, 0f), new SetPoint(3f, 0f, 0f) },
@@ -139,9 +139,9 @@ public class SetRulesTests
         Assert.That(point.Equals("(1, 2, 3)"), Is.False);
     }
 
-    private static List<int> Joined(List<IReadOnlyList<SetPoint>> pieces, int start, int max)
+    private static List<int> Joined(SetPoint[][] pieces, int start, int max)
     {
-        return SetGeometry.Connected(pieces.Count, start, max,
+        return SetGeometry.Connected(pieces.Length, start, max,
             (one, other) => SetGeometry.Touch(pieces[one], pieces[other]));
     }
 }
