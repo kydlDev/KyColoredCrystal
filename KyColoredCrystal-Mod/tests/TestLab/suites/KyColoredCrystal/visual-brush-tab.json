@@ -4,7 +4,7 @@
   "timeout": 90,
   "steps": [
     { "do": "hook", "name": "KyColoredCrystal.arena", "contains": "arena at", "label": "start on the arena spot" },
-    { "do": "hook", "name": "kc.hubOpen", "args": { "mod": "com.kydldev.KyColoredCrystal" }, "expect": true },
+    { "do": "hook", "name": "KyColoredCrystal.hub.brushTab", "expect": true },
     { "do": "wait", "until": { "check": "hook", "name": "kc.hubIsOpen", "expect": true }, "timeout": 5 },
     { "do": "wait", "seconds": 1 },
     { "do": "hook", "name": "KyColoredCrystal.hub.scroll", "args": { "part": 0.55 }, "regex": "^[1-9]" },
