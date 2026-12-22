@@ -8,7 +8,7 @@
     { "do": "spawn", "prefab": "crystal_wall_1x1", "dz": 3, "as": "wall" },
     { "do": "give", "prefab": "KY_Brush", "count": 1, "equip": true },
     { "do": "hook", "name": "KyColoredCrystal.look.stored", "args": { "piece": "wall" }, "expect": "", "label": "not painted yet" },
-    { "do": "lookAt", "target": "wall" },
+    { "do": "lookAt", "target": "wall", "up": -0.3 },
     { "do": "wait", "seconds": 1 },
     { "do": "pressKey", "button": "Attack", "frames": 3 },
     {

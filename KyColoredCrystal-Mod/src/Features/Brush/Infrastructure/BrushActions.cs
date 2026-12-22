@@ -39,6 +39,7 @@ internal static class BrushActions
     internal static Piece LookedAt()
     {
         Piece piece = null;
+        string seen = "no hit";
         Transform view = GameCamera.instance != null ? GameCamera.instance.transform : null;
         if (view != null)
         {
@@ -51,12 +52,18 @@ internal static class BrushActions
                     QueryTriggerInteraction.Ignore))
             {
                 piece = hit.collider.GetComponentInParent<Piece>();
+                seen = $"{hit.collider.name} of {hit.collider.transform.root.name}, layer " +
+                       $"{LayerMask.LayerToName(hit.collider.gameObject.layer)}, {hit.distance:0.00} m away";
             }
         }
 
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"BrushActions.LookedAt: returns {(piece != null ? piece.name : "<nothing>")} (line 56)");
+            Vector3 eye = Player.m_localPlayer != null ? Player.m_localPlayer.GetEyePoint() : Vector3.zero;
+            ModLog.Verbose($"BrushActions.LookedAt: returns {(piece != null ? piece.name : "<nothing>")} - {seen}; " +
+                           (view != null
+                               ? $"camera {view.position:0.00}, direction {view.forward:0.000}, eye {eye:0.00}"
+                               : "no camera"));
         }
 
         return piece;

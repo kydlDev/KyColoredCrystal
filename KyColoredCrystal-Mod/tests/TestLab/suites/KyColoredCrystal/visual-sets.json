@@ -11,7 +11,7 @@
     { "do": "spawn", "prefab": "crystal_wall_1x1", "dz": 3, "dx": 1, "as": "wall2" },
     { "do": "give", "prefab": "KY_Brush", "count": 1, "equip": true },
     { "do": "wait", "seconds": 2 },
-    { "do": "lookAt", "target": "wall" },
+    { "do": "lookAt", "target": "wall", "up": -0.3 },
     { "do": "wait", "seconds": 1 },
     { "do": "pressKey", "button": "Attack", "frames": 3 },
     { "do": "wait", "seconds": 1 },
