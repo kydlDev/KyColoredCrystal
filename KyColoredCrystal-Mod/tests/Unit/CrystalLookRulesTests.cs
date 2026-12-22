@@ -155,4 +155,12 @@ public class CrystalLookRulesTests
         Assert.That(a.Equals(other), Is.False);
         Assert.That(a.Equals("text"), Is.False);
     }
+
+    [TestCase(1f, true)]
+    [TestCase(0.99f, false)]
+    [TestCase(0.376f, false)]
+    public void IsSolid_OnlyAtFullOpacity(float opacity, bool want)
+    {
+        Assert.That(CrystalLookRules.IsSolid(new CrystalLook(1f, 1f, 1f, 1f, opacity, 0.9f)), Is.EqualTo(want));
+    }
 }

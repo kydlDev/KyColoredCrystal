@@ -49,6 +49,7 @@ internal static class LookRenderers
 
         int changed = 0;
         Material[] materials = renderer.sharedMaterials;
+        Material wanted = CrystalMaterials.For(CrystalLookRules.IsSolid(look));
         for (int slot = 0; slot < materials.Length; slot++)
         {
             string name = null;
@@ -63,15 +64,16 @@ internal static class LookRenderers
                 continue;
             }
 
-            renderer.GetPropertyBlock(Block, slot);
-            float alpha = 1f;
-            if (role == MaterialRole.Glass)
+            // near and far mesh get the same material, so zooming away does not change a painted piece
+            if (wanted != null && materials[slot] != wanted)
             {
-                alpha = look.Opacity;
-                Block.SetFloat(GlossId, look.Reflection);
+                materials[slot] = wanted;
+                renderer.sharedMaterials = materials;
             }
 
-            Block.SetColor(ColorId, new Color(look.Red, look.Green, look.Blue, alpha));
+            renderer.GetPropertyBlock(Block, slot);
+            Block.SetFloat(GlossId, look.Reflection);
+            Block.SetColor(ColorId, new Color(look.Red, look.Green, look.Blue, look.Opacity));
             renderer.SetPropertyBlock(Block, slot);
             changed++;
         }

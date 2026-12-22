@@ -23,6 +23,9 @@ internal static class CrystalLookRules
     internal const string OwnArchPrefix = "KY_arch"; // the mod's arch fillers
     internal const string GlassMaterial = "crystal_window", FarMaterial = "crystal_window_lod";
 
+    /// From this opacity on a piece is drawn with the solid crystal material instead of glass.
+    private const float SolidFrom = 0.995f;
+
     private const char Separator = ';';
     private const int FieldCount = 6;
 
@@ -163,6 +166,19 @@ internal static class CrystalLookRules
         }
 
         return applies;
+    }
+
+    /// Expected outcome: true for full opacity. The game's glass is a mirror that stays see-through even at full
+    /// opacity; its far-away crystal material is really solid, so such a piece uses that one at every distance.
+    internal static bool IsSolid(CrystalLook look)
+    {
+        bool solid = look.Opacity >= SolidFrom;
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"CrystalLookRules.IsSolid(opacity={look.Opacity}): returns {solid}");
+        }
+
+        return solid;
     }
 
     /// Expected outcome: which part of the look a material takes. The near glass is translucent and takes colour,
