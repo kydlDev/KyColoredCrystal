@@ -50,7 +50,9 @@ internal sealed class ModInstaller : KyModInstaller
     /// <inheritdoc />
     protected override bool RegisterPage()
     {
-        bool added = HubTabs.PrepareGroups() & base.RegisterPage();
+        bool groupsReady = HubTabs.PrepareGroups();
+        bool pageAdded = base.RegisterPage();
+        bool added = groupsReady && pageAdded;
         ModLog.Verbose($"ModInstaller.RegisterPage: returns {added}");
         return added;
     }
