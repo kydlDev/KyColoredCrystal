@@ -5,6 +5,7 @@ using System.Reflection;
 using HarmonyLib;
 using KyColoredCrystal.Features.Look.Infrastructure;
 using KyColoredCrystal.Features.Sets.Infrastructure;
+using KydlCore.Common;
 using UnityEngine;
 using Object = UnityEngine.Object;
 

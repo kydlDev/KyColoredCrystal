@@ -6,6 +6,9 @@ using System.Collections.Generic;
 using HarmonyLib;
 using KyColoredCrystal.Configuration;
 using KyColoredCrystal.Features.Pieces.Domain;
+using KydlCore.Common;
+using KydlCore.Core;
+using KydlCore.Features.Items.Contracts;
 using UnityEngine;
 
 namespace KyColoredCrystal.Features.Pieces.Infrastructure;

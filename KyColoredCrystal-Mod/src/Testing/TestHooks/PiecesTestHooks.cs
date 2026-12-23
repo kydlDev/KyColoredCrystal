@@ -8,6 +8,8 @@ using HarmonyLib;
 using KyColoredCrystal.Features.Look.Domain;
 using KyColoredCrystal.Features.Pieces.Domain;
 using KyColoredCrystal.Features.Pieces.Infrastructure;
+using KydlCore.Common;
+using KydlCore.Features.Items.Contracts;
 using UnityEngine;
 using Object = UnityEngine.Object;
 

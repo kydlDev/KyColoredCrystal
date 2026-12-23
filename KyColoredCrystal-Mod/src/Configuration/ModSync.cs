@@ -1,6 +1,9 @@
 // ModSync.cs - the network compatibility level and the server's say over the settings (KyNetwork).
 
+using BepInEx.Configuration;
 using KyColoredCrystal.Bootstrap;
+using KydlCore.Common;
+using KydlCore.ServerSync;
 
 namespace KyColoredCrystal.Configuration;
 

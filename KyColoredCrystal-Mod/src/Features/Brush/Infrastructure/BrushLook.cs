@@ -4,6 +4,7 @@
 using System;
 using KyColoredCrystal.Bootstrap;
 using KyColoredCrystal.Configuration;
+using KydlCore.Common;
 using UnityEngine;
 using Object = UnityEngine.Object;
 

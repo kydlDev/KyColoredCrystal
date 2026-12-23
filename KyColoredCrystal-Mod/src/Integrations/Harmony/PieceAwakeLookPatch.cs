@@ -2,6 +2,7 @@
 
 using HarmonyLib;
 using KyColoredCrystal.Features.Look.Infrastructure;
+using KydlCore.Common;
 
 namespace KyColoredCrystal.Integrations.Harmony;
 

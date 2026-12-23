@@ -2,6 +2,8 @@
 
 using System;
 using HarmonyLib;
+using KydlCore.Common;
+using KydlCore.Features.Hub.Contracts;
 
 namespace KyColoredCrystal.Configuration;
 

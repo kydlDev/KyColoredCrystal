@@ -2,6 +2,7 @@
 
 using System;
 using System.Globalization;
+using KydlCore.Core;
 
 namespace KyColoredCrystal.Features.Look.Domain;
 

@@ -3,6 +3,7 @@
 
 using HarmonyLib;
 using KyColoredCrystal.Features.Brush.Infrastructure;
+using KydlCore.Common;
 
 namespace KyColoredCrystal.Integrations.Harmony;
 

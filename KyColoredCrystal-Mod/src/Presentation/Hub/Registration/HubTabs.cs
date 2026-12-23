@@ -5,6 +5,8 @@ using BepInEx.Configuration;
 using KyColoredCrystal.Bootstrap;
 using KyColoredCrystal.Configuration;
 using KyColoredCrystal.Ui;
+using KydlCore.Common;
+using KydlCore.Features.Hub.Contracts;
 
 namespace KyColoredCrystal.Presentation.Hub.Registration;
 

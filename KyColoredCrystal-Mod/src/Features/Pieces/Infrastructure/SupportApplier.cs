@@ -2,6 +2,7 @@
 // kydl:read-only-observer - it only edits the wall prefabs' own structure settings; no creature is touched.
 
 using System.Collections.Generic;
+using KydlCore.Common;
 using UnityEngine;
 
 namespace KyColoredCrystal.Features.Pieces.Infrastructure;

@@ -1,6 +1,7 @@
 // CrystalMaterials.cs - the game's two crystal materials: the glass one and the solid one it uses far away.
 
 using KyColoredCrystal.Features.Look.Domain;
+using KydlCore.Common;
 using UnityEngine;
 
 namespace KyColoredCrystal.Features.Look.Infrastructure;

@@ -5,6 +5,7 @@ using HarmonyLib;
 using KyColoredCrystal.Features.Brush.Infrastructure;
 using KyColoredCrystal.Features.Look.Infrastructure;
 using KyColoredCrystal.Features.Sets.Domain;
+using KydlCore.Common;
 using UnityEngine;
 
 namespace KyColoredCrystal.Features.Sets.Infrastructure;
