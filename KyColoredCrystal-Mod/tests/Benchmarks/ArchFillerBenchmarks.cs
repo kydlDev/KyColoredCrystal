@@ -8,6 +8,7 @@ namespace KyColoredCrystal.Tests.Benchmarks;
 
 /// Triangulation of the arch outlines (game-free rule, skill microbenchmarking, use case 1): the input is a field, the
 /// result is returned.
+// Runs: game start
 [MemoryDiagnoser]
 public class ArchFillerBenchmarks
 {

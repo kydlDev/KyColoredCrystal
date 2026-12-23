@@ -20,18 +20,21 @@ public class PieceBenchmarks
         _paid = PaidCostRules.Text(false, _cost);
     }
 
+    // Runs: key press
     [Benchmark]
     public string SaveWhatWasPaid()
     {
         return PaidCostRules.Text(false, _cost);
     }
 
+    // Runs: loaded object
     [Benchmark]
     public int ReadTheRefund()
     {
         return PaidCostRules.Read(_paid).Count;
     }
 
+    // Runs: game start
     [Benchmark]
     public float StrengthOfOnePiece()
     {

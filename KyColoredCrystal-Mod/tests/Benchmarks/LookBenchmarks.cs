@@ -6,6 +6,7 @@ using KyColoredCrystal.Features.Look.Domain;
 namespace KyColoredCrystal.Tests.Benchmarks;
 
 /// Reading a saved look and choosing the colour of its texture, for a never painted, a painted and a textured piece.
+// Runs: loaded object
 [MemoryDiagnoser]
 public class LookBenchmarks
 {

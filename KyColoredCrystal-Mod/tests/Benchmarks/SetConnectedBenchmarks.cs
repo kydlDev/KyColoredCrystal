@@ -7,6 +7,7 @@ using KyColoredCrystal.Features.Sets.Domain;
 namespace KyColoredCrystal.Tests.Benchmarks;
 
 /// Finds the 200 pieces joined to the clicked one among all crystal pieces within 40 m.
+// Runs: key press
 [MemoryDiagnoser]
 public class SetConnectedBenchmarks
 {

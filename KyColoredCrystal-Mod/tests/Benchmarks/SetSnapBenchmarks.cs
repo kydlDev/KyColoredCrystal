@@ -7,6 +7,7 @@ using KyColoredCrystal.Features.Sets.Domain;
 namespace KyColoredCrystal.Tests.Benchmarks;
 
 /// The carried preview is snapped again in every frame in which the view moved. A 60 fps frame has 16.7 ms.
+// Runs: every frame
 [MemoryDiagnoser]
 public class SetSnapBenchmarks
 {

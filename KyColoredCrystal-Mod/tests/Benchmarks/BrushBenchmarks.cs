@@ -7,6 +7,7 @@ using KyColoredCrystal.Features.Look.Domain;
 namespace KyColoredCrystal.Tests.Benchmarks;
 
 /// What the mod calculates for one painted piece, from the brush settings to the text that is saved on the piece.
+// Runs: key press
 [MemoryDiagnoser]
 public class BrushBenchmarks
 {
