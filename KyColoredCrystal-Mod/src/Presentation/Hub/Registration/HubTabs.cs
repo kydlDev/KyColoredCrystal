@@ -1,7 +1,6 @@
 // HubTabs.cs - what this mod declares to the KydlCore KY hub (F6).
 
 using System;
-using BepInEx.Configuration;
 using KyColoredCrystal.Bootstrap;
 using KyColoredCrystal.Configuration;
 using KyColoredCrystal.Ui;

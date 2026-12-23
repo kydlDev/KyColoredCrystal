@@ -1,10 +1,8 @@
 // Plugin.cs - the BepInEx entry point of KyColoredCrystal (log, config, texts, features, Harmony).
 
-using System;
 using System.IO;
 using System.Reflection;
 using BepInEx;
-using BepInEx.Configuration;
 using HarmonyLib;
 using KyColoredCrystal.Bootstrap;
 using KyColoredCrystal.Configuration;
