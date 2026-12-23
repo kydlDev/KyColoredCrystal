@@ -26,6 +26,7 @@ Update this file with every feature and every new test.
 | Config texts | - | - | config-text | - | Automated |
 | Persistence (relog) | CrystalLookRulesTests (stored text) | - | brush-paint, textures | - | Automated |
 | KY-Items contributions | CrystalPieceRulesTests, ArchFillerRulesTests | - | pieces, brush-item | - | Automated |
+| Preview button in F6 (design shown for 6 s, not saved) | - | - | - | look at it in game | Gap |
 | Players without the mod join (T-012) | - | - | - | the user tests it himself | Gap |
 | Non-admin: no Admin tab, paint lock | BrushPaintRulesTests (rule only) | - | - | real 2-player test | Gap |
 | FPS with a large glowing / textured building (drawing, not in the benchmarks) | - | - | - | - | Gap |
