@@ -28,9 +28,6 @@ internal static class ModSettings
     private const float VanillaReflection = 0.9f;
     private const float DefaultTint = 0.35f;
 
-    // Old(...) takes its arguments as (section, key) pairs.
-    private const int SectionKeyPair = 2;
-
     /// The category (and F6 tab) of the gamepad buttons, user 2026-12-22.
     internal const string PadSection = "Gamepad controls";
 
