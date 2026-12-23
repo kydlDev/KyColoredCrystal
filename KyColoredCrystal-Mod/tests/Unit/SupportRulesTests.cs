@@ -37,4 +37,12 @@ public class SupportRulesTests
             Assert.That(ArchFillerRules.HeightOf(spec), Is.InRange(0.5f, 5f), spec.Id);
         }
     }
+
+    [TestCase(0f)]
+    [TestCase(-1f)]
+    [TestCase(0.001f)]
+    public void Stack_APieceWithoutHeight_IsNoStack(float height)
+    {
+        Assert.That(SupportRules.Stack(height), Is.Zero);
+    }
 }

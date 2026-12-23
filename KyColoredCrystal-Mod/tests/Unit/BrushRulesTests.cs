@@ -82,4 +82,41 @@ public class BrushRulesTests
 
         Assert.That(kept, Is.EqualTo(new CrystalLook(1f, 1f, 1f, 0f, wantOpacity, wantReflection)));
     }
+
+    [Test]
+    public void Keep_GlowSwitchedOn_TakesTheBrushGlow()
+    {
+        var own = new CrystalLook(0f, 0f, 0f, 0f, 0.25f, 0.5f);
+        var painted = new CrystalLook(1f, 1f, 1f, 2f, 1f, 1f);
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(BrushRules.Keep(painted, own, true, true).Glow, Is.EqualTo(2f));
+            Assert.That(BrushRules.Keep(painted, own, true, true, true, false).Glow, Is.Zero);
+        }
+    }
+
+    [Test]
+    public void ClickAndStroke_ExactlyAtTheirTimeLimit()
+    {
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(BrushRules.IsNewPress(BrushRules.SameClickSeconds, 0f), Is.False, "still the same click");
+            Assert.That(BrushRules.StrokeDue(1f, 0.5f, 0.5f), Is.True, "the interval has passed");
+        }
+    }
+
+    [Test]
+    public void WoodColour_RunsFromDarkToMidBrown_AndIsClampedOutside()
+    {
+        (float Red, float Green, float Blue) dark = BrushRules.WoodColour(0f), mid = BrushRules.WoodColour(1f);
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(dark.Red, Is.EqualTo(0.17f).Within(0.0001f));
+            Assert.That(mid.Red, Is.EqualTo(0.42f).Within(0.0001f));
+            Assert.That(BrushRules.WoodColour(-1f), Is.EqualTo(dark));
+            Assert.That(BrushRules.WoodColour(2f), Is.EqualTo(mid));
+        }
+    }
 }

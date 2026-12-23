@@ -181,6 +181,20 @@ public class ArchFillerRulesTests
         }
     }
 
+    [Test]
+    public void CentreOf_IsHalfWayBetweenTheOutermostPoints()
+    {
+        ArchSpec spec = new("test", "Test arch", 0.5f, new[] { 1f, 2f, 5f, 2f, 5f, 4f, 2f, 10f }, new[] { 0f, 0f, 0f });
+        (float x, float y) = ArchFillerRules.CentreOf(spec);
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(x, Is.EqualTo(3f).Within(0.0001f));
+            Assert.That(y, Is.EqualTo(6f).Within(0.0001f));
+            Assert.That(ArchFillerRules.HeightOf(spec), Is.EqualTo(8f).Within(0.0001f));
+        }
+    }
+
     [TestCase(1.0f, 100, 2)]
     [TestCase(1.1f, 100, 3)]
     [TestCase(1.1f, 50, 2)]
