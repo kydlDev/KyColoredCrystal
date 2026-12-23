@@ -4,6 +4,7 @@
 |---|---|---|
 | `Unit/` | pure rules (Domain / Application / Execution are LINKED, not the DLL), NUnit + FsCheck | `dotnet test tests\Unit` (or `dotnet msbuild KyColoredCrystal.csproj -t:UnitTests`) |
 | `Integration/` | the built DLL + package contracts (manifest, versions, Hexium, settings, patch targets, suite guards, architecture rules) AND command flows with fake capabilities | `dotnet test tests\Integration` (`-t:IntegrationTests`); release gates: `--filter TestCategory=ReleaseGate` |
+| `Benchmarks/` | BenchmarkDotNet: brush stroke, reading a look, set copy (snapping, joined pieces), refund, strength, arch triangles; numbers in `_quality/benchmarks.md` | read `Claude\lessons\BENCHMARK_GUIDE.md`, then `dotnet run -c Release -- --filter *Name* --job Dry` in the folder; only when no lab run is live |
 | `TestLab/suites/KyColoredCrystal/` | DrakesTestLab suite: the real game (hooks in `src/Testing/TestHooks`) | `-t:TestLab` (= `Claude\lessons\scripts\lab-guarded.ps1 -Mod KyColoredCrystal`; the lab mod is switched on for the run and ALWAYS off afterwards) |
 | `TestLab/suites/KyColoredCrystal-Manual/` | checkpoints a person answers (looks, real keys) | F9 > Tests in game |
 | `COVERAGE.md` | requirement -> Unit / Integration / TestLab / Manual / Gap | update with every change |

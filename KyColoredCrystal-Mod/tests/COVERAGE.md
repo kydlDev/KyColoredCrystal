@@ -22,9 +22,10 @@ Update this file with every feature and every new test.
 | Stacking to 16 m | SupportRulesTests | - | stack-height | - | Automated |
 | Refund, free crafting | PaidCostRulesTests | - | refund | - | Automated |
 | Rules hold for any input: stored look, tint, set copy, refund, strength | RulePropertyTests (FsCheck) | - | - | - | Automated |
+| Speed of the mod's own calculations at the biggest allowed size | Benchmarks (`_quality/benchmarks.md`), SetGridPropertyTests | - | - | - | Automated (measured by hand) |
 | Config texts | - | - | config-text | - | Automated |
 | Persistence (relog) | CrystalLookRulesTests (stored text) | - | brush-paint, textures | - | Automated |
 | KY-Items contributions | CrystalPieceRulesTests, ArchFillerRulesTests | - | pieces, brush-item | - | Automated |
 | Players without the mod join (T-012) | - | - | - | the user tests it himself | Gap |
 | Non-admin: no Admin tab, paint lock | BrushPaintRulesTests (rule only) | - | - | real 2-player test | Gap |
-| FPS with a large glowing / textured building | - | - | - | - | Gap |
+| FPS with a large glowing / textured building (drawing, not in the benchmarks) | - | - | - | - | Gap |
