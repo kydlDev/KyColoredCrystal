@@ -5,7 +5,6 @@
 using System;
 using System.Collections.Generic;
 using KyColoredCrystal.Bootstrap;
-using KyColoredCrystal.Core;
 using KyColoredCrystal.Features.Pieces.Domain;
 using KydlCore.Common;
 using KydlCore.Features.Items.Contracts;
@@ -46,8 +45,8 @@ internal static class ArchFillerBuilder
 
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"ArchFillerBuilder.Build: {name} returns {(prefab != null ? "a prefab" : "null")} " +
-                           "(line 45)");
+            ModLog.Verbose($"ArchFillerBuilder.Build: {name} returns {(prefab != null ? "a prefab" : "null")} (line " +
+                           $"45)");
         }
 
         return prefab;
@@ -183,7 +182,7 @@ internal static class ArchFillerBuilder
         if (RuleLog.IsOn())
         {
             ModLog.Verbose($"ArchFillerBuilder.ReplaceGlass: {nodes} glass node(s) of {root.name} got the mesh, " +
-                           "returns (line 160)");
+                           $"returns (line 160)");
         }
     }
 
@@ -216,7 +215,7 @@ internal static class ArchFillerBuilder
         if (RuleLog.IsOn())
         {
             ModLog.Verbose($"ArchFillerBuilder.MoveSnapPoints: {wanted} snap point(s) of {root.name} placed, returns " +
-                           "(line 181)");
+                           $"(line 181)");
         }
     }
 
@@ -264,8 +263,8 @@ internal static class ArchFillerBuilder
 
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"ArchFillerBuilder.Icon: {asset} bundle {bundle != null}, sprite {icon != null}, " +
-                           "returns (line 228)");
+            ModLog.Verbose($"ArchFillerBuilder.Icon: {asset} bundle {bundle != null}, sprite {icon != null}, returns " +
+                           $"(line 228)");
         }
     }
 }

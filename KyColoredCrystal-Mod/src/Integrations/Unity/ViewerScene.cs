@@ -1,7 +1,6 @@
 // ViewerScene.cs - the game side of a ModelViewportView: a ModelViewerRig on a layer no game object uses.
 
 using System;
-using KyColoredCrystal.Core;
 using KyColoredCrystal.Ui;
 using KydlCore.Common;
 using KydlCore.Ui;
@@ -27,8 +26,8 @@ internal static class ViewerScene
         bool mainSees = main != null && (main.cullingMask & (1 << layer)) != 0;
         ModLog.Verbose("ViewerScene: layer " + layer + " ('" + LayerMask.LayerToName(layer) + "'), main " +
                        "camera " + (main != null
-                           ? "'" + main.name + "' far clip " + main.farClipPlane.ToString("0") + " m, " +
-                             "sees the layer " + mainSees + ", rendering path " + main.actualRenderingPath
+                           ? "'" + main.name + "' far clip " + main.farClipPlane.ToString("0") + " m, sees the " +
+                             "layer " + mainSees + ", rendering path " + main.actualRenderingPath
                            : "none")
                        + " (the rig stands " + Vector3
                            .Distance(main != null ? main.transform.position : Vector3.zero, ModelViewerRig.Park)

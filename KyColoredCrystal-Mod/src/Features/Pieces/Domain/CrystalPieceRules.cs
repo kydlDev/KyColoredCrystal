@@ -4,7 +4,6 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using KyColoredCrystal.Core;
 
 namespace KyColoredCrystal.Features.Pieces.Domain;
 
@@ -114,7 +113,7 @@ internal static class CrystalPieceRules
         if (RuleLog.IsOn())
         {
             RuleLog.Verbose($"CrystalPieceRules.IsVanilla(size={size}, thickness={thickness}): returns {vanilla} " +
-                            "(line 61)");
+                            $"(line 61)");
         }
 
         return vanilla;
@@ -144,8 +143,8 @@ internal static class CrystalPieceRules
 
         if (RuleLog.IsOn())
         {
-            RuleLog.Verbose($"CrystalPieceRules.PrefabName(size={size}, thickness={thickness}): returns {name} " +
-                            "(line 86)");
+            RuleLog.Verbose($"CrystalPieceRules.PrefabName(size={size}, thickness={thickness}): returns {name} (line " +
+                            $"86)");
         }
 
         return name;
@@ -187,8 +186,8 @@ internal static class CrystalPieceRules
         int amount = Math.Max(1, (int)Math.Ceiling(raw - AmountTolerance));
         if (RuleLog.IsOn())
         {
-            RuleLog.Verbose($"CrystalPieceRules.Amount(size={size}, thickness={thickness}): returns {amount} " +
-                            "(line 124)");
+            RuleLog.Verbose($"CrystalPieceRules.Amount(size={size}, thickness={thickness}): returns {amount} (line " +
+                            $"124)");
         }
 
         return amount;
@@ -214,8 +213,7 @@ internal static class CrystalPieceRules
         bool own = !string.IsNullOrEmpty(pieceName) && pieceName.StartsWith(Prefix, StringComparison.Ordinal);
         if (RuleLog.IsOn())
         {
-            RuleLog.Verbose($"CrystalPieceRules.IsOwn(pieceName={RuleLog.Shown(pieceName)}): returns {own} " +
-                            "(line 149)");
+            RuleLog.Verbose($"CrystalPieceRules.IsOwn(pieceName={RuleLog.Shown(pieceName)}): returns {own} (line 149)");
         }
 
         return own;

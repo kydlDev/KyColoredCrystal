@@ -3,7 +3,6 @@
 using System;
 using KyColoredCrystal.Bootstrap;
 using KyColoredCrystal.Configuration;
-using KyColoredCrystal.Core;
 using KyColoredCrystal.Features.Brush.Domain;
 using KyColoredCrystal.Features.Brush.Infrastructure;
 using KyColoredCrystal.Features.Look.Domain;
@@ -38,8 +37,8 @@ internal static class BrushPageModel
         };
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"BrushPageModel.Build: colour {draft.Hex}, {draft.Mode}, strength " +
-                           $"{draft.TintStrength}, opacity {draft.Opacity}, reflection {draft.Reflection}");
+            ModLog.Verbose($"BrushPageModel.Build: colour {draft.Hex}, {draft.Mode}, strength {draft.TintStrength}, " +
+                           $"opacity {draft.Opacity}, reflection {draft.Reflection}");
         }
 
         return new BrushPage
@@ -160,7 +159,7 @@ internal static class BrushPageModel
         if (RuleLog.IsOn())
         {
             ModLog.Verbose($"BrushPageModel.Preview: section {section} brush ok={brush.IsSuccess}, returns {shown} " +
-                           "(line 103)");
+                           $"(line 103)");
         }
     }
 

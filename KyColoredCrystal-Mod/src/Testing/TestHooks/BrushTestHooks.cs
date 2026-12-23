@@ -123,8 +123,8 @@ internal static class BrushTestHooks
         return text;
     }
 
-    /// One GameProbe screen picture (the same as the PageUp key: lands in _testruns\ <session>
-    ///     \screenshots). Returns "requested" or why not (GameProbe is a dev-only mod, reached by reflection).
+    /// One GameProbe screen picture (the same as the PageUp key: lands in _testruns\&lt;session&gt;\screenshots).
+    /// Returns "requested" or why not (GameProbe is a dev-only mod, reached by reflection).
     [TestHook("KyColoredCrystal.brush.shot")]
     private static string Shot()
     {

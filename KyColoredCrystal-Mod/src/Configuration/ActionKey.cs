@@ -2,7 +2,6 @@
 
 using System;
 using HarmonyLib;
-using KyColoredCrystal.Core;
 using KydlCore.Common;
 using KydlCore.Features.Hub.Contracts;
 

@@ -1,7 +1,6 @@
 // SupportRules.cs - pure rule of the crystal's strength: every piece size can be stacked to 16 metres.
 
 using System;
-using KyColoredCrystal.Core;
 
 namespace KyColoredCrystal.Features.Pieces.Domain;
 

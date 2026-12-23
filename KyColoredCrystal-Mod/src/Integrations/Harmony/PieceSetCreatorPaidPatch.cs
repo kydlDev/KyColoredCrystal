@@ -1,7 +1,6 @@
 // PieceSetCreatorPaidPatch.cs - Harmony patch: a built crystal piece remembers what it cost.
 
 using HarmonyLib;
-using KyColoredCrystal.Core;
 using KyColoredCrystal.Features.Pieces.Infrastructure;
 using KydlCore.Common;
 

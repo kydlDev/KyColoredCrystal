@@ -3,7 +3,6 @@
 
 using System.Collections;
 using KyColoredCrystal.Bootstrap;
-using KyColoredCrystal.Core;
 using KyColoredCrystal.Features.Look.Domain;
 using KyColoredCrystal.Features.Look.Infrastructure;
 using KydlCore.Common;

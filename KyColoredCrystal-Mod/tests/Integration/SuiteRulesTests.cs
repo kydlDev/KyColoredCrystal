@@ -89,8 +89,8 @@ public class SuiteRulesTests
         var fixedOnes = ((ArrayList)Suite()["configOverrides"]).Cast<Dictionary<string, object>>()
             .Where(o => (string)o["guid"] == "com.kydldev.KyColoredCrystal")
             .Select(o => (string)o["section"] + "/" + (string)o["key"]).ToList();
-        Assert.That(bound.Except(fixedOnes), Is.Empty, "the suite sets every player setting (the " +
-                                                       "user's manual config must not change a result)");
+        Assert.That(bound.Except(fixedOnes), Is.Empty, "the suite sets every player setting (the user's manual " +
+                                                       "config must not change a result)");
     }
 
     [Test]
@@ -106,8 +106,8 @@ public class SuiteRulesTests
             bool arena = first != null && Equals(first["do"], "hook") &&
                          Equals(first["name"], "KyColoredCrystal.arena");
             Assert.That(arena, Is.True,
-                Path.GetFileName(f) + ": the first step must be the KyColoredCrystal.arena hook (" +
-                "every test starts on the arena spot, away from the lab start)");
+                Path.GetFileName(f) + ": the first step must be the KyColoredCrystal.arena hook (every test starts " +
+                "on the arena spot, away from the lab start)");
         }
     }
 

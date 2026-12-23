@@ -1,6 +1,5 @@
 // BrushDesign.cs - everything one stroke puts on a piece: colour, opacity, reflection, mode and tint strength.
 
-using KyColoredCrystal.Core;
 using KyColoredCrystal.Features.Look.Domain;
 
 namespace KyColoredCrystal.Features.Brush.Domain;

@@ -58,13 +58,13 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
         // the UI kit, its log, the input lock and the F6 hub belong to KydlCore: this mod sets no log sink / owner /
         // lock and has no menu key
         ModSettings.Bind(Config);
-        // KydlCore ServerSync: the version check and (with ModSync.Share(entry)) server-synced settings
+        // KydlCore ServerSync: the version check and (with KyNetwork.Share(ModSync.Sync, entry)) server-synced settings
         ModSync.Start();
-        ModSync.ShareAdminOnly(Config); // "Players can change designs" is the server's to decide
+        KyNetwork.ShareAdminOnly(ModSync.Sync, Config); // "Players can change designs" is the server's to decide
         _cfgWatcher = new ConfigReloader(Config);
         Loc.Register(UiText.En); // Ui. = KyColoredCrystal.Ui (the Unity project's views and texts, linked into the mod)
 
-        Bundle = LoadBundle();
+        Bundle = KyBundles.Load(BundleName);
         // Harmony patches live in src/Integrations/Harmony; each one asks the FeatureRegistry whether its feature runs
         new Harmony(ModGuid).PatchAll(typeof(Plugin).Assembly);
         _installer = new ModInstaller(Config);
@@ -106,9 +106,9 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
 
         Dispose();
         ModLog.Verbose(
-            $"Plugin: destroyed - config listener removed, " +
-            $"installer {(hadInstaller ? "uninstalled" : "was never installed")}, config " +
-            $"watcher {(hadWatcher ? "disposed" : "was never created")}");
+            $"Plugin: destroyed - config listener removed, installer " +
+            $"{(hadInstaller ? "uninstalled" : "was never installed")}, config watcher " +
+            $"{(hadWatcher ? "disposed" : "was never created")}");
     }
 
     /// <summary>Stops the config file watcher (called from OnDestroy; safe to call twice).</summary>
@@ -132,62 +132,5 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
         {
             _installer.Refresh();
         }
-    }
-
-    // 1) embedded in the DLL (Kydl.Mod.targets embeds Assets\<bundle>; read fully into memory: LoadFromStream breaks
-    // once the stream
-    //    is disposed), 2) the file next to the DLL (the Gale test profile gets both). No bundle at all is normal for a
-    //    new mod.
-    private static AssetBundle LoadBundle()
-    {
-        Assembly asm = typeof(Plugin).Assembly;
-        foreach (string res in asm.GetManifestResourceNames())
-        {
-            if (res != BundleName && !res.EndsWith("." + BundleName))
-            {
-                continue;
-            }
-
-            using (Stream stream = asm.GetManifestResourceStream(res))
-            {
-                using (var ms = new MemoryStream())
-                {
-                    if (stream != null)
-                    {
-                        stream.CopyTo(ms);
-                    }
-
-                    var b = AssetBundle.LoadFromMemory(ms.ToArray());
-                    if (b != null)
-                    {
-                        ModLog.Verbose("Plugin: bundle '" + BundleName + "' loaded from the DLL (" +
-                                       b.GetAllAssetNames().Length + " asset(s))");
-                        return b;
-                    }
-
-                    ModLog.Warn("Plugin: the embedded bundle '" + res + "' could not be loaded");
-                }
-            }
-        }
-
-        string path = Path.Combine(Path.GetDirectoryName(asm.Location) ?? "", BundleName);
-        if (!File.Exists(path))
-        {
-            ModLog.Verbose("Plugin: no bundle '" + BundleName + "' (not embedded, not at " + path +
-                           ") - fine until the mod has assets");
-            return null;
-        }
-
-        var fromFile = AssetBundle.LoadFromFile(path);
-        if (fromFile == null)
-        {
-            ModLog.Warn("Plugin: bundle file " + path + " could not be loaded");
-        }
-        else
-        {
-            ModLog.Verbose("Plugin: bundle loaded from " + path);
-        }
-
-        return fromFile;
     }
 }

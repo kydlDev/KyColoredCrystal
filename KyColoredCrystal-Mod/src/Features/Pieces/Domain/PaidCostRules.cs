@@ -4,7 +4,6 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
-using KyColoredCrystal.Core;
 
 namespace KyColoredCrystal.Features.Pieces.Domain;
 

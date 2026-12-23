@@ -5,7 +5,6 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
-using KyColoredCrystal.Core;
 
 namespace KyColoredCrystal.Features.Pieces.Domain;
 
@@ -26,7 +25,7 @@ internal sealed class ArchSpec
         if (RuleLog.IsOn())
         {
             RuleLog.Verbose($"ArchSpec: {id} {label}, {outline.Length / ArchFillerRules.Pair} outline point(s), " +
-                            "returns (line 29)");
+                            $"returns (line 29)");
         }
     }
 
@@ -242,7 +241,7 @@ internal static class ArchFillerRules
         if (RuleLog.IsOn())
         {
             RuleLog.Verbose($"ArchFillerRules.Amount(area={area:0.##}, thickness={thickness}): returns {amount} " +
-                            "(line 138)");
+                            $"(line 138)");
         }
 
         return amount;
@@ -274,9 +273,8 @@ internal static class ArchFillerRules
         int[] result = remaining.Count == Corners ? triangles.ToArray() : Array.Empty<int>();
         if (RuleLog.IsOn())
         {
-            RuleLog.Verbose($"ArchFillerRules.Triangulate: {count} point(s), " +
-                            $"returns {result.Length / Corners} triangle(s) " +
-                            "(line 166)");
+            RuleLog.Verbose($"ArchFillerRules.Triangulate: {count} point(s), returns {result.Length / Corners} " +
+                            $"triangle(s) (line 166)");
         }
 
         return result;

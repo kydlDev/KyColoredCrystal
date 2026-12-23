@@ -1,7 +1,6 @@
 // PlayerUpdateBrushPatch.cs - Harmony patch: the brush's copy key is read once per frame of the local player.
 
 using HarmonyLib;
-using KyColoredCrystal.Core;
 using KyColoredCrystal.Features.Brush.Infrastructure;
 using KydlCore.Common;
 

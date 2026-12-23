@@ -2,7 +2,6 @@
 // kydl:read-only-observer - the stand-ins exist only on this screen (no ZDO).
 
 using System.Collections.Generic;
-using KyColoredCrystal.Core;
 using KyColoredCrystal.Features.Look.Domain;
 using KyColoredCrystal.Features.Look.Infrastructure;
 using KyColoredCrystal.Features.Sets.Domain;

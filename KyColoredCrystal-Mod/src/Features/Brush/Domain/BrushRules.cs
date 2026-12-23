@@ -2,7 +2,6 @@
 
 using System;
 using System.Globalization;
-using KyColoredCrystal.Core;
 using KyColoredCrystal.Features.Look.Domain;
 using KydlCore.Core;
 
@@ -125,7 +124,7 @@ internal static class BrushRules
         if (RuleLog.IsOn())
         {
             RuleLog.Verbose($"BrushRules.MayPaint(playersAllowed={playersAllowed}, isAdmin={isAdmin}): returns {may} " +
-                            "(line 131)");
+                            $"(line 131)");
         }
 
         return may;
@@ -153,7 +152,7 @@ internal static class BrushRules
         if (RuleLog.IsOn())
         {
             RuleLog.Verbose($"BrushRules.StrokeDue(now={now}, last={lastStroke}, interval={interval}): returns {due} " +
-                            "(line 140)");
+                            $"(line 140)");
         }
 
         return due;

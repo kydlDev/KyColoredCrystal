@@ -4,7 +4,6 @@
 using System;
 using KyColoredCrystal.Bootstrap;
 using KyColoredCrystal.Configuration;
-using KyColoredCrystal.Core;
 using KyColoredCrystal.Features.Brush.Domain;
 using KyColoredCrystal.Features.Look.Domain;
 using KyColoredCrystal.Presentation.Hub.Registration;

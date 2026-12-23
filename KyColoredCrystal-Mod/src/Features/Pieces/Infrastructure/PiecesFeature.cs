@@ -5,7 +5,6 @@ using System;
 using System.Collections.Generic;
 using HarmonyLib;
 using KyColoredCrystal.Configuration;
-using KyColoredCrystal.Core;
 using KyColoredCrystal.Features.Pieces.Domain;
 using KydlCore.Common;
 using KydlCore.Core;

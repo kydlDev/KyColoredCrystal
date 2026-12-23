@@ -2,7 +2,6 @@
 // kydl:read-only-observer - it asks the brush feature and only cancels the local player's swing; no creature is driven.
 
 using HarmonyLib;
-using KyColoredCrystal.Core;
 using KyColoredCrystal.Features.Brush.Infrastructure;
 using KydlCore.Common;
 

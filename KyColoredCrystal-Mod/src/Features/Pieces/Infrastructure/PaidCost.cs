@@ -2,7 +2,6 @@
 
 using System.Collections.Generic;
 using System.Linq;
-using KyColoredCrystal.Core;
 using KyColoredCrystal.Features.Look.Domain;
 using KyColoredCrystal.Features.Pieces.Domain;
 using KydlCore.Common;

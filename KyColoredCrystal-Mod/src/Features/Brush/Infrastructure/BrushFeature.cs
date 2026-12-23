@@ -2,7 +2,6 @@
 // kydl:read-only-observer - it only reads the local player (held item) and cancels that player's swing.
 
 using KyColoredCrystal.Configuration;
-using KyColoredCrystal.Core;
 using KyColoredCrystal.Features.Brush.Domain;
 using KyColoredCrystal.Features.Sets.Infrastructure;
 using KyColoredCrystal.Presentation.Hub.Registration;

@@ -4,7 +4,6 @@
 using System;
 using KyColoredCrystal.Bootstrap;
 using KyColoredCrystal.Configuration;
-using KyColoredCrystal.Core;
 using KydlCore.Common;
 using UnityEngine;
 using Object = UnityEngine.Object;
@@ -81,8 +80,8 @@ internal static class BrushLook
 
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"BrushLook.SetIcon: bundle {bundle != null}, sprite {icon != null}, returns {done} " +
-                           "(line 74)");
+            ModLog.Verbose($"BrushLook.SetIcon: bundle {bundle != null}, sprite {icon != null}, returns {done} (line " +
+                           $"74)");
         }
 
         return done;
@@ -179,7 +178,7 @@ internal static class BrushLook
         if (RuleLog.IsOn())
         {
             ModLog.Verbose($"BrushLook.FindMesh: mesh={(mesh != null ? mesh.name : "none")}, returns {mesh != null} " +
-                           "(line 76)");
+                           $"(line 76)");
         }
 
         return mesh;
@@ -196,16 +195,16 @@ internal static class BrushLook
             Turn(fitted, HeadTurn(placeholder.bounds));
             if (RuleLog.IsOn())
             {
-                ModLog.Verbose($"BrushLook.Fitted: placeholder bounds {placeholder.bounds.center}/" +
-                               $"{placeholder.bounds.size}, brush bounds now {fitted.bounds.center}/" +
-                               $"{fitted.bounds.size}");
+                ModLog.Verbose($"BrushLook.Fitted: placeholder bounds " +
+                               $"{placeholder.bounds.center}/{placeholder.bounds.size}, brush bounds now " +
+                               $"{fitted.bounds.center}/{fitted.bounds.size}");
             }
         }
 
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"BrushLook.Fitted: mesh {fitted.name} with {fitted.vertexCount} vertices, returns " +
-                           "(line 120)");
+            ModLog.Verbose($"BrushLook.Fitted: mesh {fitted.name} with {fitted.vertexCount} vertices, returns (line " +
+                           $"120)");
         }
 
         return fitted;

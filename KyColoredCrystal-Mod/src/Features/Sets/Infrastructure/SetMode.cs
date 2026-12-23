@@ -3,7 +3,6 @@
 using System;
 using System.Collections.Generic;
 using KyColoredCrystal.Configuration;
-using KyColoredCrystal.Core;
 using KyColoredCrystal.Features.Brush.Infrastructure;
 using KyColoredCrystal.Features.Sets.Domain;
 using KydlCore.Common;

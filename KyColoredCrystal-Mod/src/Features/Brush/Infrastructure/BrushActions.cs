@@ -2,7 +2,6 @@
 // kydl:read-only-observer - it only reads the local player's held item; it never moves, commands or spawns a creature.
 
 using KyColoredCrystal.Configuration;
-using KyColoredCrystal.Core;
 using KyColoredCrystal.Features.Brush.Domain;
 using KyColoredCrystal.Features.Look.Domain;
 using KyColoredCrystal.Features.Look.Infrastructure;

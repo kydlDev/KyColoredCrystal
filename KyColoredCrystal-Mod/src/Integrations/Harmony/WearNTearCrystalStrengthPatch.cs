@@ -1,7 +1,6 @@
 // WearNTearCrystalStrengthPatch.cs - Harmony patch: crystal pieces lose support so that 16 metres can be stacked.
 
 using HarmonyLib;
-using KyColoredCrystal.Core;
 using KyColoredCrystal.Features.Pieces.Infrastructure;
 using KydlCore.Common;
 

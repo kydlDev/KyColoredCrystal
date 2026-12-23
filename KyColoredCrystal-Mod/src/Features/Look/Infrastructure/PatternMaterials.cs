@@ -2,7 +2,6 @@
 
 using System.Linq;
 using KyColoredCrystal.Bootstrap;
-using KyColoredCrystal.Core;
 using KyColoredCrystal.Features.Look.Domain;
 using KydlCore.Common;
 using UnityEngine;
@@ -97,8 +96,8 @@ internal static class PatternMaterials
         }
         else
         {
-            ModLog.Warn($"PatternMaterials.Make: no usable shader for {name} (found {shader != null}), " +
-                        "plain crystal is shown");
+            ModLog.Warn($"PatternMaterials.Make: no usable shader for {name} (found {shader != null}), plain crystal " +
+                        $"is shown");
         }
 
         ModLog.Verbose($"PatternMaterials.Make({name}): returns {RuleLog.Shown(material)}");

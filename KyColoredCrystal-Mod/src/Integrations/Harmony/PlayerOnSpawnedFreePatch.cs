@@ -1,7 +1,6 @@
 // PlayerOnSpawnedFreePatch.cs - Harmony patch: the free crafting switch is applied when a world was entered.
 
 using HarmonyLib;
-using KyColoredCrystal.Core;
 using KyColoredCrystal.Features.Pieces.Infrastructure;
 using KydlCore.Common;
 

@@ -1,7 +1,6 @@
 // SetFeature.cs - the set copy feature: a mode of the KY Brush that copies placed crystal pieces (R4, T-010).
 
 using KyColoredCrystal.Configuration;
-using KyColoredCrystal.Core;
 using KydlCore.Common;
 using KydlCore.Core;
 

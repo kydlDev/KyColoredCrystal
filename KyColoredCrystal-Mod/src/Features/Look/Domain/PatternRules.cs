@@ -1,7 +1,6 @@
 // PatternRules.cs - pure rules of the crystal textures: which numbers are valid and which colour a texture gets.
 
 using System;
-using KyColoredCrystal.Core;
 
 namespace KyColoredCrystal.Features.Look.Domain;
 

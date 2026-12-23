@@ -2,7 +2,6 @@
 // kydl:read-only-observer - it only draws an outline on the local screen.
 
 using System.Collections.Generic;
-using KyColoredCrystal.Core;
 using KyColoredCrystal.Features.Sets.Domain;
 using KydlCore.Common;
 using UnityEngine;

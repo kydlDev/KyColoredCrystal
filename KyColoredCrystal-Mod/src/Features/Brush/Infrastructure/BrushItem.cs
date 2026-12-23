@@ -2,7 +2,6 @@
 
 using KyColoredCrystal.Bootstrap;
 using KyColoredCrystal.Configuration;
-using KyColoredCrystal.Core;
 using KyColoredCrystal.Features.Brush.Domain;
 using KyColoredCrystal.Features.Sets.Infrastructure;
 using KydlCore.Common;

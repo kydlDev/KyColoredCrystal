@@ -1,7 +1,6 @@
 // PieceAwakeLookPatch.cs - Harmony patch: a crystal piece that wakes up shows its saved look.
 
 using HarmonyLib;
-using KyColoredCrystal.Core;
 using KyColoredCrystal.Features.Look.Infrastructure;
 using KydlCore.Common;
 

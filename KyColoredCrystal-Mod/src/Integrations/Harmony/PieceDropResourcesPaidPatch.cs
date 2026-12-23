@@ -1,7 +1,6 @@
 // PieceDropResourcesPaidPatch.cs - Harmony patch: a broken crystal piece returns what was paid for it.
 
 using HarmonyLib;
-using KyColoredCrystal.Core;
 using KyColoredCrystal.Features.Pieces.Infrastructure;
 using KydlCore.Common;
 

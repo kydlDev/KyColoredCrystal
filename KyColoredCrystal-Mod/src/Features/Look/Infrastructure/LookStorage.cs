@@ -1,6 +1,5 @@
 // LookStorage.cs - where a piece keeps its look: a string in its ZDO, and the message that refreshes everybody.
 
-using KyColoredCrystal.Core;
 using KydlCore.Common;
 
 namespace KyColoredCrystal.Features.Look.Infrastructure;

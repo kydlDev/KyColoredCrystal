@@ -1,7 +1,6 @@
 // CrystalLook.cs - the per-piece look of a crystal item: colour, glow, opacity and reflection.
 
 using System;
-using KyColoredCrystal.Core;
 
 namespace KyColoredCrystal.Features.Look.Domain;
 

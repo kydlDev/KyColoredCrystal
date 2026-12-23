@@ -2,7 +2,6 @@
 
 using System.Collections.Generic;
 using HarmonyLib;
-using KyColoredCrystal.Core;
 using KyColoredCrystal.Features.Brush.Infrastructure;
 using KyColoredCrystal.Features.Look.Infrastructure;
 using KyColoredCrystal.Features.Sets.Domain;

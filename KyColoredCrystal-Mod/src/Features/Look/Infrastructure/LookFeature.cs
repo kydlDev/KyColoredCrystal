@@ -1,7 +1,6 @@
 // LookFeature.cs - the look feature: shows the saved look of every crystal piece and takes live repaints.
 
 using KyColoredCrystal.Configuration;
-using KyColoredCrystal.Core;
 using KyColoredCrystal.Features.Look.Domain;
 using KydlCore.Common;
 using KydlCore.Core;

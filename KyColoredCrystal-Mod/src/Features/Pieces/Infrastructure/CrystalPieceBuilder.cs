@@ -2,7 +2,6 @@
 // kydl:read-only-observer - it only edits the clone it just made; no creature or vanilla prefab is touched.
 
 using KyColoredCrystal.Bootstrap;
-using KyColoredCrystal.Core;
 using KyColoredCrystal.Features.Pieces.Domain;
 using KydlCore.Common;
 using KydlCore.Features.Items.Contracts;
@@ -33,7 +32,7 @@ internal static class CrystalPieceBuilder
         if (RuleLog.IsOn())
         {
             ModLog.Verbose($"CrystalPieceBuilder.Build: {name} returns {(prefab != null ? "a prefab" : "null")} " +
-                           "(line 33)");
+                           $"(line 33)");
         }
 
         return prefab;
@@ -62,8 +61,8 @@ internal static class CrystalPieceBuilder
         };
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"CrystalPieceBuilder.Contribution: {contribution.Id} returns a piece contribution " +
-                           "(line 61)");
+            ModLog.Verbose($"CrystalPieceBuilder.Contribution: {contribution.Id} returns a piece contribution (line " +
+                           $"61)");
         }
 
         return contribution;
@@ -93,7 +92,7 @@ internal static class CrystalPieceBuilder
         if (RuleLog.IsOn())
         {
             ModLog.Verbose($"CrystalPieceBuilder.Refit: {prefab.name} {parts} part(s) moved and scaled, returns " +
-                           "(line 85)");
+                           $"(line 85)");
         }
     }
 
@@ -127,8 +126,8 @@ internal static class CrystalPieceBuilder
 
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"CrystalPieceBuilder.Icon: {name} bundle {bundle != null}, sprite {icon != null}, " +
-                           $"piece {piece != null}, returns (line 135)");
+            ModLog.Verbose($"CrystalPieceBuilder.Icon: {name} bundle {bundle != null}, sprite {icon != null}, piece " +
+                           $"{piece != null}, returns (line 135)");
         }
     }
 

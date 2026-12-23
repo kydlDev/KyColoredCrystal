@@ -2,7 +2,6 @@
 
 using System;
 using System.Globalization;
-using KyColoredCrystal.Core;
 using KydlCore.Core;
 
 namespace KyColoredCrystal.Features.Look.Domain;
@@ -153,8 +152,8 @@ internal static class CrystalLookRules
 
         if (RuleLog.IsOn())
         {
-            RuleLog.Verbose($"CrystalLookRules.ForRepaint(text={RuleLog.Shown(text)}): " +
-                            $"returns {RuleLog.Shown(response)} (line 137)");
+            RuleLog.Verbose($"CrystalLookRules.ForRepaint(text={RuleLog.Shown(text)}): returns " +
+                            $"{RuleLog.Shown(response)} (line 137)");
         }
 
         return response;
@@ -170,8 +169,8 @@ internal static class CrystalLookRules
                         pieceName.StartsWith(OwnArchPrefix, StringComparison.Ordinal));
         if (RuleLog.IsOn())
         {
-            RuleLog.Verbose($"CrystalLookRules.AppliesTo(pieceName={RuleLog.Shown(pieceName)}): " +
-                            $"returns {applies} (line 146)");
+            RuleLog.Verbose($"CrystalLookRules.AppliesTo(pieceName={RuleLog.Shown(pieceName)}): returns {applies} " +
+                            $"(line 146)");
         }
 
         return applies;
@@ -212,8 +211,8 @@ internal static class CrystalLookRules
 
         if (RuleLog.IsOn())
         {
-            RuleLog.Verbose($"CrystalLookRules.RoleOf(materialName={RuleLog.Shown(materialName)}): " +
-                            $"returns {role} (line 172)");
+            RuleLog.Verbose($"CrystalLookRules.RoleOf(materialName={RuleLog.Shown(materialName)}): returns {role} " +
+                            $"(line 172)");
         }
 
         return role;
