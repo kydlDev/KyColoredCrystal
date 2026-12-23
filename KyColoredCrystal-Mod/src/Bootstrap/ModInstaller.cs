@@ -18,12 +18,20 @@ namespace KyColoredCrystal.Bootstrap;
 /// </summary>
 internal sealed class ModInstaller : KyModInstaller
 {
+    private const int SettingsPlace = 100;
+
     internal ModInstaller(ConfigFile config) : base(Plugin.ModGuid, Plugin.ModName, config)
     {
         ModLog.Verbose($"ModInstaller: made for {Title}");
     }
 
     internal static ModInstaller Current => Find<ModInstaller>();
+
+    /// <inheritdoc />
+    protected override int SettingsOrder => SettingsPlace;
+
+    /// <inheritdoc />
+    protected override string SettingsTitle => Loc.T("kycoloredcrystal_tab_settings");
 
     /// <inheritdoc />
     protected override IEnumerable<IFeature> CreateFeatures()
@@ -42,16 +50,8 @@ internal sealed class ModInstaller : KyModInstaller
     /// <inheritdoc />
     protected override bool RegisterPage()
     {
-        bool added = HubTabs.RegisterModPage(Config);
+        bool added = HubTabs.PrepareGroups() & base.RegisterPage();
         ModLog.Verbose($"ModInstaller.RegisterPage: returns {added}");
         return added;
-    }
-
-    /// <inheritdoc />
-    protected override bool UnregisterPage()
-    {
-        bool gone = HubTabs.UnregisterModPage();
-        ModLog.Verbose($"ModInstaller.UnregisterPage: returns {gone}");
-        return gone;
     }
 }

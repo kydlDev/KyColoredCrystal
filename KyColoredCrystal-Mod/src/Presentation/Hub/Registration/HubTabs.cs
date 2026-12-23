@@ -19,27 +19,20 @@ namespace KyColoredCrystal.Presentation.Hub.Registration;
 /// </summary>
 internal static class HubTabs
 {
-    internal const string SettingsId = "settings", BrushId = "brush";
+    internal const string BrushId = "brush";
     internal const string BrushGroup = "Brush";
     private const string AdminGroup = "Admin";
-
-    private const int SettingsOrder = 100;
 
     /// True while the brush page is registered (test hooks).
     internal static bool HasBrushPage { get; private set; }
 
-    /// Once from ModInstaller.Install: the mod's title and settings tab. Expected outcome: the tab is registered.
-    internal static bool RegisterModPage(ConfigFile config)
+    /// Before the settings tab: the translatable tab titles and who sees the Admin tab. Expected outcome: true.
+    internal static bool PrepareGroups()
     {
-        KyHub.SetModTitle(Plugin.ModGuid, Plugin.ModName);
-        // the tab titles come from English.json
-        KyConfigText.RegisterTabs("Settings", BrushGroup, "Controls", ModSettings.PadSection, AdminGroup);
-        KyHub.SetGroupVisible(Plugin.ModGuid, AdminGroup, AdminTabShown);
-        KyTab settings = KyHub.AddTab(Plugin.ModGuid, SettingsId, Loc.T("kycoloredcrystal_tab_settings"),
-            () => KyHub.ConfigEntries(config),
-            SettingsOrder);
-        ModLog.Verbose("HubTabs: title + settings tab " + (settings != null ? "registered" : "FAILED"));
-        return settings != null;
+        int titles = KyConfigText.RegisterTabs("Settings", BrushGroup, "Controls", ModSettings.PadSection, AdminGroup);
+        bool visible = KyHub.SetGroupVisible(Plugin.ModGuid, AdminGroup, AdminTabShown);
+        ModLog.Verbose($"HubTabs.PrepareGroups: {titles} tab titles, returns {visible}");
+        return visible;
     }
 
     /// The brush feature's page (its Start): the colour wheel, tint and glass sit at the top of the "Brush" category
@@ -67,23 +60,5 @@ internal static class HubTabs
         bool shown = ZNet.instance == null || KyAdmin.IsLocalAdmin;
         ModLog.Verbose($"HubTabs.AdminTabShown: returns {shown}");
         return shown;
-    }
-
-    /// Mod unload: every tab of this mod is removed. Expected outcome: the settings tab is gone.
-    internal static bool UnregisterModPage()
-    {
-        bool removed = RemoveTab(SettingsId);
-        ModLog.Verbose($"HubTabs.UnregisterModPage: returns {removed} - tab={SettingsId}");
-        return removed;
-    }
-
-    private static bool RemoveTab(string id)
-    {
-        bool removed = KyHub.RemoveTab(Plugin.ModGuid, id);
-        bool gone = !KyHub.HasTab(Plugin.ModGuid, id);
-        ModLog.Verbose("HubTabs: tab '" + id + "' " + (removed
-            ? "removed"
-            : "was not registered") + (gone ? "" : " - STILL THERE"));
-        return gone;
     }
 }
