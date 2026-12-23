@@ -10,7 +10,6 @@ using KyColoredCrystal.Bootstrap;
 using KyColoredCrystal.Configuration;
 using KyColoredCrystal.Core;
 using KyColoredCrystal.Ui;
-using KydlCore.Common;
 using UnityEngine;
 
 // the assembly carries the mod version (Sonar S3904); a test keeps ModVersion = manifest.json

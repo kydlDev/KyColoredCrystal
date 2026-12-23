@@ -2,8 +2,6 @@
 
 using System;
 using KyColoredCrystal.Ui;
-using KydlCore.Common;
-using KydlCore.Ui;
 using UnityEngine;
 
 namespace KyColoredCrystal.Integrations.Unity;

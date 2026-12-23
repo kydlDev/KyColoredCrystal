@@ -8,8 +8,6 @@ using KyColoredCrystal.Features.Brush.Infrastructure;
 using KyColoredCrystal.Features.Look.Domain;
 using KyColoredCrystal.Presentation.Hub.Registration;
 using KyColoredCrystal.Ui;
-using KydlCore.Common;
-using KydlCore.Core;
 
 namespace KyColoredCrystal.Presentation.Hub.ViewModels;
 

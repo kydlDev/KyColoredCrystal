@@ -6,8 +6,6 @@ using BepInEx;
 using BepInEx.Bootstrap;
 using BepInEx.Configuration;
 using KyColoredCrystal.Bootstrap;
-using KydlCore.Common;
-using KydlCore.Core;
 
 namespace KyColoredCrystal.Testing.TestHooks;
 

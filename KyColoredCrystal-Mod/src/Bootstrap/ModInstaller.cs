@@ -7,9 +7,6 @@ using KyColoredCrystal.Features.Look.Infrastructure;
 using KyColoredCrystal.Features.Pieces.Infrastructure;
 using KyColoredCrystal.Features.Sets.Infrastructure;
 using KyColoredCrystal.Presentation.Hub.Registration;
-using KydlCore.Common;
-using KydlCore.Core;
-using KydlCore.Features.Hub.Contracts;
 
 namespace KyColoredCrystal.Bootstrap;
 

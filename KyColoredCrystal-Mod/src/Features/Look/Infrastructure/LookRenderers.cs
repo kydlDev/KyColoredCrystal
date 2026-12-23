@@ -3,7 +3,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using KyColoredCrystal.Features.Look.Domain;
-using KydlCore.Common;
 using UnityEngine;
 
 namespace KyColoredCrystal.Features.Look.Infrastructure;

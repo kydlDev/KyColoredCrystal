@@ -3,8 +3,6 @@
 
 using KyColoredCrystal.Bootstrap;
 using KyColoredCrystal.Features.Pieces.Domain;
-using KydlCore.Common;
-using KydlCore.Features.Items.Contracts;
 using UnityEngine;
 
 namespace KyColoredCrystal.Features.Pieces.Infrastructure;

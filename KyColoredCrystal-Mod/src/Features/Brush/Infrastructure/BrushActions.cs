@@ -5,8 +5,6 @@ using KyColoredCrystal.Configuration;
 using KyColoredCrystal.Features.Brush.Domain;
 using KyColoredCrystal.Features.Look.Domain;
 using KyColoredCrystal.Features.Look.Infrastructure;
-using KydlCore.Common;
-using KydlCore.Core;
 using UnityEngine;
 
 namespace KyColoredCrystal.Features.Brush.Infrastructure;

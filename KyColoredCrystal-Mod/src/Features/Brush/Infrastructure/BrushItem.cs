@@ -4,8 +4,6 @@ using KyColoredCrystal.Bootstrap;
 using KyColoredCrystal.Configuration;
 using KyColoredCrystal.Features.Brush.Domain;
 using KyColoredCrystal.Features.Sets.Infrastructure;
-using KydlCore.Common;
-using KydlCore.Features.Items.Contracts;
 using UnityEngine;
 
 namespace KyColoredCrystal.Features.Brush.Infrastructure;

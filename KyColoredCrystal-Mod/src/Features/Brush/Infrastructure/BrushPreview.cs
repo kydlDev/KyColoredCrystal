@@ -5,7 +5,6 @@ using System.Collections;
 using KyColoredCrystal.Bootstrap;
 using KyColoredCrystal.Features.Look.Domain;
 using KyColoredCrystal.Features.Look.Infrastructure;
-using KydlCore.Common;
 using UnityEngine;
 
 namespace KyColoredCrystal.Features.Brush.Infrastructure;

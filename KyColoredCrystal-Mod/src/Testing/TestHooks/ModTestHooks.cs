@@ -2,8 +2,6 @@
 
 using KyColoredCrystal.Bootstrap;
 using KyColoredCrystal.Presentation.Hub.Registration;
-using KydlCore.Common;
-using KydlCore.Features.Hub.Contracts;
 
 namespace KyColoredCrystal.Testing.TestHooks;
 

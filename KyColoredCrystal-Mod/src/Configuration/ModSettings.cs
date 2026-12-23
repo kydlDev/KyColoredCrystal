@@ -1,13 +1,9 @@
 // ModSettings.cs - the player config entries and the dev-only Tunable values of the mod.
 
 using System;
-using System.Collections;
-using System.Reflection;
 using BepInEx.Configuration;
-using HarmonyLib;
 using KyColoredCrystal.Features.Brush.Domain;
 using KyColoredCrystal.Features.Look.Domain;
-using KydlCore.Common;
 using UnityEngine;
 using KyAttributes = KydlCore.Common.ConfigurationManagerAttributes;
 
@@ -130,7 +126,7 @@ internal static class ModSettings
                 ConfigTools.Capture(c); // before the first Bind: every Bind saves the file with what BepInEx parsed
 
         EnableMod = c.Bind("General", "Enable Mod", KyMovedSettings.Old(c, true, "General", "Enable mod", "General",
-            "EnableAll"),
+                "EnableAll"),
             ConfigOrder.First(
                 "Switches the whole mod on / off while playing. Off: no effects from this mod; things already built " +
                 "stay in the world."));

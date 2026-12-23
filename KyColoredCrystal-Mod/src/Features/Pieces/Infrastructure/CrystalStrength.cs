@@ -1,6 +1,5 @@
 // CrystalStrength.cs - the mark on a crystal piece that says how much support it loses per metre.
 
-using KydlCore.Common;
 using UnityEngine;
 
 namespace KyColoredCrystal.Features.Pieces.Infrastructure;

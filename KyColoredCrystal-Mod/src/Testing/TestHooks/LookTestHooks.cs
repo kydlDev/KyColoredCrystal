@@ -2,7 +2,6 @@
 
 using System.Linq;
 using KyColoredCrystal.Features.Look.Infrastructure;
-using KydlCore.Common;
 using UnityEngine;
 
 namespace KyColoredCrystal.Testing.TestHooks;

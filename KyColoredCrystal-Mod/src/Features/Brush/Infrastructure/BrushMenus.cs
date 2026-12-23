@@ -7,8 +7,6 @@ using KyColoredCrystal.Configuration;
 using KyColoredCrystal.Features.Brush.Domain;
 using KyColoredCrystal.Features.Look.Domain;
 using KyColoredCrystal.Presentation.Hub.Registration;
-using KydlCore.Common;
-using KydlCore.Features.Hub.Contracts;
 
 namespace KyColoredCrystal.Features.Brush.Infrastructure;
 

@@ -2,8 +2,6 @@
 
 using KyColoredCrystal.Configuration;
 using KyColoredCrystal.Features.Look.Domain;
-using KydlCore.Common;
-using KydlCore.Core;
 using UnityEngine;
 
 namespace KyColoredCrystal.Features.Look.Infrastructure;
