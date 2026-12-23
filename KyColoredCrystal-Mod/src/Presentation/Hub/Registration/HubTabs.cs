@@ -26,7 +26,7 @@ internal static class HubTabs
     /// True while the brush page is registered (test hooks).
     internal static bool HasBrushPage { get; private set; }
 
-    /// Before the settings tab: the translatable tab titles and who sees the Admin tab. Expected outcome: true.
+    /// The translatable tab titles and who sees the Admin tab. Expected outcome: true.
     internal static bool PrepareGroups()
     {
         int titles = KyConfigText.RegisterTabs("Settings", BrushGroup, "Controls", ModSettings.PadSection, AdminGroup);

@@ -21,6 +21,3 @@
 - Integration tests: 100
 - TestLab tests: 21
 - Visual tests: 4
-
-### Changed
-- The code that starts the mod, adds its F6 page and reads the settings of older versions comes from KydlCore 1.3.0 instead of an own copy. Nothing changes while you play.
