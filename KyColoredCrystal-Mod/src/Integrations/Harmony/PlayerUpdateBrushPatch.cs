@@ -19,7 +19,8 @@ internal static class PlayerUpdateBrushPatch
         BrushFeature.OnPlayerUpdate(__instance);
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"PlayerUpdateBrushPatch.Postfix: {RuleLog.Shown(__instance)} handed to the brush feature");
+            ModLog.Every("PlayerUpdateBrushPatch.Postfix", RuleLog.StatusSeconds,
+                $"PlayerUpdateBrushPatch.Postfix: {RuleLog.Shown(__instance)} handed to the brush feature");
         }
     }
 }
