@@ -5,11 +5,11 @@
   "steps": [
     { "do": "hook", "name": "KyColoredCrystal.arena", "contains": "arena at", "label": "start on the arena spot" },
     { "do": "setConfig", "values": { "Brush/Colour": "#FF0000" } },
-    { "do": "spawn", "prefab": "crystal_wall_1x1", "dz": 3, "as": "wall" },
+    { "do": "spawn", "prefab": "KY_crystal_wall_2x2", "dz": 3, "as": "wall" },
     { "do": "give", "prefab": "KY_Brush", "count": 1, "equip": true },
     { "do": "hook", "name": "KyColoredCrystal.brush.zoom", "args": { "distance": 8 }, "expect": 8, "label": "camera zoomed out" },
     { "do": "wait", "seconds": 2 },
-    { "do": "lookAt", "target": "wall", "up": -0.3 },
+    { "do": "lookAt", "target": "wall", "up": 0 },
     { "do": "wait", "seconds": 1 },
     { "do": "pressKey", "button": "Attack", "frames": 3 },
     { "do": "wait", "seconds": 1 },
