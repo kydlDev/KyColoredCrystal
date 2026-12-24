@@ -84,7 +84,12 @@ internal static class UiText
             "kycoloredcrystal_tab_brush_note",
             "Preview shows the section on the crystal piece you look at for a few seconds; Save keeps it for the " +
             "brush. White keeps the vanilla colour."
-        }
+        },
+        { "kycoloredcrystal_hint_paint", "Paint with the colour chosen in the F6 menu" },
+        { "kycoloredcrystal_hint_piece", "Choose the design of only this piece" },
+        { "kycoloredcrystal_hint_copy", "Copy the colour of the piece you look at" },
+        { "kycoloredcrystal_hint_set", "Switch between painting and set copy" },
+        { "kycoloredcrystal_brush_bad_colour", "The colour is not #RRGGBB" }
     };
 
 

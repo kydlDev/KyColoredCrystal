@@ -8,11 +8,23 @@ Recolour crystal walls with a brush and a colour wheel, and build with more crys
 - **KY Brush** (2 Leather scraps and 2 Wood, no station): paints the vanilla crystal wall and every piece of this mod. Colour, opacity and reflection, with a preview.
 - **Replace or Tint:** put your colour on the glass, or tint the original as strong as you like.
 - **Eight textures:** Bubbles and Stars (both move), Frosted, Cracked, Chipped, Faceted, Stained crystal and Honeycomb. They run on over neighbouring pieces.
+
+  ![The eight textures](https://raw.githubusercontent.com/kydlDev/KyColoredCrystal/main/KyColoredCrystal-Mod/images/Textures.jpg)
+
 - **Glow** in the crystal's own colour. It is not a light source, so it stays cheap.
+
+  ![Glowing and plain crystal at night](https://raw.githubusercontent.com/kydlDev/KyColoredCrystal/main/KyColoredCrystal-Mod/images/Glow.jpg)
+
 - **Copy a design** from one piece to others, or **copy whole sets**: up to 200 pieces and 10 copies at once, for their normal cost.
 - **17 more crystal walls**, from 4 m down to 0.25 m, in full, half and quarter thickness.
 - **Arch fillers** for all 8 vanilla arches in three thicknesses.
+
+  ![Glass under two vanilla arches](https://raw.githubusercontent.com/kydlDev/KyColoredCrystal/main/KyColoredCrystal-Mod/images/ArchFillers.jpg)
+
 - **Strong walls:** crystal carries weight like stone and stacks 16 m high.
+
+  ![Crystal towers that hold themselves up](https://raw.githubusercontent.com/kydlDev/KyColoredCrystal/main/KyColoredCrystal-Mod/images/Towers.jpg)
+
 - A broken piece gives back what was paid for it.
 
 ## How to paint
