@@ -72,7 +72,7 @@ internal static class SetMode
     {
         bool holds = BrushActions.Holds(player);
         _released = _released || (!ZInput.GetButton("Attack") && !ZInput.GetButton("JoyAttack"));
-        if (ModLog.IsDue("SetMode.Update", RuleLog.DetailSeconds))
+        if (RuleLog.IsOn())
         {
             ModLog.Every("SetMode.Update", RuleLog.DetailSeconds,
                 $"SetMode.Update: brush {holds}, set copy {On}, selected {Selected}, carrying {Carrying}");
@@ -185,7 +185,7 @@ internal static class SetMode
             _ghost.Follow();
         }
 
-        if (ModLog.IsDue("SetMode.ReadKeys", RuleLog.DetailSeconds))
+        if (RuleLog.IsOn())
         {
             ModLog.Every("SetMode.ReadKeys", RuleLog.DetailSeconds, $"SetMode.ReadKeys: carrying {Carrying}");
         }
@@ -218,7 +218,7 @@ internal static class SetMode
             _ghost.FlipDirection();
         }
 
-        if (ModLog.IsDue("SetMode.ReadCarryKeys", RuleLog.DetailSeconds))
+        if (RuleLog.IsOn())
         {
             ModLog.Every("SetMode.ReadCarryKeys", RuleLog.DetailSeconds,
                 $"SetMode.ReadCarryKeys: turn {_ghost.Turn}, copies {_ghost.Copies}");

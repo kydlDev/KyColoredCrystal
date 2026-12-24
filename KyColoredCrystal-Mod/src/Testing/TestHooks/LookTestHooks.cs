@@ -88,7 +88,7 @@ internal static class LookTestHooks
     {
         ZNetView view = piece != null ? piece.GetComponent<ZNetView>() : null;
         string text = view != null && view.IsValid() ? LookStorage.Read(view) : "<no piece>";
-        if (ModLog.IsDue("LookTestHooks.Stored", 1f))
+        if (RuleLog.IsOn())
         {
             ModLog.Every("LookTestHooks.Stored", 1f, $"LookTestHooks.Stored: '{text}' for {piece}");
         }

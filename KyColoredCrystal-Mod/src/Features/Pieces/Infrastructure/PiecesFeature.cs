@@ -33,7 +33,7 @@ internal sealed class PiecesFeature : IFeature
     public bool IsEnabled()
     {
         bool enabled = ModSettings.FeatureOn(null);
-        if (ModLog.IsDue("PiecesFeature.IsEnabled", RuleLog.DetailSeconds))
+        if (RuleLog.IsOn())
         {
             ModLog.Every("PiecesFeature.IsEnabled", RuleLog.DetailSeconds,
                 $"PiecesFeature.IsEnabled: returns {enabled}");

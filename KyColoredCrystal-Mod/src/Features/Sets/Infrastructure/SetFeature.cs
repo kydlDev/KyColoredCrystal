@@ -19,7 +19,7 @@ internal sealed class SetFeature : IFeature
     public bool IsEnabled()
     {
         bool enabled = ModSettings.FeatureOn(ModSettings.EnableCopyPaste);
-        if (ModLog.IsDue("SetFeature.IsEnabled", RuleLog.DetailSeconds))
+        if (RuleLog.IsOn())
         {
             ModLog.Every("SetFeature.IsEnabled", RuleLog.DetailSeconds, $"SetFeature.IsEnabled: returns {enabled}");
         }

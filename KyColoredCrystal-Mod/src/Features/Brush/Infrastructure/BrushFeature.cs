@@ -36,9 +36,10 @@ internal sealed class BrushFeature : IFeature
     public bool IsEnabled()
     {
         bool enabled = ModSettings.FeatureOn(null);
-        if (ModLog.IsDue("BrushFeature.IsEnabled", RuleLog.DetailSeconds))
+        if (RuleLog.IsOn())
         {
-            ModLog.Every("BrushFeature.IsEnabled", RuleLog.DetailSeconds, $"BrushFeature.IsEnabled: returns {enabled}");
+            ModLog.Every("BrushFeature.IsEnabled", RuleLog.DetailSeconds,
+                $"BrushFeature.IsEnabled: returns {enabled}");
         }
 
         return enabled;
@@ -159,7 +160,7 @@ internal sealed class BrushFeature : IFeature
         _pressedMiddle = brushInHand && (_pressedMiddle || ZInput.GetButtonDown("SecondaryAttack") ||
                                          ZInput.GetButtonDown("JoySecondaryAttack"));
         BrushMenus.Watch(brushInHand);
-        if (ModLog.IsDue("BrushFeature.ReadButtons", RuleLog.DetailSeconds))
+        if (RuleLog.IsOn())
         {
             ModLog.Every("BrushFeature.ReadButtons", RuleLog.DetailSeconds,
                 $"BrushFeature.ReadButtons: brush={brushInHand}, pressed={_pressed}, middle={_pressedMiddle}");

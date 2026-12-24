@@ -25,7 +25,7 @@ internal sealed class LookFeature : IFeature
     public bool IsEnabled()
     {
         bool enabled = ModSettings.FeatureOn(null);
-        if (ModLog.IsDue("LookFeature.IsEnabled", RuleLog.DetailSeconds))
+        if (RuleLog.IsOn())
         {
             ModLog.Every("LookFeature.IsEnabled", RuleLog.DetailSeconds, $"LookFeature.IsEnabled: returns {enabled}");
         }
