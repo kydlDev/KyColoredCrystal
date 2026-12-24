@@ -96,6 +96,15 @@ public class BrushRulesTests
         }
     }
 
+    [TestCase(0f, 8f)]
+    [TestCase(4f, 8f)]
+    [TestCase(4.5f, 8.5f)]
+    [TestCase(8f, 12f)]
+    public void ReachFrom_GrowsWithTheZoom(float cameraDistance, float reach)
+    {
+        Assert.That(BrushRules.ReachFrom(cameraDistance), Is.EqualTo(reach).Within(0.001f));
+    }
+
     [Test]
     public void ClickAndStroke_ExactlyAtTheirTimeLimit()
     {

@@ -17,7 +17,6 @@ namespace KyColoredCrystal.Features.Brush.Infrastructure;
 /// </summary>
 internal static class BrushActions
 {
-    private const float Reach = 8f;
     private static readonly string[] HitLayers = { "piece", "piece_nonsolid", "static_solid", "Default" };
     private static int _mask;
 
@@ -47,7 +46,7 @@ internal static class BrushActions
                 _mask = LayerMask.GetMask(HitLayers);
             }
 
-            if (Physics.Raycast(view.position, view.forward, out RaycastHit hit, Reach, _mask,
+            if (Physics.Raycast(view.position, view.forward, out RaycastHit hit, ReachOf(view), _mask,
                     QueryTriggerInteraction.Ignore))
             {
                 piece = hit.collider.GetComponentInParent<Piece>();
@@ -66,6 +65,20 @@ internal static class BrushActions
         }
 
         return piece;
+    }
+
+    /// Expected outcome: how far the brush looks from this camera (it grows when the camera is zoomed out).
+    private static float ReachOf(Transform view)
+    {
+        Player player = Player.m_localPlayer;
+        float distance = player != null ? Vector3.Distance(view.position, player.GetEyePoint()) : 0f;
+        float reach = BrushRules.ReachFrom(distance);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"BrushActions.ReachOf: camera {distance:0.00} m from the eyes, returns {reach:0.00}");
+        }
+
+        return reach;
     }
 
     /// Paints the piece with the look of the brush settings. Expected outcome: true when the look was stored and sent.
@@ -126,7 +139,7 @@ internal static class BrushActions
             }
             else
             {
-                Tell(look.Reason);
+                Tell(Loc.T("kycoloredcrystal_brush_bad_colour"));
             }
         }
         else if (piece != null)

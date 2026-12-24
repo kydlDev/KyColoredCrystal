@@ -25,14 +25,16 @@ internal static class BrushRules
     internal const int LeatherScrapsCount = 2;
     internal const int WoodCount = 2;
     internal const string RecipeSection = "Admin - KY Brush recipe";
-    internal const string PaintHint = "Paint with the colour chosen in the F6 menu";
-    internal const string PieceHint = "Choose the design of only this piece";
-    internal const string CopyHint = "Copy the colour of the piece you look at";
-    internal const string SetHint = "Switch between painting and set copy";
+    internal const string PaintHint = "kycoloredcrystal_hint_paint";
+    internal const string PieceHint = "kycoloredcrystal_hint_piece";
+    internal const string CopyHint = "kycoloredcrystal_hint_copy";
+    internal const string SetHint = "kycoloredcrystal_hint_set";
     internal const string LockedText = "kycoloredcrystal_brush_locked";
     internal const string BadHex = "colour is not #RRGGBB";
     internal const string Made = "look made from the brush settings";
 
+    private const float ShortestReach = 8f;
+    private const float ReachPastPlayer = 4f;
     private const int HexLength = 7;
     private const int ChannelDigits = 2;
     private const float ChannelMax = 255f;
@@ -128,6 +130,19 @@ internal static class BrushRules
         }
 
         return may;
+    }
+
+    /// Expected outcome: how far to look from the camera: 8 m, and more when it is zoomed out, so 4 m past the player
+    /// stay in reach at every zoom.
+    internal static float ReachFrom(float cameraDistance)
+    {
+        float reach = Math.Max(ShortestReach, cameraDistance + ReachPastPlayer);
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"BrushRules.ReachFrom(cameraDistance={cameraDistance}): returns {reach}");
+        }
+
+        return reach;
     }
 
     /// Expected outcome: true when the button press is a click of its own. A press seen right after a stroke is the

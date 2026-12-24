@@ -61,24 +61,24 @@ internal static class BrushItem
     private static bool AddKeyHints()
     {
         bool added = KyKeyHints.Add(BrushRules.ItemPrefab,
-            new KyKeyHint { Button = "Attack", GamepadButton = "Attack", Hint = BrushRules.PaintHint },
+            new KyKeyHint { Button = "Attack", GamepadButton = "Attack", Hint = Loc.Token(BrushRules.PaintHint) },
             new KyKeyHint
             {
                 Button = "SecondaryAttack",
                 GamepadButton = "SecondaryAttack",
-                Hint = BrushRules.PieceHint
+                Hint = Loc.Token(BrushRules.PieceHint)
             },
             new KyKeyHint
             {
                 Shortcut = ModSettings.CopyColorKey.Key,
                 PadCombo = ModSettings.CopyColorKey.Pad,
-                Hint = BrushRules.CopyHint
+                Hint = Loc.Token(BrushRules.CopyHint)
             },
             new KyKeyHint
             {
                 Shortcut = ModSettings.SetModeKey.Key,
                 PadCombo = ModSettings.SetModeKey.Pad,
-                Hint = BrushRules.SetHint,
+                Hint = Loc.Token(BrushRules.SetHint),
                 Visible = () => SetFeature.Active
             });
         if (RuleLog.IsOn())

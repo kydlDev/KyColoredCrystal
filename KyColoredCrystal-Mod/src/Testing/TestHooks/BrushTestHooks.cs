@@ -24,6 +24,24 @@ namespace KyColoredCrystal.Testing.TestHooks;
 /// </summary>
 internal static class BrushTestHooks
 {
+    private static readonly AccessTools.FieldRef<GameCamera, float> CameraDistance =
+        AccessTools.FieldRefAccess<GameCamera, float>("m_distance");
+
+    /// Zooms the camera like the mouse wheel does. Returns the distance it has now, or -1 without a camera.
+    [TestHook("KyColoredCrystal.brush.zoom")]
+    private static float Zoom(float distance)
+    {
+        float now = -1f;
+        if (GameCamera.instance != null)
+        {
+            CameraDistance(GameCamera.instance) = distance;
+            now = CameraDistance(GameCamera.instance);
+        }
+
+        ModLog.Verbose($"BrushTestHooks.Zoom({distance}): returns {now}");
+        return now;
+    }
+
     /// How many brush recipe settings the Admin category holds: station, level, amount, resources = 4.
     [TestHook("KyColoredCrystal.brush.recipeSettings")]
     private static int RecipeSettings()
