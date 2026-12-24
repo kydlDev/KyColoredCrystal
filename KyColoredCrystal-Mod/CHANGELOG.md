@@ -17,7 +17,7 @@
 - Gamepad support: every action of the brush has a gamepad combo (hold LT + LB and press a button), in its own config category and F6 tab. Not tested with a real controller yet.
 - Admin options: players can change designs (off: only admins repaint) and free crafting of this mod's pieces for everybody.
 - The mod has to be on the server or host and is optional for the other players: those without it see the vanilla wall.
-- Unit tests: 211
+- Unit tests: 215
 - Integration tests: 100
-- TestLab tests: 21
+- TestLab tests: 22 in the suite, run 3 times in a row in the game on this build, all passed
 - Visual tests: 4
