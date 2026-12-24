@@ -44,6 +44,8 @@ Press **F6** and pick KyColoredCrystal, or edit `BepInEx/config/com.kydldev.KyCo
 - **Admin:** whether players may repaint built pieces, and whether the pieces of this mod are free. The server decides both, and the weight bearing.
 - **DebugLog:** detailed log lines for bug reports.
 
+The FAQ on the mod page explains every setting and answers the how-to and troubleshooting questions.
+
 ## Multiplayer
 **The server (or the host) needs the mod** and KydlCore. For the other players it is optional: without it they see the vanilla wall, but the new pieces are invisible to them and can be walked through. So it is best if everybody nearby has it, in the same version as the server.
 
